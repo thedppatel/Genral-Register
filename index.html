@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>વયપત્રક ફોટો અને ઉતારો પોર્ટલ — ઝાણું પ્રાથમિક શાળા</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <!-- HTML2Canvas for JPG snapshot -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --bg-page: #f5f7fa;
+      --bg-card: #ffffff;
+      --bg-alt: #f0f3f7;
+      --primary: #1b4d89;
+      --primary-dark: #123561;
+      --accent: #0f766e;
+      --text-main: #1e293b;
+      --text-muted: #526071;
+      --border: #cbd5e1;
+      --border-thick: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Hind Vadodara', sans-serif;
+      line-height: 1.5;
+    }
+
+    .num, .date-col, .mono {
+      font-family: 'Roboto', 'Hind Vadodara', sans-serif;
+    }
+
+    header {
+      background: var(--bg-card);
+      border-bottom: 3px solid var(--border-thick);
+      padding: 14px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .school-title h1 {
+      margin: 0;
+      font-size: 1.28rem;
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .school-title p {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .btn {
+      font-family: 'Hind Vadodara', 'Roboto', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-thick);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    button:hover, .btn:hover {
+      background: var(--bg-alt);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary-dark);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: #0b5751;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 18px auto;
+      padding: 0 14px 44px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 2.5px solid var(--border-thick);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-family: 'Hind Vadodara', 'Roboto', sans-serif;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .field textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 2.5px solid var(--border-thick);
+      border-radius: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+
+    thead th {
+      background: var(--primary);
+      color: #ffffff;
+      border: 1px solid var(--border-thick);
+      padding: 9px 10px;
+      text-align: left;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tbody td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      vertical-align: middle;
+    }
+
+    tbody tr:nth-child(odd) {
+      background: #ffffff;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--bg-alt);
+    }
+
+    .viewer-box {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .viewer-box {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .photo-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .photo-stage {
+      border: 2px solid var(--border-thick);
+      background: #ffffff;
+      border-radius: 6px;
+      padding: 10px;
+      text-align: center;
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .photo-stage img {
+      max-width: 100%;
+      max-height: 460px;
+      border: 1px solid var(--border-thick);
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .filter-1 { filter: contrast(1.15) brightness(1.03); }
+    .filter-2 { filter: grayscale(100%) contrast(1.35) brightness(1.06); }
+    .filter-3 { filter: grayscale(100%) contrast(1.65) brightness(1.12); }
+    .filter-4 { filter: sepia(25%) contrast(1.25); }
+    .filter-color { filter: saturate(1.25) contrast(1.1); }
+
+    .certificate-sheet {
+      background: #ffffff;
+      border: 2px solid var(--border-thick);
+      padding: 18px;
+      border-radius: 6px;
+    }
+
+    .cert-header {
+      text-align: center;
+      border-bottom: 1.5px solid var(--border-thick);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cert-header h3 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--primary-dark);
+    }
+
+    .cert-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 14px;
+      font-size: 0.94rem;
+    }
+
+    .cert-meta div {
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 4px;
+    }
+
+    .status-bar {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    @media print {
+      header, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+      }
+      .card {
+        border: 1.5px solid #000;
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="school-title">
+        <h1>વયપત્રક ફોટો અને ઉતારો પોર્ટલ — ઝાણું પ્રાથમિક શાળા</h1>
+        <p>પે. સેન્ટર: કણભા પ્રાથમિક શાળા | તાલુકો: દસ્ક્રોઈ, જિલ્લો: અમદાવાદ</p>
+      </div>
+      <div class="top-actions no-print">
+        <button type="button" class="btn" onclick="exportJSON()">JSON બેકઅપ</button>
+        <label class="btn" style="margin:0;">
+          JSON રીસ્ટોર
+          <input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="importJSON(event)" />
+        </label>
+        <button type="button" class="btn btn-primary" onclick="window.print()">પ્રિન્ટ / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Search Card -->
+    <section class="card no-print">
+      <h2 class="card-title">
+        <span>વયપત્રક રેકોર્ડ શોધો (GR No / નામ / જન્મતારીખ)</span>
+        <span id="recordCount" class="num" style="font-size:0.9rem; color:var(--accent);">કુલ રેકોર્ડ: 0</span>
+      </h2>
+      <div class="grid-form">
+        <div class="field">
+          <label for="searchGr">GR No:</label>
+          <input type="text" id="searchGr" class="num" placeholder="દા.ત. 505" oninput="renderTable()" />
+        </div>
+        <div class="field">
+          <label for="searchDob">જન્મતારીખ (dd/mm/yyyy):</label>
+          <input type="text" id="searchDob" class="num" placeholder="દા.ત. 02/06/1962" oninput="renderTable()" />
+        </div>
+        <div class="field">
+          <label for="searchSurname">અટક (Surname):</label>
+          <input type="text" id="searchSurname" placeholder="અટક લખો" oninput="renderTable()" />
+        </div>
+        <div class="field">
+          <label for="searchName">નામ / પિતાનું નામ:</label>
+          <input type="text" id="searchName" placeholder="નામ અથવા પિતાનું નામ" oninput="renderTable()" />
+        </div>
+        <div class="field">
+          <label for="searchSection">સેક્શન / રજિસ્ટર:</label>
+          <select id="searchSection" onchange="renderTable()">
+            <option value="">બધા સેક્શન</option>
+            <option value="Reg. No. 1">Reg. No. 1</option>
+            <option value="Reg. No. 2">Reg. No. 2</option>
+            <option value="Reg. No. 5">Reg. No. 5</option>
+            <option value="બાલવાટિકા - ધોરણ 8">બાલવાટિકા - ધોરણ 8</option>
+          </select>
+        </div>
+        <div class="field" style="display:flex; align-items:flex-end; gap:8px;">
+          <button type="button" class="btn btn-primary" style="width:100%;" onclick="renderTable()">શોધો</button>
+          <button type="button" class="btn" onclick="clearSearch()">Clear</button>
+        </div>
+      </div>
+      <div class="status-bar" id="dbStatus">Firebase જોડાણ તૈયાર કરવામાં આવી રહ્યું છે...</div>
+    </section>
+
+    <!-- Search Results Table -->
+    <section class="card no-print">
+      <h2 class="card-title">શોધ પરિણામ યાદી</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>GR No</th>
+              <th>રજિસ્ટર</th>
+              <th>વિદ્યાર્થી / વ્યક્તિનું પૂરું નામ</th>
+              <th>જન્મતારીખ</th>
+              <th>પ્રવેશ તારીખ</th>
+              <th>કાર્યવાહી</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody">
+            <tr>
+              <td colspan="6" style="text-align:center; padding:16px;">રેકોર્ડ લોડ થઈ રહ્યા છે...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Selected Record Photo & Certificate / Utaro Viewer -->
+    <section class="card" id="viewerSection">
+      <h2 class="card-title">
+        <span id="activeRecordHeader">વયપત્રક ફોટો અને ઉતારો પ્રિવ્યુ</span>
+        <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <select id="docTypeSelect" onchange="updateDocTypeLabel()" style="padding:7px 10px; border:1.5px solid var(--border-thick); border-radius:6px; font-family:'Hind Vadodara',sans-serif; font-weight:600;">
+            <option value="વયપત્રકનો ઉતારો (ગુજરાતી)">વયપત્રકનો ઉતારો (ગુજરાતી)</option>
+            <option value="બોનાફાઈડ સર્ટિફિકેટ (ગુજરાતી)">બોનાફાઈડ સર્ટિફિકેટ (ગુજરાતી)</option>
+            <option value="જન્મનો દાખલો (ગુજરાતી)">જન્મનો દાખલો (ગુજરાતી)</option>
+            <option value="Bonafide Certificate (English)">Bonafide Certificate (English)</option>
+          </select>
+          <button type="button" class="btn btn-accent" onclick="downloadViewerJPG()">JPG ડાઉનલોડ</button>
+          <button type="button" class="btn" onclick="shareWhatsApp()">WhatsApp શેર</button>
+        </div>
+      </h2>
+
+      <div class="viewer-box">
+        <div>
+          <div class="photo-toolbar no-print">
+            <button type="button" onclick="setPhotoFilter('filter-1')">1</button>
+            <button type="button" onclick="setPhotoFilter('filter-2')">2</button>
+            <button type="button" onclick="setPhotoFilter('filter-3')">3</button>
+            <button type="button" onclick="setPhotoFilter('filter-4')">4</button>
+            <button type="button" onclick="setPhotoFilter('filter-color')">Color</button>
+            <button type="button" onclick="rotatePhoto()">Rotate ↻</button>
+          </div>
+          <div class="photo-stage" id="photoCaptureArea">
+            <img id="activePhoto" src="" alt="વયપત્રક ફોટો" style="display:none;" />
+            <span id="noPhotoText" style="color:var(--text-muted);">કોઈ રેકોર્ડ પસંદ કરેલ નથી અથવા ફોટો ઉપલબ્ધ નથી.</span>
+          </div>
+        </div>
+
+        <div class="certificate-sheet" id="certificateCaptureArea">
+          <div class="cert-header">
+            <h3>ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ</h3>
+            <div id="docTypeSubtitle" style="font-size:0.92rem; color:var(--text-muted); font-weight:600;">વયપત્રકનો ઉતારો (ગુજરાતી)</div>
+          </div>
+          <div class="cert-meta" id="certDetails">
+            <div><strong>GR No:</strong> <span class="num" id="vGr">-</span></div>
+            <div><strong>રજિસ્ટર:</strong> <span class="num" id="vReg">-</span></div>
+            <div style="grid-column: 1 / -1;"><strong>પૂરું નામ:</strong> <span id="vName">-</span></div>
+            <div><strong>જન્મતારીખ:</strong> <span class="num" id="vDob">-</span></div>
+            <div><strong>પ્રવેશ તારીખ:</strong> <span class="num" id="vAdm">-</span></div>
+            <div><strong>શાળા છોડ્યાની તારીખ:</strong> <span class="num" id="vLeave">-</span></div>
+            <div><strong>સેક્શન:</strong> <span id="vSec">-</span></div>
+            <div style="grid-column: 1 / -1;"><strong>નોંધ / રિમાર્ક:</strong> <span id="vRemark">-</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Add / Edit Record Form -->
+    <section class="card no-print">
+      <h2 class="card-title">
+        <span id="formTitle">નવો વયપત્રક રેકોર્ડ અને ફોટો ઉમેરો</span>
+        <button type="button" class="btn" onclick="resetForm()">ફોર્મ સાફ કરો</button>
+      </h2>
+      <form id="vaypatrakForm" onsubmit="saveRecord(event)">
+        <input type="hidden" id="editId" />
+        <div class="grid-form">
+          <div class="field">
+            <label for="fGr">GR No *</label>
+            <input type="text" id="fGr" class="num" required placeholder="દા.ત. 505" />
+          </div>
+          <div class="field">
+            <label for="fReg">રજિસ્ટર નંબર (Reg. No.)</label>
+            <input type="text" id="fReg" class="num" placeholder="દા.ત. Reg. No. 1" />
+          </div>
+          <div class="field">
+            <label for="fSurname">અટક (Surname) *</label>
+            <input type="text" id="fSurname" required placeholder="દા.ત. રાવળ" />
+          </div>
+          <div class="field">
+            <label for="fFirstName">નામ (First Name) *</label>
+            <input type="text" id="fFirstName" required placeholder="દા.ત. ભીખાભાઈ" />
+          </div>
+          <div class="field">
+            <label for="fFatherName">પિતા/પતિનું નામ (Father Name)</label>
+            <input type="text" id="fFatherName" placeholder="દા.ત. ચેલાભાઈ" />
+          </div>
+          <div class="field">
+            <label for="fDob">જન્મતારીખ (dd/mm/yyyy) *</label>
+            <input type="text" id="fDob" class="num" required placeholder="02/06/1962" />
+          </div>
+          <div class="field">
+            <label for="fAdm">પ્રવેશ તારીખ (dd/mm/yyyy)</label>
+            <input type="text" id="fAdm" class="num" placeholder="dd/mm/yyyy" />
+          </div>
+          <div class="field">
+            <label for="fLeave">શાળા છોડ્યાની તારીખ (dd/mm/yyyy)</label>
+            <input type="text" id="fLeave" class="num" placeholder="dd/mm/yyyy" />
+          </div>
+          <div class="field">
+            <label for="fSec">સેક્શન</label>
+            <select id="fSec">
+              <option value="Reg. No. 1">Reg. No. 1</option>
+              <option value="Reg. No. 2">Reg. No. 2</option>
+              <option value="Reg. No. 5">Reg. No. 5</option>
+              <option value="બાલવાટિકા - ધોરણ 8">બાલવાટિકા - ધોરણ 8</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fPhoto">વયપત્રકનો ફોટો (કેમેરા / ગેલેરી)</label>
+            <input type="file" id="fPhoto" accept="image/*" capture="environment" onchange="handlePhotoUpload(event)" />
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="fRemark">વધારાની નોંધ / ઉતારા વિગત</label>
+            <textarea id="fRemark" placeholder="વયપત્રકમાં નોંધેલ અન્ય વિગત..."></textarea>
+          </div>
+        </div>
+
+        <div style="margin-top: 12px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
+          <label style="display:flex; align-items:center; gap:6px; font-size:0.92rem; cursor:pointer;">
+            <input type="checkbox" id="keepPhotoToggle" />
+            <span>આ જ પાનાનો ફોટો આગલા વિદ્યાર્થી માટે ચાલુ રાખો (Keep Page Photo)</span>
+          </label>
+        </div>
+
+        <div style="margin-top: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <button type="submit" class="btn btn-primary" id="saveBtn">Firebase માં સાચવો</button>
+          <span id="uploadPreviewNote" style="font-size:0.88rem; color:var(--text-muted);"></span>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    // Firebase Realtime Database Configuration (general-register-18056)
+    const firebaseConfig = {
+      apiKey: "AIzaSyA7jGtpfxXAgd_MLnYwhqrYBW-d1bxMG7A",
+      authDomain: "general-register-18056.firebaseapp.com",
+      databaseURL: "https://general-register-18056-default-rtdb.firebaseio.com",
+      projectId: "general-register-18056",
+      storageBucket: "general-register-18056.firebasestorage.app",
+      messagingSenderId: "660553735154",
+      appId: "1:660553735154:web:2a4231475b1c9d57bf296b"
+    };
+
+    let db = null;
+    let records = [];
+    let selectedRecord = null;
+    let pendingPhotoBase64 = "";
+    let photoRotation = 0;
+
+    try {
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      db = firebase.database();
+      listenToRecords();
+    } catch (err) {
+      document.getElementById("dbStatus").textContent = "Firebase init error: " + err.message;
+      loadFromLocalFallback();
+    }
+
+    function listenToRecords() {
+      document.getElementById("dbStatus").textContent = "Firebase Realtime Database સાથે જોડાયેલ છે...";
+      db.ref("vaypatrakRecords").on("value", (snapshot) => {
+        const val = snapshot.val() || {};
+        records = Object.entries(val).map(([id, item]) => ({ id, ...item }));
+        localStorage.setItem("vaypatrak_cache_v1", JSON.stringify(records));
+        document.getElementById("dbStatus").textContent =
+          "Firebase લાઈવ સિંક સક્રિય (" + new Date().toLocaleTimeString("en-GB") + ")";
+        renderTable();
+      }, (error) => {
+        document.getElementById("dbStatus").textContent = "Firebase વાંચવામાં ભૂલ: " + error.message;
+        loadFromLocalFallback();
+      });
+    }
+
+    function loadFromLocalFallback() {
+      const saved = localStorage.getItem("vaypatrak_cache_v1");
+      records = saved ? JSON.parse(saved) : [];
+      renderTable();
+    }
+
+    function saveToLocalFallback() {
+      localStorage.setItem("vaypatrak_cache_v1", JSON.stringify(records));
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const maxWidth = 1200;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          pendingPhotoBase64 = canvas.toDataURL("image/jpeg", 0.72);
+          document.getElementById("uploadPreviewNote").textContent =
+            "ફોટો કમ્પ્રેસ થઈ તૈયાર છે (" + width + "x" + height + ")";
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveRecord(event) {
+      event.preventDefault();
+      const editId = document.getElementById("editId").value.trim();
+      const existing = records.find((r) => r.id === editId);
+      const keepPhoto = document.getElementById("keepPhotoToggle").checked;
+      const savedPhoto = pendingPhotoBase64;
+
+      const payload = {
+        grNo: document.getElementById("fGr").value.trim(),
+        regNo: document.getElementById("fReg").value.trim() || "Reg. No. 1",
+        surname: document.getElementById("fSurname").value.trim(),
+        firstName: document.getElementById("fFirstName").value.trim(),
+        fatherName: document.getElementById("fFatherName").value.trim(),
+        dob: document.getElementById("fDob").value.trim(),
+        admissionDate: document.getElementById("fAdm").value.trim(),
+        leavingDate: document.getElementById("fLeave").value.trim(),
+        section: document.getElementById("fSec").value,
+        remark: document.getElementById("fRemark").value.trim(),
+        photoData: savedPhoto || (existing ? existing.photoData : ""),
+        updatedAt: Date.now()
+      };
+
+      if (db) {
+        if (editId) {
+          await db.ref("vaypatrakRecords/" + editId).update(payload);
+        } else {
+          await db.ref("vaypatrakRecords").push(payload);
+        }
+      } else {
+        if (editId && existing) {
+          Object.assign(existing, payload);
+        } else {
+          records.push({ id: "loc_" + Date.now(), ...payload });
+        }
+        saveToLocalFallback();
+        renderTable();
+      }
+
+      alert("વયપત્રક રેકોર્ડ સફળતાપૂર્વક સાચવવામાં આવ્યો છે.");
+      resetForm(keepPhoto, savedPhoto);
+    }
+
+    function editRecord(id) {
+      const rec = records.find((r) => r.id === id);
+      if (!rec) return;
+
+      document.getElementById("editId").value = rec.id;
+      document.getElementById("fGr").value = rec.grNo || "";
+      document.getElementById("fReg").value = rec.regNo || "";
+      document.getElementById("fSurname").value = rec.surname || "";
+      document.getElementById("fFirstName").value = rec.firstName || "";
+      document.getElementById("fFatherName").value = rec.fatherName || "";
+      document.getElementById("fDob").value = rec.dob || "";
+      document.getElementById("fAdm").value = rec.admissionDate || "";
+      document.getElementById("fLeave").value = rec.leavingDate || "";
+      document.getElementById("fSec").value = rec.section || "Reg. No. 1";
+      document.getElementById("fRemark").value = rec.remark || "";
+      pendingPhotoBase64 = rec.photoData || "";
+      document.getElementById("formTitle").textContent = "રેકોર્ડ સુધારો — GR No: " + rec.grNo;
+      document.getElementById("saveBtn").textContent = "અપડેટ કરો";
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    }
+
+    async function deleteRecord(id) {
+      if (!confirm("શું તમે ખરેખર આ વયપત્રક રેકોર્ડ ડિલીટ કરવા માંગો છો?")) return;
+      if (db) {
+        await db.ref("vaypatrakRecords/" + id).remove();
+      } else {
+        records = records.filter((r) => r.id !== id);
+        saveToLocalFallback();
+        renderTable();
+      }
+      if (selectedRecord && selectedRecord.id === id) {
+        selectedRecord = null;
+        renderViewer();
+      }
+    }
+
+    function resetForm(keepPhoto = false, retainedPhoto = "") {
+      const prevReg = document.getElementById("fReg").value;
+      const prevSec = document.getElementById("fSec").value;
+      document.getElementById("vaypatrakForm").reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("formTitle").textContent = "નવો વયપત્રક રેકોર્ડ અને ફોટો ઉમેરો";
+      document.getElementById("saveBtn").textContent = "Firebase માં સાચવો";
+
+      if (keepPhoto && retainedPhoto) {
+        pendingPhotoBase64 = retainedPhoto;
+        document.getElementById("keepPhotoToggle").checked = true;
+        document.getElementById("fReg").value = prevReg;
+        document.getElementById("fSec").value = prevSec;
+        document.getElementById("uploadPreviewNote").textContent = "આગલા પાનાનો ફોટો ચાલુ રાખવામાં આવ્યો છે.";
+      } else {
+        pendingPhotoBase64 = "";
+        document.getElementById("uploadPreviewNote").textContent = "";
+      }
+    }
+
+    function clearSearch() {
+      document.getElementById("searchGr").value = "";
+      document.getElementById("searchDob").value = "";
+      document.getElementById("searchSurname").value = "";
+      document.getElementById("searchName").value = "";
+      document.getElementById("searchSection").value = "";
+      renderTable();
+    }
+
+    function renderTable() {
+      const qGr = document.getElementById("searchGr").value.trim().toLowerCase();
+      const qDob = document.getElementById("searchDob").value.trim().toLowerCase();
+      const qSur = document.getElementById("searchSurname").value.trim().toLowerCase();
+      const qName = document.getElementById("searchName").value.trim().toLowerCase();
+      const qSec = document.getElementById("searchSection").value.trim();
+
+      const filtered = records.filter((r) => {
+        const fullNameText = ((r.firstName || "") + " " + (r.fatherName || "") + " " + (r.surname || "")).toLowerCase();
+        return (
+          (!qGr || String(r.grNo || "").toLowerCase().includes(qGr)) &&
+          (!qDob || String(r.dob || "").toLowerCase().includes(qDob)) &&
+          (!qSur || String(r.surname || "").toLowerCase().includes(qSur)) &&
+          (!qName || fullNameText.includes(qName)) &&
+          (!qSec || r.section === qSec)
+        );
+      });
+
+      document.getElementById("recordCount").textContent = "કુલ રેકોર્ડ: " + filtered.length;
+      const tbody = document.getElementById("resultsBody");
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px;">કોઈ રેકોર્ડ મળ્યો નથી.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((r) => {
+          const fullName = [r.surname, r.firstName, r.fatherName].filter(Boolean).join(" ");
+          return `
+            <tr>
+              <td class="num"><strong>${escapeHtml(r.grNo || "")}</strong></td>
+              <td class="num">${escapeHtml(r.regNo || "")}</td>
+              <td>${escapeHtml(fullName)}</td>
+              <td class="num">${escapeHtml(r.dob || "")}</td>
+              <td class="num">${escapeHtml(r.admissionDate || "-")}</td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="btn btn-primary" onclick="selectRecord('${r.id}')">VIEW GR</button>
+                <button type="button" class="btn" onclick="editRecord('${r.id}')">Edit</button>
+                <button type="button" class="btn" onclick="deleteRecord('${r.id}')">Delete</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function selectRecord(id) {
+      const rec = records.find((r) => r.id === id);
+      if (!rec) return;
+      selectedRecord = rec;
+      photoRotation = 0;
+      renderViewer();
+      document.getElementById("viewerSection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function updateDocTypeLabel() {
+      const val = document.getElementById("docTypeSelect").value;
+      document.getElementById("docTypeSubtitle").textContent = val;
+    }
+
+    function renderViewer() {
+      const imgEl = document.getElementById("activePhoto");
+      const noPhotoEl = document.getElementById("noPhotoText");
+
+      if (!selectedRecord) {
+        document.getElementById("activeRecordHeader").textContent = "વયપત્રક ફોટો અને ઉતારો પ્રિવ્યુ";
+        imgEl.style.display = "none";
+        noPhotoEl.style.display = "inline";
+        ["vGr", "vReg", "vName", "vDob", "vAdm", "vLeave", "vSec", "vRemark"].forEach((id) => {
+          document.getElementById(id).textContent = "-";
+        });
+        return;
+      }
+
+      const fullName = [selectedRecord.surname, selectedRecord.firstName, selectedRecord.fatherName]
+        .filter(Boolean)
+        .join(" ");
+
+      document.getElementById("activeRecordHeader").textContent =
+        `[GRNO: ${selectedRecord.grNo}] ${fullName} (${selectedRecord.dob || ""})`;
+
+      document.getElementById("vGr").textContent = selectedRecord.grNo || "-";
+      document.getElementById("vReg").textContent = selectedRecord.regNo || "-";
+      document.getElementById("vName").textContent = fullName || "-";
+      document.getElementById("vDob").textContent = selectedRecord.dob || "-";
+      document.getElementById("vAdm").textContent = selectedRecord.admissionDate || "-";
+      document.getElementById("vLeave").textContent = selectedRecord.leavingDate || "-";
+      document.getElementById("vSec").textContent = selectedRecord.section || "-";
+      document.getElementById("vRemark").textContent = selectedRecord.remark || "-";
+
+      if (selectedRecord.photoData) {
+        imgEl.src = selectedRecord.photoData;
+        imgEl.style.display = "block";
+        imgEl.style.transform = "rotate(0deg)";
+        noPhotoEl.style.display = "none";
+      } else {
+        imgEl.style.display = "none";
+        noPhotoEl.style.display = "inline";
+      }
+    }
+
+    function setPhotoFilter(filterClass) {
+      const imgEl = document.getElementById("activePhoto");
+      imgEl.className = filterClass;
+    }
+
+    function rotatePhoto() {
+      photoRotation = (photoRotation + 90) % 360;
+      const imgEl = document.getElementById("activePhoto");
+      imgEl.style.transform = `rotate(${photoRotation}deg)`;
+    }
+
+    async function downloadViewerJPG() {
+      if (!selectedRecord) {
+        alert("કૃપા કરીને પહેલા એક રેકોર્ડ પસંદ કરો.");
+        return;
+      }
+      const target = document.getElementById("viewerSection");
+      const canvas = await html2canvas(target, { scale: 2, backgroundColor: "#ffffff" });
+      const link = document.createElement("a");
+      link.download = `Vaypatrak_GR_${selectedRecord.grNo || "Record"}.jpg`;
+      link.href = canvas.toDataURL("image/jpeg", 0.92);
+      link.click();
+    }
+
+    function shareWhatsApp() {
+      if (!selectedRecord) {
+        alert("કૃપા કરીને પહેલા એક રેકોર્ડ પસંદ કરો.");
+        return;
+      }
+      const fullName = [selectedRecord.surname, selectedRecord.firstName, selectedRecord.fatherName]
+        .filter(Boolean)
+        .join(" ");
+      const docType = document.getElementById("docTypeSelect").value;
+      const text =
+        `*ઝાણું પ્રાથમિક શાળા — ${docType}*\n` +
+        `GR No: ${selectedRecord.grNo}\n` +
+        `નામ: ${fullName}\n` +
+        `જન્મતારીખ: ${selectedRecord.dob}\n` +
+        `રજિસ્ટર: ${selectedRecord.regNo || ""}`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+    }
+
+    function exportJSON() {
+      const dataStr = JSON.stringify(records, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `vaypatrak_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!Array.isArray(parsed)) {
+        alert("માન્ય JSON બેકઅપ ફાઈલ નથી.");
+        return;
+      }
+
+      if (db) {
+        const updates = {};
+        parsed.forEach((item) => {
+          const key = item.id && !String(item.id).startsWith("loc_")
+            ? item.id
+            : db.ref("vaypatrakRecords").push().key;
+          const cleanItem = { ...item };
+          delete cleanItem.id;
+          updates["vaypatrakRecords/" + key] = cleanItem;
+        });
+        await db.ref().update(updates);
+      } else {
+        records = parsed;
+        saveToLocalFallback();
+        renderTable();
+      }
+      alert("JSON ડેટા સફળતાપૂર્વક રીસ્ટોર થયો છે.");
+      event.target.value = "";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
