@@ -1267,6 +1267,7 @@
   </div>
 
   <script>
+
     const DEFAULT_SCHOOL_SESSION = {
       schoolId: "school_24070607601",
       diseCode: "24070607601",
@@ -1543,8 +1544,7 @@
       if (!s) return;
       const info = `શાળા: ${s.schoolName} | DISE: ${s.diseCode} | Email: ${s.email} | PIN: ${s.pin} | Expiry: ${s.expiryDate}`;
       navigator.clipboard?.writeText(info).then(() => {
-        alert("શાળાની વિગતો કોપી થઈ ગઈ છે:
-" + info);
+        alert("શાળાની વિગતો કોપી થઈ ગઈ છે:\n" + info);
       }).catch(() => {
         alert(info);
       });
@@ -1554,16 +1554,11 @@
       const s = registeredSchools.find((x) => x.id === id);
       if (!s) return;
       const text =
-        `*વયપત્રક પોર્ટલ — શાળા લોગીન વિગત*
-` +
-        `શાળા: ${s.schoolName}
-` +
-        `DISE કોડ: ${s.diseCode}
-` +
-        `Email ID: ${s.email}
-` +
-        `સિક્રેટ PIN: ${s.pin}
-` +
+        `*વયપત્રક પોર્ટલ — શાળા લોગીન વિગત*\n` +
+        `શાળા: ${s.schoolName}\n` +
+        `DISE કોડ: ${s.diseCode}\n` +
+        `Email ID: ${s.email}\n` +
+        `સિક્રેટ PIN: ${s.pin}\n` +
         `એક્સપાયરી: ${s.expiryDate}`;
       window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
     }
@@ -2792,6 +2787,7 @@ Rules:
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
     }
-  </script>
+  
+</script>
 </body>
 </html>
