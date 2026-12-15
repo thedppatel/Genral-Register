@@ -17,6 +17,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
 
+  <!-- Cropper.js for Interactive Photo Cropping -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
+
   <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -66,7 +70,7 @@
     }
 
     .header-inner {
-      max-width: 1220px;
+      max-width: 1240px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -176,7 +180,7 @@
     }
 
     .container {
-      max-width: 1220px;
+      max-width: 1240px;
       margin: 14px auto;
       padding: 0 10px 64px;
     }
@@ -303,7 +307,7 @@
 
     .batch-table input, .batch-table select {
       width: 100%;
-      min-width: 105px;
+      min-width: 110px;
       padding: 6px 7px;
       border: 1px solid #94a3b8;
       border-radius: 4px;
@@ -418,12 +422,11 @@
       margin-bottom: 8px;
     }
 
-    /* Section Manager Chips */
     .section-chips {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 8px;
+      margin-top: 6px;
     }
 
     .sec-chip {
@@ -438,6 +441,12 @@
       font-weight: 600;
     }
 
+    .sec-chip.col-chip {
+      background: #ecfdf5;
+      border-color: #0f766e;
+      color: #065f46;
+    }
+
     .sec-chip button {
       min-height: 20px;
       padding: 0 5px;
@@ -448,8 +457,73 @@
       color: #991b1b;
     }
 
+    /* Interactive Crop Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .crop-modal-card {
+      background: #ffffff;
+      border: 3px solid var(--border-thick);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 920px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .crop-modal-header {
+      padding: 10px 14px;
+      background: var(--primary);
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+
+    .crop-canvas-wrap {
+      flex: 1;
+      min-height: 280px;
+      max-height: 62vh;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .crop-canvas-wrap img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .crop-modal-footer {
+      padding: 10px 14px;
+      background: var(--bg-alt);
+      border-top: 1.5px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
     @media print {
-      header, .no-print, .nav-tabs {
+      header, .no-print, .nav-tabs, .modal-backdrop {
         display: none !important;
       }
       body {
@@ -585,6 +659,7 @@
               <button type="button" onclick="setPhotoFilter('filter-4')">4</button>
               <button type="button" onclick="setPhotoFilter('filter-color')">Color</button>
               <button type="button" onclick="rotatePhoto()">Rotate ↻</button>
+              <button type="button" class="btn-warn" onclick="openCropModal('viewer')">✂️ ફોટો ક્રોપ</button>
             </div>
             <div class="photo-stage" id="photoCaptureArea">
               <img id="activePhoto" src="" alt="વયપત્રક ફોટો" style="display:none;" />
@@ -612,7 +687,7 @@
               <div><strong>UID / આધાર / DISE:</strong> <span class="num" id="vUid">-</span></div>
               <div><strong>સેક્શન / ફોર્મેટ:</strong> <span id="vSec">-</span></div>
               <div style="grid-column: 1 / -1;"><strong>નોંધ / રિમાર્ક:</strong> <span id="vRemark">-</span></div>
-              <div style="grid-column: 1 / -1;" id="vExtraFieldsBox"></div>
+              <div style="grid-column: 1 / -1; display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; border-bottom:none; padding-bottom:0;" id="vExtraFieldsBox"></div>
             </div>
           </div>
         </div>
@@ -623,7 +698,7 @@
     <div class="tab-panel" id="panelScan">
       <section class="card">
         <h2 class="card-title">
-          <span>મોબાઈલથી આખા પાનાનો ફોટો પાડો અને 8–10 વિદ્યાર્થીઓની માહિતી ઓટો-ભરો</span>
+          <span>મોબાઈલથી આખા પાનાનો ફોટો પાડો, ક્રોપ કરો અને 8–10 વિદ્યાર્થીઓની માહિતી ઓટો-ભરો</span>
         </h2>
 
         <div class="grid-form">
@@ -652,8 +727,17 @@
 
         <!-- Custom Sections Chip List -->
         <div id="customSectionManagerBox" style="margin-top:10px; display:none;">
-          <span style="font-size:0.84rem; font-weight:600; color:var(--text-muted);">તમારા ઉમેરેલા કસ્ટમ રજિસ્ટર સેક્શન (બધા ડિવાઇસમાં સિંક):</span>
+          <span style="font-size:0.84rem; font-weight:600; color:var(--text-muted);">કસ્ટમ રજિસ્ટર સેક્શન (બધા ડિવાઇસમાં સિંક):</span>
           <div class="section-chips" id="sectionChipsContainer"></div>
+        </div>
+
+        <!-- Custom Columns Chip List (Shared across Batch & Single Entry) -->
+        <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span style="font-size:0.86rem; font-weight:600; color:var(--primary-dark);">કસ્ટમ કોલમ ટાઇટલ (જૂના કે નવા વયપત્રકના અલગ કોલમ માટે):</span>
+            <button type="button" class="btn btn-accent" onclick="promptAddCustomColumn()">+ નવું કોલમ ટાઇટલ ઉમેરો</button>
+          </div>
+          <div class="section-chips" id="customColChipsContainer"></div>
         </div>
 
         <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
@@ -661,16 +745,18 @@
             📷 મોબાઈલ કેમેરાથી પાનું પાડો / ફોટો લો
             <input type="file" id="batchPagePhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="handleBatchPhoto(event)" />
           </label>
+          <button type="button" class="btn btn-warn" id="btnCropBatch" style="display:none;" onclick="openCropModal('batch')">✂️ પાનું ક્રોપ કરો (Crop)</button>
           <button type="button" class="btn btn-accent" id="btnAutoExtract" onclick="extractAllRowsFromPhoto()">✨ ફોટામાંથી બધા વિદ્યાર્થીઓ ઓટો-ભરો (AI Scan)</button>
           <button type="button" class="btn" onclick="addEmptyBatchRow()">+ ખાલી રો ઉમેરો</button>
         </div>
 
-        <div class="status-bar" id="batchStatus">પાનાનો સ્પષ્ટ ફોટો પસંદ કરો, ત્યારબાદ "ફોટામાંથી બધા વિદ્યાર્થીઓ ઓટો-ભરો" દબાવો.</div>
+        <div class="status-bar" id="batchStatus">પાનાનો ફોટો પસંદ કરો → જરૂર મુજબ '✂️ પાનું ક્રોપ કરો' વાપરો → ત્યારબાદ 'AI Scan' દબાવો.</div>
 
         <div id="batchPreviewContainer" style="display:none; margin-top: 12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
-            <strong>અપલોડ થયેલ વયપત્રક પાનું (ચકાસણી માટે ઝૂમ/ફિલ્ટર):</strong>
-            <div style="display:flex; gap:6px;">
+            <strong>અપલોડ / ક્રોપ થયેલ વયપત્રક પાનું:</strong>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-warn" onclick="openCropModal('batch')">✂️ ફરી ક્રોપ કરો</button>
               <button type="button" class="btn" onclick="toggleBatchContrast()">સ્પષ્ટ અક્ષર (Contrast)</button>
               <button type="button" class="btn" onclick="rotateBatchPhoto()">Rotate ↻</button>
             </div>
@@ -684,30 +770,14 @@
       <section class="card">
         <h2 class="card-title">
           <span>સ્કેન થયેલ વિદ્યાર્થીઓની યાદી (સેવ કરતા પહેલાં અહીં કોઈપણ ભૂલ સુધારી શકાય છે)</span>
-          <button type="button" class="btn btn-primary" onclick="saveAllBatchRows()">બધા રેકોર્ડ Firebase માં સાચવો</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn" onclick="promptAddCustomColumn()">+ કૉલમ ઉમેરો</button>
+            <button type="button" class="btn btn-primary" onclick="saveAllBatchRows()">બધા રેકોર્ડ Firebase માં સાચવો</button>
+          </div>
         </h2>
         <div class="table-wrap">
           <table class="batch-table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>GR No *</th>
-                <th>અટક *</th>
-                <th>નામ *</th>
-                <th>પિતાનું નામ</th>
-                <th>માતાનું નામ</th>
-                <th>જાતિ</th>
-                <th>જન્મતારીખ (dd/mm/yyyy) *</th>
-                <th>જન્મ સ્થળ</th>
-                <th>પ્રવેશ તારીખ</th>
-                <th>પ્રવેશ ધોરણ</th>
-                <th>છોડ્યા તારીખ</th>
-                <th>છોડ્યા ધોરણ</th>
-                <th>UID / આધાર</th>
-                <th>નોંધ / વધારાની વિગત</th>
-                <th>દૂર કરો</th>
-              </tr>
-            </thead>
+            <thead id="batchTableHead"></thead>
             <tbody id="batchRowsBody">
               <tr>
                 <td colspan="16" style="text-align:center; padding:16px; color:var(--text-muted);">
@@ -718,7 +788,7 @@
           </table>
         </div>
         <div style="margin-top: 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <span style="font-size:0.88rem; color:var(--text-muted);">ટીપ: જૂના વયપત્રકમાં જે કોલમ ખાલી હોય તે ખાલી છોડી શકાય છે; જે કોલમ નવા વયપત્રકમાં હોય તે પણ અહીં ભરી શકાય છે.</span>
+          <span style="font-size:0.88rem; color:var(--text-muted);">ટીપ: '+ કૉલમ ઉમેરો' દ્વારા ઉમેરેલ કૉલમ અહીં ટેબલમાં અને સિંગલ એન્ટ્રીમાં બંને જગ્યાએ આવી જશે.</span>
           <button type="button" class="btn btn-primary" onclick="saveAllBatchRows()">બધા રેકોર્ડ Firebase માં સાચવો</button>
         </div>
       </section>
@@ -795,7 +865,10 @@
             </div>
             <div class="field">
               <label for="fPhoto">વયપત્રકનો ફોટો (કેમેરા / ગેલેરી)</label>
-              <input type="file" id="fPhoto" accept="image/*" capture="environment" onchange="handleSinglePhotoUpload(event)" />
+              <div style="display:flex; gap:6px; align-items:center;">
+                <input type="file" id="fPhoto" accept="image/*" capture="environment" onchange="handleSinglePhotoUpload(event)" />
+                <button type="button" class="btn btn-warn" id="btnCropSingle" style="display:none; white-space:nowrap;" onclick="openCropModal('single')">✂️ ક્રોપ</button>
+              </div>
             </div>
             <div class="field" style="grid-column: 1 / -1;">
               <label for="fRemark">વધારાની નોંધ / ઉતારા વિગત</label>
@@ -803,10 +876,23 @@
             </div>
           </div>
 
+          <!-- Single Photo Preview Thumbnail -->
+          <div id="singlePhotoPreviewBox" style="display:none; margin-top:10px; border:1.5px solid var(--border); padding:8px; border-radius:6px; background:#f8fafc;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="font-size:0.88rem;">પસંદ કરેલ ફોટો પ્રિવ્યુ:</strong>
+              <button type="button" class="btn btn-warn" onclick="openCropModal('single')">✂️ ફોટો ક્રોપ કરો</button>
+            </div>
+            <img id="singlePhotoPreviewImg" src="" alt="ફોટો પ્રિવ્યુ" style="max-height:180px; border:1px solid var(--border-thick);" />
+          </div>
+
+          <!-- Dynamic Custom Columns (Preset Global Columns + Record-Specific Custom Columns) -->
           <div style="margin-top: 14px; border-top: 1.5px dashed var(--border); padding-top: 12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <strong>વધારાના કસ્ટમ કોલમ (જૂના કે નવા વયપત્રકના કોઈ અલગ કોલમ માટે):</strong>
-              <button type="button" class="btn" onclick="addCustomFieldRow()">+ વધારાનું કોલમ ઉમેરો</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+              <strong>કસ્ટમ કૉલમ અને તેનું ટાઇટલ (કોઈ માહિતી છૂટે નહીં તે માટે):</strong>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-accent" onclick="promptAddCustomColumn()">+ કાયમી કૉલમ ટાઇટલ ઉમેરો (બધા માટે)</button>
+                <button type="button" class="btn" onclick="addCustomFieldRow()">+ આ રેકોર્ડ માટે કૉલમ ઉમેરો</button>
+              </div>
             </div>
             <div id="customFieldsContainer"></div>
           </div>
@@ -820,10 +906,34 @@
     </div>
   </div>
 
+  <!-- INTERACTIVE PHOTO CROP MODAL -->
+  <div class="modal-backdrop" id="cropModalBackdrop">
+    <div class="crop-modal-card">
+      <div class="crop-modal-header">
+        <span>✂️ વયપત્રક ફોટો ક્રોપ કરો (જરૂરી ભાગ પસંદ કરો)</span>
+        <button type="button" class="btn" style="min-height:30px; padding:2px 10px;" onclick="closeCropModal()">✕ બંધ કરો</button>
+      </div>
+      <div class="crop-canvas-wrap">
+        <img id="cropTargetImage" src="" alt="Crop Image" />
+      </div>
+      <div class="crop-modal-footer">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn" onclick="cropperRotate(-90)">↺ 90° ડાબે</button>
+          <button type="button" class="btn" onclick="cropperRotate(90)">↻ 90° જમણે</button>
+          <button type="button" class="btn" onclick="cropperReset()">Reset</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn" onclick="closeCropModal()">રદ કરો</button>
+          <button type="button" class="btn btn-primary" onclick="applyCrop()">✔ ક્રોપ સેવ કરો</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
-    // 1. DEFAULT GEMINI API KEY (જો તમારે કોડમાં જ કાયમી સેટ કરવી હોય તો અહીં મૂકો,
-    //    અથવા એપમાં એકવાર પેસ્ટ કરી 'સેવ' દબાવશો તો પણ Firebase દ્વારા બધા ડિવાઇસમાં આવી જશે)
+    // DEFAULT GEMINI API KEY (કોડમાં કાયમી સેટ કરવી હોય તો અહીં મૂકો,
+    // અથવા એપમાં એકવાર પેસ્ટ કરી 'સેવ' દબાવશો તો Firebase દ્વારા બધા ડિવાઇસમાં આવી જશે)
     // =========================================================================
     const HARDCODED_GEMINI_API_KEY = "";
 
@@ -873,6 +983,7 @@
     let db = null;
     let records = [];
     let customSections = [];
+    let customColumnTitles = []; // User-defined extra column titles synced across devices
     let selectedRecord = null;
     let pendingSinglePhotoBase64 = "";
     let batchPagePhotoBase64 = "";
@@ -881,21 +992,31 @@
     let batchRotation = 0;
     let batchHighContrast = false;
 
+    // Cropper state
+    let cropperInstance = null;
+    let activeCropMode = null; // 'batch' | 'single' | 'viewer'
+
     window.addEventListener("DOMContentLoaded", () => {
-      // Load sections from local cache first
       const cachedSecs = localStorage.getItem("vaypatrak_custom_sections");
       if (cachedSecs) {
         try { customSections = JSON.parse(cachedSecs); } catch (_) {}
       }
-      refreshSectionDropdowns();
+      const cachedCols = localStorage.getItem("vaypatrak_custom_columns");
+      if (cachedCols) {
+        try { customColumnTitles = JSON.parse(cachedCols); } catch (_) {}
+      }
 
-      // Load Gemini API Key (Hardcoded -> LocalStorage -> Firebase sync)
+      refreshSectionDropdowns();
+      refreshCustomColumnsUI();
+      syncSingleFormCustomColumns();
+
       const savedKey = HARDCODED_GEMINI_API_KEY || localStorage.getItem("gemini_api_key_vaypatrak") || "";
       if (savedKey) {
         document.getElementById("geminiApiKey").value = savedKey;
       }
     });
 
+    // --- CUSTOM SECTIONS MANAGEMENT ---
     function getAllSections() {
       const merged = [...DEFAULT_SECTIONS];
       customSections.forEach((s) => {
@@ -922,7 +1043,6 @@
         }
       });
 
-      // Render custom section chips in Scan tab
       const box = document.getElementById("customSectionManagerBox");
       const chipsDiv = document.getElementById("sectionChipsContainer");
       if (customSections.length) {
@@ -962,7 +1082,7 @@
 
     async function removeCustomSection(index) {
       const secName = customSections[index];
-      if (!confirm(`શું તમે "${secName}" સેક્શન લિસ્ટમાંથી દૂર કરવા માંગો છો? (પહેલેથી સેવ થયેલા રેકોર્ડ સુરક્ષિત રહેશે)`)) return;
+      if (!confirm(`શું તમે "${secName}" સેક્શન લિસ્ટમાંથી દૂર કરવા માંગો છો?`)) return;
       customSections.splice(index, 1);
       localStorage.setItem("vaypatrak_custom_sections", JSON.stringify(customSections));
       if (db) {
@@ -971,13 +1091,89 @@
       refreshSectionDropdowns();
     }
 
+    // --- CUSTOM COLUMN TITLES MANAGEMENT (OLD & NEW REGISTER FLEXIBILITY) ---
+    async function promptAddCustomColumn() {
+      const title = prompt(
+        "નવા કૉલમનું ટાઇટલ લખો (દા.ત. જન્મતારીખ અક્ષરમાં, અગાઉની શાળાનું નામ, છોડ્યાનું કારણ, ધર્મ/પેટાજાતિ):"
+      );
+      if (!title || !title.trim()) return;
+      const cleanTitle = title.trim();
+
+      if (!customColumnTitles.includes(cleanTitle)) {
+        customColumnTitles.push(cleanTitle);
+        localStorage.setItem("vaypatrak_custom_columns", JSON.stringify(customColumnTitles));
+        if (db) {
+          await db.ref("vaypatrakSettings/customColumnTitles").set(customColumnTitles);
+        }
+      }
+
+      refreshCustomColumnsUI();
+      syncSingleFormCustomColumns();
+      renderBatchTableHeader();
+      renderBatchRows();
+    }
+
+    async function removeCustomColumnTitle(index) {
+      const colName = customColumnTitles[index];
+      if (!confirm(`શું તમે "${colName}" કૉલમ ટાઇટલ લિસ્ટમાંથી દૂર કરવા માંગો છો? (પહેલેથી સેવ થયેલ ડેટા સુરક્ષિત રહેશે)`)) return;
+      customColumnTitles.splice(index, 1);
+      localStorage.setItem("vaypatrak_custom_columns", JSON.stringify(customColumnTitles));
+      if (db) {
+        await db.ref("vaypatrakSettings/customColumnTitles").set(customColumnTitles);
+      }
+      refreshCustomColumnsUI();
+      renderBatchTableHeader();
+      renderBatchRows();
+    }
+
+    function refreshCustomColumnsUI() {
+      const chipsDiv = document.getElementById("customColChipsContainer");
+      if (!chipsDiv) return;
+      if (!customColumnTitles.length) {
+        chipsDiv.innerHTML = `<span style="font-size:0.82rem; color:var(--text-muted);">હજુ કોઈ વધારાનું કૉલમ ટાઇટલ ઉમેરેલ નથી. જરૂર મુજબ '+ નવું કોલમ ટાઇટલ ઉમેરો' પર ક્લિક કરો.</span>`;
+        return;
+      }
+      chipsDiv.innerHTML = customColumnTitles
+        .map((col, idx) => `
+          <span class="sec-chip col-chip">
+            <span>📋 ${escapeHtml(col)}</span>
+            <button type="button" title="દૂર કરો" onclick="removeCustomColumnTitle(${idx})">✕</button>
+          </span>
+        `)
+        .join("");
+    }
+
+    function syncSingleFormCustomColumns(existingExtra = {}) {
+      const container = document.getElementById("customFieldsContainer");
+      const currentMap = { ...existingExtra };
+
+      // Preserve anything currently typed in the form
+      container.querySelectorAll(".custom-field-row").forEach((row) => {
+        const k = row.querySelector(".cf-key").value.trim();
+        const v = row.querySelector(".cf-val").value.trim();
+        if (k) currentMap[k] = v;
+      });
+
+      container.innerHTML = "";
+      const allKeys = [...customColumnTitles];
+      Object.keys(currentMap).forEach((k) => {
+        if (!allKeys.includes(k)) allKeys.push(k);
+      });
+
+      allKeys.forEach((k) => {
+        addCustomFieldRow(k, currentMap[k] || "");
+      });
+    }
+
+    // --- API KEY SYNC ---
     async function saveApiKeyEverywhere() {
       const val = document.getElementById("geminiApiKey").value.trim();
       localStorage.setItem("gemini_api_key_vaypatrak", val);
       if (db) {
         try {
           await db.ref("vaypatrakSettings/geminiApiKey").set(val);
-          document.getElementById("batchStatus").textContent = "Gemini API Key Firebase માં સેવ થઈ ગઈ છે — હવે બધા મોબાઈલ/લેપટોપમાં ઓટોમેટિક આવી જશે.";
+          document.getElementById("batchStatus").textContent =
+            "Gemini API Key Firebase માં સેવ થઈ ગઈ છે — હવે બધા મોબાઈલ/લેપટોપમાં ઓટોમેટિક આવી જશે.";
         } catch (err) {
           document.getElementById("batchStatus").textContent = "API Key આ ડિવાઇસમાં સેવ થઈ છે (" + err.message + ")";
         }
@@ -989,8 +1185,15 @@
         document.getElementById("tabBtn" + t).classList.toggle("active", t === tabName);
         document.getElementById("panel" + t).classList.toggle("active", t === tabName);
       });
+      if (tabName === "Scan") {
+        renderBatchTableHeader();
+        renderBatchRows();
+      } else if (tabName === "Single") {
+        syncSingleFormCustomColumns();
+      }
     }
 
+    // --- FIREBASE INIT & LISTENERS ---
     try {
       if (!firebase.apps.length) {
         firebase.initializeApp(firebaseConfig);
@@ -1010,6 +1213,14 @@
           customSections = settings.customSections;
           localStorage.setItem("vaypatrak_custom_sections", JSON.stringify(customSections));
           refreshSectionDropdowns();
+        }
+        if (Array.isArray(settings.customColumnTitles)) {
+          customColumnTitles = settings.customColumnTitles;
+          localStorage.setItem("vaypatrak_custom_columns", JSON.stringify(customColumnTitles));
+          refreshCustomColumnsUI();
+          renderBatchTableHeader();
+          renderBatchRows();
+          syncSingleFormCustomColumns();
         }
         const remoteKey = settings.geminiApiKey || HARDCODED_GEMINI_API_KEY;
         if (remoteKey) {
@@ -1049,7 +1260,7 @@
       localStorage.setItem("vaypatrak_cache_v2", JSON.stringify(records));
     }
 
-    function compressImageFile(file, maxWidth = 1400, quality = 0.78) {
+    function compressImageFile(file, maxWidth = 1600, quality = 0.82) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = function (e) {
@@ -1080,11 +1291,106 @@
       });
     }
 
+    // --- INTERACTIVE PHOTO CROPPER ---
+    function openCropModal(mode) {
+      activeCropMode = mode;
+      let srcData = "";
+      if (mode === "batch") {
+        srcData = batchPagePhotoBase64;
+      } else if (mode === "single") {
+        srcData = pendingSinglePhotoBase64;
+      } else if (mode === "viewer" && selectedRecord) {
+        srcData = selectedRecord.photoData || "";
+      }
+
+      if (!srcData) {
+        alert("ક્રોપ કરવા માટે પહેલા ફોટો ઉપલબ્ધ હોવો જરૂરી છે.");
+        return;
+      }
+
+      const imgEl = document.getElementById("cropTargetImage");
+      imgEl.src = srcData;
+      document.getElementById("cropModalBackdrop").classList.add("open");
+
+      if (cropperInstance) {
+        cropperInstance.destroy();
+        cropperInstance = null;
+      }
+
+      imgEl.onload = function () {
+        cropperInstance = new Cropper(imgEl, {
+          viewMode: 1,
+          autoCropArea: 0.92,
+          responsive: true,
+          movable: true,
+          zoomable: true,
+          rotatable: true,
+          scalable: false
+        });
+      };
+    }
+
+    function cropperRotate(deg) {
+      if (cropperInstance) cropperInstance.rotate(deg);
+    }
+
+    function cropperReset() {
+      if (cropperInstance) cropperInstance.reset();
+    }
+
+    function closeCropModal() {
+      document.getElementById("cropModalBackdrop").classList.remove("open");
+      if (cropperInstance) {
+        cropperInstance.destroy();
+        cropperInstance = null;
+      }
+      activeCropMode = null;
+    }
+
+    async function applyCrop() {
+      if (!cropperInstance) return;
+      const croppedCanvas = cropperInstance.getCroppedCanvas({
+        maxWidth: 1600,
+        maxHeight: 1600,
+        imageSmoothingEnabled: true,
+        imageSmoothingQuality: "high"
+      });
+      const croppedDataUrl = croppedCanvas.toDataURL("image/jpeg", 0.80);
+
+      if (activeCropMode === "batch") {
+        batchPagePhotoBase64 = croppedDataUrl;
+        batchRotation = 0;
+        const imgEl = document.getElementById("batchPreviewImg");
+        imgEl.src = croppedDataUrl;
+        imgEl.style.transform = "rotate(0deg)";
+        document.getElementById("batchStatus").textContent =
+          `ફોટો ક્રોપ થઈ ગયો છે (${croppedCanvas.width}x${croppedCanvas.height}). હવે 'AI Scan' દબાવો અથવા સાચવો.`;
+      } else if (activeCropMode === "single") {
+        pendingSinglePhotoBase64 = croppedDataUrl;
+        document.getElementById("singlePhotoPreviewImg").src = croppedDataUrl;
+        document.getElementById("singlePhotoPreviewBox").style.display = "block";
+        document.getElementById("uploadPreviewNote").textContent =
+          `ક્રોપ થયેલ ફોટો તૈયાર છે (${croppedCanvas.width}x${croppedCanvas.height})`;
+      } else if (activeCropMode === "viewer" && selectedRecord) {
+        selectedRecord.photoData = croppedDataUrl;
+        document.getElementById("activePhoto").src = croppedDataUrl;
+        if (db && selectedRecord.id && !String(selectedRecord.id).startsWith("loc_")) {
+          await db.ref("vaypatrakRecords/" + selectedRecord.id + "/photoData").set(croppedDataUrl);
+        } else {
+          saveToLocalFallback();
+        }
+        alert("ક્રોપ કરેલો ફોટો રેકોર્ડમાં અપડેટ થઈ ગયો છે.");
+      }
+
+      closeCropModal();
+    }
+
+    // --- TAB 2: BATCH PAGE SCAN & AI AUTO-EXTRACT ---
     async function handleBatchPhoto(event) {
       const file = event.target.files[0];
       if (!file) return;
       document.getElementById("batchStatus").textContent = "ફોટો તૈયાર કરવામાં આવી રહ્યો છે...";
-      const res = await compressImageFile(file, 1500, 0.80);
+      const res = await compressImageFile(file, 1600, 0.82);
       batchPagePhotoBase64 = res.dataUrl;
       batchRotation = 0;
 
@@ -1092,8 +1398,9 @@
       imgEl.src = batchPagePhotoBase64;
       imgEl.style.transform = "rotate(0deg)";
       document.getElementById("batchPreviewContainer").style.display = "block";
+      document.getElementById("btnCropBatch").style.display = "inline-flex";
       document.getElementById("batchStatus").textContent =
-        "પાનાનો ફોટો તૈયાર છે (" + res.width + "x" + res.height + "). હવે 'ફોટામાંથી બધા વિદ્યાર્થીઓ ઓટો-ભરો' બટન દબાવો.";
+        "પાનાનો ફોટો તૈયાર છે (" + res.width + "x" + res.height + "). જરૂર હોય તો '✂️ પાનું ક્રોપ કરો' વાપરો, ત્યારબાદ 'AI Scan' દબાવો.";
     }
 
     function toggleBatchContrast() {
@@ -1107,6 +1414,36 @@
       document.getElementById("batchPreviewImg").style.transform = `rotate(${batchRotation}deg)`;
     }
 
+    function renderBatchTableHeader() {
+      const thead = document.getElementById("batchTableHead");
+      if (!thead) return;
+      const extraColsHtml = customColumnTitles
+        .map((col) => `<th style="background:#0f766e;">${escapeHtml(col)}</th>`)
+        .join("");
+
+      thead.innerHTML = `
+        <tr>
+          <th>#</th>
+          <th>GR No *</th>
+          <th>અટક *</th>
+          <th>નામ *</th>
+          <th>પિતાનું નામ</th>
+          <th>માતાનું નામ</th>
+          <th>જાતિ</th>
+          <th>જન્મતારીખ (dd/mm/yyyy) *</th>
+          <th>જન્મ સ્થળ</th>
+          <th>પ્રવેશ તારીખ</th>
+          <th>પ્રવેશ ધોરણ</th>
+          <th>છોડ્યા તારીખ</th>
+          <th>છોડ્યા ધોરણ</th>
+          <th>UID / આધાર</th>
+          <th>નોંધ / વધારાની વિગત</th>
+          ${extraColsHtml}
+          <th>દૂર કરો</th>
+        </tr>
+      `;
+    }
+
     async function extractAllRowsFromPhoto() {
       if (!batchPagePhotoBase64) {
         alert("કૃપા કરીને પહેલા વયપત્રકના પાનાનો ફોટો પસંદ કરો.");
@@ -1115,20 +1452,25 @@
 
       const apiKey = document.getElementById("geminiApiKey").value.trim() || HARDCODED_GEMINI_API_KEY;
       if (!apiKey) {
-        alert("ઓટો-સ્કેન માટે Gemini API Key જરૂરી છે. ઉપરના બોક્સમાં API Key પેસ્ટ કરીને 'સેવ' દબાવો (એકવાર સેવ કર્યા પછી બધા ડિવાઇસમાં આપમેળે આવી જશે).");
+        alert("ઓટો-સ્કેન માટે Gemini API Key જરૂરી છે. ઉપરના બોક્સમાં API Key પેસ્ટ કરીને 'સેવ' દબાવો.");
         return;
       }
 
       const btn = document.getElementById("btnAutoExtract");
       btn.disabled = true;
       btn.textContent = "⏳ AI પાનું વાંચી રહ્યું છે...";
-      document.getElementById("batchStatus").textContent = "ફોટામાંથી બધા વિદ્યાર્થીઓની વિગતો ઓળખવામાં આવી રહી છે, કૃપા કરીને થોડી સેકન્ડ રાહ જુઓ...";
+      document.getElementById("batchStatus").textContent =
+        "ફોટામાંથી બધા વિદ્યાર્થીઓની વિગતો ઓળખવામાં આવી રહી છે, કૃપા કરીને થોડી સેકન્ડ રાહ જુઓ...";
 
       const regFormat = document.getElementById("registerFormat").value;
       const base64Data = batchPagePhotoBase64.split(",")[1];
+      const customColsPrompt = customColumnTitles.length
+        ? `
+Also extract values for these additional user-defined Gujarati register columns into an object key "extraFields": ${JSON.stringify(customColumnTitles)}.`
+        : "";
 
       const promptText = `You are an expert Gujarati school General Register (વયપત્રક) data extractor.
-Extract ALL student rows visible on this register page (typically 8 to 10 students per page).
+Extract ALL student rows visible on this register page (typically 8 to 10 students per page). Do NOT miss any column or note.
 Register format hint: ${regFormat === "old" ? "Old Gujarati General Register" : "New Gujarati General Register"}.
 Return ONLY a valid JSON array of objects (no markdown, no explanation) where each object has these exact keys:
 - "grNo": string (General Register number, convert Gujarati digits to English digits like 505)
@@ -1144,7 +1486,8 @@ Return ONLY a valid JSON array of objects (no markdown, no explanation) where ea
 - "leavingDate": string (શાળા છોડ્યાની તારીખ formatted as dd/mm/yyyy in English digits if present, else "")
 - "leavingStd": string (છોડ્યા સમયનું ધોરણ if present, else "")
 - "uid": string (UID / Aadhaar / Child ID if present, else "")
-- "remark": string (નોંધ / રિમાર્ક or any extra column values in Gujarati if present, else "")
+- "remark": string (નોંધ / રિમાર્ક or any unmapped column text in Gujarati so no data is lost, else "")
+- "extraFields": object mapping custom column titles to extracted Gujarati strings.${customColsPrompt}
 If any field is unclear or blank, keep it as "" so the user can edit it manually.`;
 
       try {
@@ -1187,23 +1530,31 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
           throw new Error("ફોટામાંથી સ્પષ્ટ રો મળી શકી નથી. કૃપા કરીને સ્પષ્ટ ફોટો લો અથવા મેન્યુઅલ રો ઉમેરો.");
         }
 
-        batchRows = extracted.map((item) => ({
-          grNo: item.grNo || "",
-          surname: item.surname || "",
-          firstName: item.firstName || "",
-          fatherName: item.fatherName || "",
-          motherName: item.motherName || "",
-          caste: item.caste || "",
-          dob: item.dob || "",
-          birthPlace: item.birthPlace || "",
-          admissionDate: item.admissionDate || "",
-          admissionStd: item.admissionStd || "",
-          leavingDate: item.leavingDate || "",
-          leavingStd: item.leavingStd || "",
-          uid: item.uid || "",
-          remark: item.remark || ""
-        }));
+        batchRows = extracted.map((item) => {
+          const extra = {};
+          customColumnTitles.forEach((col) => {
+            extra[col] = (item.extraFields && item.extraFields[col]) ? item.extraFields[col] : "";
+          });
+          return {
+            grNo: item.grNo || "",
+            surname: item.surname || "",
+            firstName: item.firstName || "",
+            fatherName: item.fatherName || "",
+            motherName: item.motherName || "",
+            caste: item.caste || "",
+            dob: item.dob || "",
+            birthPlace: item.birthPlace || "",
+            admissionDate: item.admissionDate || "",
+            admissionStd: item.admissionStd || "",
+            leavingDate: item.leavingDate || "",
+            leavingStd: item.leavingStd || "",
+            uid: item.uid || "",
+            remark: item.remark || "",
+            extraFields: extra
+          };
+        });
 
+        renderBatchTableHeader();
         renderBatchRows();
         document.getElementById("batchStatus").textContent =
           `સફળતાપૂર્વક ${batchRows.length} વિદ્યાર્થીઓની માહિતી ભરાઈ ગઈ છે! નીચેના ટેબલમાં તપાસીને જરૂરી સુધારા કરી સાચવો.`;
@@ -1217,6 +1568,8 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
     }
 
     function addEmptyBatchRow() {
+      const extra = {};
+      customColumnTitles.forEach((col) => { extra[col] = ""; });
       batchRows.push({
         grNo: "",
         surname: "",
@@ -1231,8 +1584,10 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
         leavingDate: "",
         leavingStd: "",
         uid: "",
-        remark: ""
+        remark: "",
+        extraFields: extra
       });
+      renderBatchTableHeader();
       renderBatchRows();
     }
 
@@ -1242,39 +1597,58 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
       }
     }
 
+    function updateBatchExtraCell(index, colTitle, value) {
+      if (batchRows[index]) {
+        if (!batchRows[index].extraFields) batchRows[index].extraFields = {};
+        batchRows[index].extraFields[colTitle] = value;
+      }
+    }
+
     function removeBatchRow(index) {
       batchRows.splice(index, 1);
       renderBatchRows();
     }
 
     function renderBatchRows() {
+      renderBatchTableHeader();
       const tbody = document.getElementById("batchRowsBody");
+      const totalCols = 16 + customColumnTitles.length;
       if (!batchRows.length) {
-        tbody.innerHTML = `<tr><td colspan="16" style="text-align:center; padding:16px; color:var(--text-muted);">કોઈ રો નથી. "+ ખાલી રો ઉમેરો" અથવા AI Scan વાપરો.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${totalCols}" style="text-align:center; padding:16px; color:var(--text-muted);">કોઈ રો નથી. "+ ખાલી રો ઉમેરો" અથવા AI Scan વાપરો.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = batchRows
-        .map((row, idx) => `
-          <tr>
-            <td class="num"><strong>${idx + 1}</strong></td>
-            <td><input class="num-inp" value="${escapeAttr(row.grNo)}" oninput="updateBatchCell(${idx}, 'grNo', this.value)" placeholder="GR" /></td>
-            <td><input value="${escapeAttr(row.surname)}" oninput="updateBatchCell(${idx}, 'surname', this.value)" placeholder="અટક" /></td>
-            <td><input value="${escapeAttr(row.firstName)}" oninput="updateBatchCell(${idx}, 'firstName', this.value)" placeholder="નામ" /></td>
-            <td><input value="${escapeAttr(row.fatherName)}" oninput="updateBatchCell(${idx}, 'fatherName', this.value)" placeholder="પિતાનું નામ" /></td>
-            <td><input value="${escapeAttr(row.motherName)}" oninput="updateBatchCell(${idx}, 'motherName', this.value)" placeholder="માતાનું નામ" /></td>
-            <td><input value="${escapeAttr(row.caste)}" oninput="updateBatchCell(${idx}, 'caste', this.value)" placeholder="જાતિ" /></td>
-            <td><input class="num-inp" value="${escapeAttr(row.dob)}" oninput="updateBatchCell(${idx}, 'dob', this.value)" placeholder="dd/mm/yyyy" /></td>
-            <td><input value="${escapeAttr(row.birthPlace)}" oninput="updateBatchCell(${idx}, 'birthPlace', this.value)" placeholder="જન્મ સ્થળ" /></td>
-            <td><input class="num-inp" value="${escapeAttr(row.admissionDate)}" oninput="updateBatchCell(${idx}, 'admissionDate', this.value)" placeholder="dd/mm/yyyy" /></td>
-            <td><input value="${escapeAttr(row.admissionStd)}" oninput="updateBatchCell(${idx}, 'admissionStd', this.value)" placeholder="ધોરણ" /></td>
-            <td><input class="num-inp" value="${escapeAttr(row.leavingDate)}" oninput="updateBatchCell(${idx}, 'leavingDate', this.value)" placeholder="dd/mm/yyyy" /></td>
-            <td><input value="${escapeAttr(row.leavingStd)}" oninput="updateBatchCell(${idx}, 'leavingStd', this.value)" placeholder="ધોરણ" /></td>
-            <td><input class="num-inp" value="${escapeAttr(row.uid)}" oninput="updateBatchCell(${idx}, 'uid', this.value)" placeholder="UID/આધાર" /></td>
-            <td><input value="${escapeAttr(row.remark)}" oninput="updateBatchCell(${idx}, 'remark', this.value)" placeholder="નોંધ" /></td>
-            <td><button type="button" class="btn btn-danger" onclick="removeBatchRow(${idx})">✕</button></td>
-          </tr>
-        `)
+        .map((row, idx) => {
+          const extraCells = customColumnTitles
+            .map((col) => {
+              const val = (row.extraFields && row.extraFields[col]) ? row.extraFields[col] : "";
+              return `<td><input value="${escapeAttr(val)}" oninput="updateBatchExtraCell(${idx}, '${escapeAttr(col)}', this.value)" placeholder="${escapeAttr(col)}" /></td>`;
+            })
+            .join("");
+
+          return `
+            <tr>
+              <td class="num"><strong>${idx + 1}</strong></td>
+              <td><input class="num-inp" value="${escapeAttr(row.grNo)}" oninput="updateBatchCell(${idx}, 'grNo', this.value)" placeholder="GR" /></td>
+              <td><input value="${escapeAttr(row.surname)}" oninput="updateBatchCell(${idx}, 'surname', this.value)" placeholder="અટક" /></td>
+              <td><input value="${escapeAttr(row.firstName)}" oninput="updateBatchCell(${idx}, 'firstName', this.value)" placeholder="નામ" /></td>
+              <td><input value="${escapeAttr(row.fatherName)}" oninput="updateBatchCell(${idx}, 'fatherName', this.value)" placeholder="પિતાનું નામ" /></td>
+              <td><input value="${escapeAttr(row.motherName)}" oninput="updateBatchCell(${idx}, 'motherName', this.value)" placeholder="માતાનું નામ" /></td>
+              <td><input value="${escapeAttr(row.caste)}" oninput="updateBatchCell(${idx}, 'caste', this.value)" placeholder="જાતિ" /></td>
+              <td><input class="num-inp" value="${escapeAttr(row.dob)}" oninput="updateBatchCell(${idx}, 'dob', this.value)" placeholder="dd/mm/yyyy" /></td>
+              <td><input value="${escapeAttr(row.birthPlace)}" oninput="updateBatchCell(${idx}, 'birthPlace', this.value)" placeholder="જન્મ સ્થળ" /></td>
+              <td><input class="num-inp" value="${escapeAttr(row.admissionDate)}" oninput="updateBatchCell(${idx}, 'admissionDate', this.value)" placeholder="dd/mm/yyyy" /></td>
+              <td><input value="${escapeAttr(row.admissionStd)}" oninput="updateBatchCell(${idx}, 'admissionStd', this.value)" placeholder="ધોરણ" /></td>
+              <td><input class="num-inp" value="${escapeAttr(row.leavingDate)}" oninput="updateBatchCell(${idx}, 'leavingDate', this.value)" placeholder="dd/mm/yyyy" /></td>
+              <td><input value="${escapeAttr(row.leavingStd)}" oninput="updateBatchCell(${idx}, 'leavingStd', this.value)" placeholder="ધોરણ" /></td>
+              <td><input class="num-inp" value="${escapeAttr(row.uid)}" oninput="updateBatchCell(${idx}, 'uid', this.value)" placeholder="UID/આધાર" /></td>
+              <td><input value="${escapeAttr(row.remark)}" oninput="updateBatchCell(${idx}, 'remark', this.value)" placeholder="નોંધ" /></td>
+              ${extraCells}
+              <td><button type="button" class="btn btn-danger" onclick="removeBatchRow(${idx})">✕</button></td>
+            </tr>
+          `;
+        })
         .join("");
     }
 
@@ -1292,6 +1666,12 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
         const updates = {};
         validRows.forEach((r) => {
           const newKey = db.ref("vaypatrakRecords").push().key;
+          const cleanExtra = {};
+          if (r.extraFields) {
+            Object.entries(r.extraFields).forEach(([k, v]) => {
+              if (k && String(v).trim()) cleanExtra[k] = String(v).trim();
+            });
+          }
           updates["vaypatrakRecords/" + newKey] = {
             grNo: r.grNo.trim(),
             surname: r.surname.trim(),
@@ -1307,6 +1687,7 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
             leavingStd: r.leavingStd.trim(),
             uid: r.uid.trim(),
             remark: r.remark.trim(),
+            extraFields: cleanExtra,
             section: sectionVal,
             registerType: formatVal,
             photoData: batchPagePhotoBase64 || "",
@@ -1335,13 +1716,17 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
       switchTab("Search");
     }
 
+    // --- TAB 3: SINGLE RECORD & FLEXIBLE CUSTOM COLUMNS ---
     async function handleSinglePhotoUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
-      const res = await compressImageFile(file, 1400, 0.78);
+      const res = await compressImageFile(file, 1600, 0.82);
       pendingSinglePhotoBase64 = res.dataUrl;
+      document.getElementById("singlePhotoPreviewImg").src = pendingSinglePhotoBase64;
+      document.getElementById("singlePhotoPreviewBox").style.display = "block";
+      document.getElementById("btnCropSingle").style.display = "inline-flex";
       document.getElementById("uploadPreviewNote").textContent =
-        "ફોટો તૈયાર છે (" + res.width + "x" + res.height + ")";
+        "ફોટો તૈયાર છે (" + res.width + "x" + res.height + "). જરૂર મુજબ '✂️ ક્રોપ' કરી શકો છો.";
     }
 
     function addCustomFieldRow(key = "", val = "") {
@@ -1349,8 +1734,8 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
       const row = document.createElement("div");
       row.className = "custom-field-row";
       row.innerHTML = `
-        <input type="text" class="cf-key" value="${escapeAttr(key)}" placeholder="કોલમનું નામ (દા.ત. જન્મ અક્ષરમાં)" style="padding:8px; border:1px solid var(--border); border-radius:6px;" />
-        <input type="text" class="cf-val" value="${escapeAttr(val)}" placeholder="વિગત લખો" style="padding:8px; border:1px solid var(--border); border-radius:6px;" />
+        <input type="text" class="cf-key" value="${escapeAttr(key)}" placeholder="કૉલમનું ટાઇટલ (દા.ત. જન્મ અક્ષરમાં)" style="padding:8px; border:1px solid var(--border); border-radius:6px; font-weight:600;" />
+        <input type="text" class="cf-val" value="${escapeAttr(val)}" placeholder="માહિતી / વિગત લખો" style="padding:8px; border:1px solid var(--border); border-radius:6px;" />
         <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()">✕</button>
       `;
       container.appendChild(row);
@@ -1362,7 +1747,7 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
       rows.forEach((row) => {
         const k = row.querySelector(".cf-key").value.trim();
         const v = row.querySelector(".cf-val").value.trim();
-        if (k) extra[k] = v;
+        if (k && v) extra[k] = v;
       });
       return extra;
     }
@@ -1442,11 +1827,17 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
       document.getElementById("fRemark").value = rec.remark || "";
       pendingSinglePhotoBase64 = rec.photoData || "";
 
-      const container = document.getElementById("customFieldsContainer");
-      container.innerHTML = "";
-      if (rec.extraFields && typeof rec.extraFields === "object") {
-        Object.entries(rec.extraFields).forEach(([k, v]) => addCustomFieldRow(k, v));
+      if (pendingSinglePhotoBase64) {
+        document.getElementById("singlePhotoPreviewImg").src = pendingSinglePhotoBase64;
+        document.getElementById("singlePhotoPreviewBox").style.display = "block";
+        document.getElementById("btnCropSingle").style.display = "inline-flex";
+      } else {
+        document.getElementById("singlePhotoPreviewBox").style.display = "none";
+        document.getElementById("btnCropSingle").style.display = "none";
       }
+
+      document.getElementById("customFieldsContainer").innerHTML = "";
+      syncSingleFormCustomColumns(rec.extraFields || {});
 
       document.getElementById("formTitle").textContent = "રેકોર્ડ સુધારો — GR No: " + rec.grNo;
       document.getElementById("saveBtn").textContent = "સુધારો અપડેટ કરો";
@@ -1472,12 +1863,16 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
       document.getElementById("vaypatrakForm").reset();
       document.getElementById("editId").value = "";
       document.getElementById("customFieldsContainer").innerHTML = "";
+      syncSingleFormCustomColumns({});
       pendingSinglePhotoBase64 = "";
+      document.getElementById("singlePhotoPreviewBox").style.display = "none";
+      document.getElementById("btnCropSingle").style.display = "none";
       document.getElementById("uploadPreviewNote").textContent = "";
       document.getElementById("formTitle").textContent = "સિંગલ રેકોર્ડ ઉમેરો / સુધારો";
       document.getElementById("saveBtn").textContent = "Firebase માં સાચવો";
     }
 
+    // --- SEARCH & VIEWER ---
     function clearSearch() {
       document.getElementById("searchGr").value = "";
       document.getElementById("searchDob").value = "";
@@ -1638,10 +2033,14 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
         .join(" ");
       const docType = document.getElementById("docTypeSelect").value;
       const text =
-        `*ઝાણું પ્રાથમિક શાળા — ${docType}*\n` +
-        `GR No: ${selectedRecord.grNo}\n` +
-        `નામ: ${fullName}\n` +
-        `જન્મતારીખ: ${selectedRecord.dob}\n` +
+        `*ઝાણું પ્રાથમિક શાળા — ${docType}*
+` +
+        `GR No: ${selectedRecord.grNo}
+` +
+        `નામ: ${fullName}
+` +
+        `જન્મતારીખ: ${selectedRecord.dob}
+` +
         `રજિસ્ટર: ${selectedRecord.section || ""}`;
       window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
     }
