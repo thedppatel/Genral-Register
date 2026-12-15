@@ -1428,7 +1428,10 @@
       db.ref("vaypatrakMasterSchools").on("value", (snapshot) => {
         const val = snapshot.val() || {};
         const list = Object.entries(val).map(([id, item]) => ({ id, ...item }));
-        if (!list.some((s) => s.id === ZANU_SEED_SCHOOL.id)) {
+        const hasZanu = list.some(
+          (s) => s.id === ZANU_SEED_SCHOOL.id || String(s.email || "").trim().toLowerCase() === "ahm06zanu@gmail.com"
+        );
+        if (!hasZanu) {
           list.unshift({ ...ZANU_SEED_SCHOOL });
         }
         registeredSchools = list;
@@ -1555,9 +1558,13 @@
         return;
       }
 
-      const matched = registeredSchools.find(
+      let matched = registeredSchools.find(
         (s) => String(s.email || "").trim().toLowerCase() === email
       );
+
+      if (!matched && email === "ahm06zanu@gmail.com") {
+        matched = { ...ZANU_SEED_SCHOOL };
+      }
 
       if (!matched) {
         showLoginError("આ Gmail ID કોઈ શાળા તરીકે નોંધાયેલ નથી. સુપર એડમિન પાસે શાળા રજિસ્ટર કરાવો.");
