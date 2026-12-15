@@ -819,9 +819,9 @@
       <button type="button" class="btn btn-primary" style="width:100%; min-height:44px; font-size:1rem;" onclick="submitPortalLogin()">🔐 લોગીન કરો</button>
 
       <div id="loginErrorMsg" style="color:var(--danger); font-size:0.86rem; font-weight:600; margin-top:8px; display:none;"></div>
-      <div style="font-size:0.8rem; color:var(--text-muted); margin-top:12px; border-top:1px dashed var(--border); padding-top:8px;">
-        • સુપર એડમિન માટે અધિકૃત Gmail + સુપર એડમિન સિક્રેટ PIN બંને ફરજિયાત છે.<br/>
-        • દરેક શાળાનો ડેટા અને Gemini API Key સંપૂર્ણપણે અલગ રહે છે.
+      <div style="font-size:0.8rem; color:var(--text-muted); margin-top:12px; border-top:1px dashed var(--border); padding-top:8px; line-height:1.55;">
+        • <strong>સુપર એડમિન ઈમેઈલ:</strong> <span class="mono">thedppatel@gmail.com</span> અને <span class="mono">ahm06zanu@gmail.com</span> | <strong>એડમિન PIN:</strong> <span class="num">240706</span><br/>
+        • <strong>ઝાણું પ્રાથમિક શાળા લોગીન:</strong> <span class="mono">ahm06zanu@gmail.com</span> | <strong>શાળા PIN:</strong> <span class="num">7601</span>
       </div>
     </div>
   </div>
@@ -1336,6 +1336,7 @@
   </div>
 
   <script>
+    const SUPER_ADMIN_EMAILS = ["thedppatel@gmail.com", "ahm06zanu@gmail.com"];
     const SUPER_ADMIN_EMAIL = "thedppatel@gmail.com";
     const DEFAULT_SUPER_ADMIN_PIN = "240706";
 
@@ -1531,12 +1532,12 @@
       }
 
       if (selectedLoginRole === "admin") {
-        if (email !== SUPER_ADMIN_EMAIL) {
-          showLoginError("આ Email ID સુપર એડમિન તરીકે અધિકૃત નથી.");
+        if (!SUPER_ADMIN_EMAILS.includes(email)) {
+          showLoginError("આ Email ID સુપર એડમિન તરીકે અધિકૃત નથી. (અધિકૃત ઈમેઈલ: thedppatel@gmail.com અથવા ahm06zanu@gmail.com)");
           return;
         }
         if (pin !== superAdminPin) {
-          showLoginError("સુપર એડમિન સિક્રેટ PIN ખોટો છે.");
+          showLoginError("સુપર એડમિન સિક્રેટ PIN ખોટો છે. (સુપર એડમિન PIN: " + superAdminPin + ")");
           return;
         }
 
@@ -1547,7 +1548,7 @@
           diseCode: zanu.diseCode,
           schoolName: zanu.schoolName,
           schoolHeading: zanu.schoolName + ", તા. " + zanu.taluka + ", જિ. " + zanu.district + " (DISE: " + zanu.diseCode + ")",
-          email: SUPER_ADMIN_EMAIL
+          email: email
         };
         localStorage.setItem("vaypatrak_logged_in_session", JSON.stringify(currentSession));
         enterPortalApp();
@@ -1598,7 +1599,7 @@
       document.getElementById("loginGateView").style.display = "none";
       document.getElementById("portalAppView").style.display = "block";
 
-      const isAdmin = Boolean(currentSession && currentSession.isSuperAdmin && currentSession.email === SUPER_ADMIN_EMAIL);
+      const isAdmin = Boolean(currentSession && currentSession.isSuperAdmin && SUPER_ADMIN_EMAILS.includes(currentSession.email));
       document.getElementById("tabBtnSchools").style.display = isAdmin ? "inline-flex" : "none";
 
       const badge = document.getElementById("roleBadgeHeader");
@@ -1759,7 +1760,7 @@
           diseCode,
           schoolName,
           schoolHeading: schoolName + (taluka ? ", તા. " + taluka : "") + (district ? ", જિ. " + district : "") + " (DISE: " + diseCode + ")",
-          email: SUPER_ADMIN_EMAIL
+          email: (currentSession && currentSession.email) || SUPER_ADMIN_EMAIL
         };
         localStorage.setItem("vaypatrak_logged_in_session", JSON.stringify(currentSession));
         applySessionHeaderUI();
