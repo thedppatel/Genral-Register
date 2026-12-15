@@ -61,6 +61,53 @@
       font-family: 'Roboto', 'Hind Vadodara', sans-serif;
     }
 
+    .login-gate {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: linear-gradient(135deg, #e8f0fa 0%, #f4f7fb 100%);
+    }
+
+    .login-box-card {
+      background: #ffffff;
+      border: 3px solid var(--border-thick);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 460px;
+      padding: 22px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
+    }
+
+    .role-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .role-btn {
+      padding: 9px 8px;
+      font-weight: 700;
+      border: 2px solid var(--border-thick);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .role-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary-dark);
+    }
+
+    .role-btn.active.admin-role {
+      background: var(--purple);
+      border-color: #4c1d95;
+    }
+
     header {
       background: var(--bg-card);
       border-bottom: 3px solid var(--border-thick);
@@ -246,7 +293,6 @@
       gap: 8px;
     }
 
-    /* Super Admin Control Center Banner */
     .super-admin-banner {
       display: flex;
       justify-content: space-between;
@@ -273,7 +319,7 @@
 
     .super-toolbar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -283,7 +329,7 @@
       color: #ffffff;
       border-color: #0b5751;
       padding: 10px 14px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
     }
 
     .btn-super-add {
@@ -291,7 +337,7 @@
       color: #ffffff;
       border-color: #4c1d95;
       padding: 10px 14px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
     }
 
     .btn-super-expiry {
@@ -299,7 +345,15 @@
       color: #ffffff;
       border-color: #9a3412;
       padding: 10px 14px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
+    }
+
+    .btn-super-pin {
+      background: #1e293b;
+      color: #ffffff;
+      border-color: #0f172a;
+      padding: 10px 14px;
+      font-size: 0.94rem;
     }
 
     .register-badge {
@@ -711,7 +765,7 @@
     }
 
     @media print {
-      header, .no-print, .nav-tabs, .modal-backdrop {
+      header, .no-print, .nav-tabs, .modal-backdrop, .login-gate {
         display: none !important;
       }
       body {
@@ -732,414 +786,462 @@
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="brand-lockup">
-        <img src="./icon.svg" alt="વયપત્રક આઈકોન" class="brand-logo" />
-        <div class="school-title">
-          <h1 id="headerSchoolTitle">વયપત્રક પોર્ટલ — ઝાણું પ્રાથમિક શાળા</h1>
-          <p id="headerSchoolMeta">શાળા: <span id="activeSchoolLabel">ઝાણું પ્રાથમિક શાળા</span> | <span id="activeUserEmail">thedppatel@gmail.com</span></p>
+  <!-- MANDATORY LOGIN GATE (SHOWN FIRST UNTIL LOGGED IN) -->
+  <div id="loginGateView" class="login-gate">
+    <div class="login-box-card">
+      <div style="display:flex; align-items:center; gap:12px; border-bottom:2px solid var(--border); padding-bottom:12px; margin-bottom:14px;">
+        <img src="./icon.svg" alt="વયપત્રક આઈકોન" style="width:52px; height:52px; border-radius:12px; border:1.5px solid var(--border-thick);" />
+        <div>
+          <h2 style="margin:0; font-size:1.22rem; color:var(--primary-dark);">વયપત્રક ડિજિટલ પોર્ટલ</h2>
+          <p style="margin:2px 0 0; font-size:0.86rem; color:var(--text-muted);">સુરક્ષિત શાળા અને સુપર એડમિન લોગીન</p>
         </div>
       </div>
-      <div class="top-actions no-print">
-        <button type="button" class="btn btn-warn" onclick="openAuthModal()">🔐 શાળા / PIN લોગીન</button>
-        <button type="button" class="btn btn-accent" id="installPwaBtn" style="display:none;" onclick="installPWA()">📲 એપ ઇન્સ્ટોલ કરો</button>
-        <button type="button" class="btn" onclick="exportJSON()">JSON બેકઅપ</button>
-        <label class="btn" style="margin:0;">
-          JSON રીસ્ટોર
-          <input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="importJSON(event)" />
-        </label>
-        <button type="button" class="btn btn-primary" onclick="window.print()">પ્રિન્ટ / PDF</button>
+
+      <div class="role-switch">
+        <button type="button" class="role-btn active" id="roleBtnSchool" onclick="setLoginRole('school')">🏫 શાળા લોગીન</button>
+        <button type="button" class="role-btn" id="roleBtnAdmin" onclick="setLoginRole('admin')">⚙ સુપર એડમિન</button>
       </div>
-    </div>
-  </header>
 
-  <div class="container">
-    <nav class="nav-tabs no-print">
-      <button type="button" class="tab-btn active" id="tabBtnSearch" onclick="switchTab('Search')">1. શોધ અને ઉતારો</button>
-      <button type="button" class="tab-btn" id="tabBtnScan" onclick="switchTab('Scan')">2. પાનું સ્કેન કરો</button>
-      <button type="button" class="tab-btn" id="tabBtnSingle" onclick="switchTab('Single')">3. સિંગલ એન્ટ્રી / સુધારો</button>
-      <button type="button" class="tab-btn" id="tabBtnSchools" onclick="switchTab('Schools')">4. શાળાઓ રજિસ્ટર (Super Admin)</button>
-    </nav>
+      <div id="roleHelpBanner" style="background:#f1f5f9; border:1px solid var(--border); border-radius:6px; padding:8px 10px; font-size:0.85rem; color:var(--text-main); margin-bottom:12px;">
+        શાળાના અધિકૃત <strong>Gmail ID</strong> અને <strong>શાળા સિક્રેટ PIN</strong> દાખલ કરીને લોગીન કરો.
+      </div>
 
-    <!-- TAB 1: SEARCH & VIEWER -->
-    <div class="tab-panel active" id="panelSearch">
-      <section class="card no-print">
-        <h2 class="card-title">
-          <span>વયપત્રક રેકોર્ડ શોધો</span>
-          <span id="recordCount" class="num badge">કુલ રેકોર્ડ: 0</span>
-        </h2>
-        <div class="grid-form">
-          <div class="field">
-            <label for="searchGr">GR No:</label>
-            <input type="text" id="searchGr" class="num" placeholder="દા.ત. 505" oninput="renderTable()" />
-          </div>
-          <div class="field">
-            <label for="searchDob">જન્મતારીખ (dd/mm/yyyy):</label>
-            <input type="text" id="searchDob" class="num" placeholder="દા.ત. 02/06/1962" oninput="renderTable()" />
-          </div>
-          <div class="field">
-            <label for="searchSurname">અટક (Surname):</label>
-            <input type="text" id="searchSurname" placeholder="અટક લખો" oninput="renderTable()" />
-          </div>
-          <div class="field">
-            <label for="searchName">નામ / પિતાનું નામ:</label>
-            <input type="text" id="searchName" placeholder="નામ અથવા પિતાનું નામ" oninput="renderTable()" />
-          </div>
-          <div class="field">
-            <label for="searchSection">રજિસ્ટર / સેક્શન:</label>
-            <div class="select-with-add">
-              <select id="searchSection" class="section-dropdown" onchange="renderTable()"></select>
-              <button type="button" class="btn btn-primary btn-icon-sq" title="નવું રજિસ્ટર સેક્શન ઉમેરો" onclick="promptAddSection('searchSection')">+</button>
-            </div>
-          </div>
-          <div class="field" style="display:flex; align-items:flex-end; gap:8px;">
-            <button type="button" class="btn btn-primary" style="width:100%;" onclick="renderTable()">શોધો</button>
-            <button type="button" class="btn" onclick="clearSearch()">Clear</button>
-          </div>
-        </div>
-        <div class="status-bar" id="dbStatus">Firebase જોડાણ તૈયાર કરવામાં આવી રહ્યું છે...</div>
-      </section>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="gateEmail">અધિકૃત ઈમેઈલ (Gmail ID) *</label>
+        <input type="email" id="gateEmail" class="mono" placeholder="દા.ત. ahm06zanu@gmail.com" />
+      </div>
 
-      <section class="card no-print">
-        <h2 class="card-title">શોધ પરિણામ યાદી</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>GR No</th>
-                <th>રજિસ્ટર / સેક્શન</th>
-                <th>વિદ્યાર્થીનું પૂરું નામ</th>
-                <th>જન્મતારીખ</th>
-                <th>પ્રવેશ / છોડ્યા તારીખ</th>
-                <th>કાર્યવાહી</th>
-              </tr>
-            </thead>
-            <tbody id="resultsBody">
-              <tr>
-                <td colspan="6" style="text-align:center; padding:16px;">રેકોર્ડ લોડ થઈ રહ્યા છે...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <div class="field" style="margin-bottom:14px;">
+        <label for="gatePin" id="gatePinLabel">🔑 શાળા સિક્રેટ PIN *</label>
+        <input type="password" id="gatePin" class="num" placeholder="સિક્રેટ PIN દાખલ કરો" onkeydown="if(event.key==='Enter') submitPortalLogin();" />
+      </div>
 
-      <section class="card" id="viewerSection">
-        <h2 class="card-title">
-          <span id="activeRecordHeader">વયપત્રક ફોટો અને ઉતારો પ્રિવ્યુ</span>
-          <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            <select id="docTypeSelect" onchange="updateDocTypeLabel()" style="padding:7px 10px; border:1.5px solid var(--border-thick); border-radius:6px; font-family:'Hind Vadodara',sans-serif; font-weight:600;">
-              <option value="વયપત્રકનો ઉતારો (ગુજરાતી)">વયપત્રકનો ઉતારો (ગુજરાતી)</option>
-              <option value="બોનાફાઈડ સર્ટિફિકેટ (ગુજરાતી)">બોનાફાઈડ સર્ટિફિકેટ (ગુજરાતી)</option>
-              <option value="જન્મનો દાખલો (ગુજરાતી)">જન્મનો દાખલો (ગુજરાતી)</option>
-              <option value="Bonafide Certificate (English)">Bonafide Certificate (English)</option>
-              <option value="Birth Certificate (English)">Birth Certificate (English)</option>
-            </select>
-            <button type="button" class="btn btn-accent" onclick="downloadViewerJPG()">JPG ડાઉનલોડ</button>
-            <button type="button" class="btn" onclick="shareWhatsApp()">WhatsApp શેર</button>
-          </div>
-        </h2>
+      <button type="button" class="btn btn-primary" style="width:100%; min-height:44px; font-size:1rem;" onclick="submitPortalLogin()">🔐 લોગીન કરો</button>
 
-        <div class="viewer-box">
-          <div>
-            <div class="photo-toolbar no-print">
-              <button type="button" onclick="setPhotoFilter('filter-1')">1</button>
-              <button type="button" onclick="setPhotoFilter('filter-2')">2</button>
-              <button type="button" onclick="setPhotoFilter('filter-3')">3</button>
-              <button type="button" onclick="setPhotoFilter('filter-4')">4</button>
-              <button type="button" onclick="setPhotoFilter('filter-color')">Color</button>
-              <button type="button" onclick="rotatePhoto()">Rotate ↻</button>
-              <button type="button" class="btn-warn" onclick="openCropModal('viewer')">✂️ ફોટો ક્રોપ</button>
-            </div>
-            <div class="photo-stage" id="photoCaptureArea">
-              <img id="activePhoto" src="" alt="વયપત્રક ફોટો" style="display:none;" />
-              <span id="noPhotoText" style="color:var(--text-muted);">કોઈ રેકોર્ડ પસંદ કરેલ નથી અથવા ફોટો ઉપલબ્ધ નથી.</span>
-            </div>
-          </div>
-
-          <div class="certificate-sheet" id="certificateCaptureArea">
-            <div class="cert-header">
-              <h3 id="certSchoolHeading">ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ</h3>
-              <div id="docTypeSubtitle" style="font-size:0.92rem; color:var(--text-muted); font-weight:600;">વયપત્રકનો ઉતારો (ગુજરાતી)</div>
-            </div>
-            <div class="cert-meta" id="certDetails">
-              <div><strong>GR No:</strong> <span class="num" id="vGr">-</span></div>
-              <div><strong>રજિસ્ટર:</strong> <span class="num" id="vReg">-</span></div>
-              <div style="grid-column: 1 / -1;"><strong>પૂરું નામ:</strong> <span id="vName">-</span></div>
-              <div><strong>માતાનું નામ:</strong> <span id="vMother">-</span></div>
-              <div><strong>જાતિ / પેટાજાતિ:</strong> <span id="vCaste">-</span></div>
-              <div><strong>જન્મ સ્થળ:</strong> <span id="vBirthPlace">-</span></div>
-              <div><strong>જન્મતારીખ:</strong> <span class="num" id="vDob">-</span></div>
-              <div><strong>પ્રવેશ તારીખ:</strong> <span class="num" id="vAdm">-</span></div>
-              <div><strong>પ્રવેશ ધોરણ:</strong> <span id="vAdmStd">-</span></div>
-              <div><strong>શાળા છોડ્યાની તારીખ:</strong> <span class="num" id="vLeave">-</span></div>
-              <div><strong>છોડ્યા સમયનું ધોરણ:</strong> <span id="vLeaveStd">-</span></div>
-              <div><strong>UID / આધાર / DISE:</strong> <span class="num" id="vUid">-</span></div>
-              <div><strong>સેક્શન:</strong> <span id="vSec">-</span></div>
-              <div style="grid-column: 1 / -1;"><strong>નોંધ / રિમાર્ક:</strong> <span id="vRemark">-</span></div>
-              <div style="grid-column: 1 / -1; display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; border-bottom:none; padding-bottom:0;" id="vExtraFieldsBox"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <!-- TAB 2: MOBILE MULTI-ROW PAGE SCANNER -->
-    <div class="tab-panel" id="panelScan">
-      <section class="card">
-        <h2 class="card-title">
-          <span>મોબાઈલથી વયપત્રકનું પાનું સ્કેન કરો — પાનામાં જેટલી કૉલમ હોય તેટલી હેડર સાથે ઓટોમેટિક આવશે</span>
-        </h2>
-
-        <div class="scan-hero-box">
-          <div class="scan-hero-actions">
-            <label class="btn btn-primary btn-scan-big" style="margin:0;">
-              📷 1. મોબાઈલથી પાનું સ્કેન કરો (કેમેરા / ગેલેરી)
-              <input type="file" id="batchPagePhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="handleBatchPhoto(event)" />
-            </label>
-            <button type="button" class="btn btn-warn btn-scan-big" id="btnCropBatch" style="display:none;" onclick="openCropModal('batch')">✂️ 2. પાનું ક્રોપ કરો</button>
-            <button type="button" class="btn btn-accent btn-scan-big" id="btnAutoExtract" onclick="extractAllRowsFromPhoto()">✨ 3. પાનાની બધી કૉલમ અને માહિતી ઓટો-ભરો (AI Scan)</button>
-          </div>
-          <div class="status-bar" id="batchStatus" style="margin-top:8px; font-weight:600; color:var(--primary-dark);">
-            સૌથી પહેલા '📷 1. મોબાઈલથી પાનું સ્કેન કરો' પર ક્લિક કરીને વયપત્રકના પાનાનો ફોટો લો.
-          </div>
-        </div>
-
-        <div id="batchPreviewContainer" style="display:none; margin-bottom: 14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
-            <strong>સ્કેન થયેલ વયપત્રક પાનું:</strong>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-warn" onclick="openCropModal('batch')">✂️ ક્રોપ કરો</button>
-              <button type="button" class="btn" onclick="toggleBatchContrast()">સ્પષ્ટ અક્ષર (Contrast)</button>
-              <button type="button" class="btn" onclick="rotateBatchPhoto()">Rotate ↻</button>
-            </div>
-          </div>
-          <div class="photo-stage" style="max-height: 300px;">
-            <img id="batchPreviewImg" src="" alt="પાનાનો પ્રિવ્યુ" style="max-height:280px;" />
-          </div>
-        </div>
-
-        <div class="grid-form">
-          <div class="field">
-            <label for="batchSection">રજિસ્ટર / સેક્શન (+ થી નવું ઉમેરો):</label>
-            <div class="select-with-add">
-              <select id="batchSection" class="section-dropdown"></select>
-              <button type="button" class="btn btn-primary btn-icon-sq" title="નવું રજિસ્ટર સેક્શન ઉમેરો" onclick="promptAddSection('batchSection')">+</button>
-            </div>
-          </div>
-          <div class="field">
-            <label for="geminiApiKey">આ શાળાની Gemini API Key (માત્ર આ શાળાના ડિવાઇસમાં સિંક):</label>
-            <div class="select-with-add">
-              <input type="password" id="geminiApiKey" class="mono" placeholder="AIzaSy... પેસ્ટ કરો" onchange="saveSchoolApiKey()" />
-              <button type="button" class="btn btn-accent" onclick="saveSchoolApiKey()">સેવ</button>
-            </div>
-          </div>
-        </div>
-
-        <div id="customSectionManagerBox" style="margin-top:10px; display:none;">
-          <span style="font-size:0.84rem; font-weight:600; color:var(--text-muted);">કસ્ટમ રજિસ્ટર સેક્શન:</span>
-          <div class="section-chips" id="sectionChipsContainer"></div>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2 class="card-title">
-          <span>સ્કેન થયેલ કૉલમ હેડર અને વિદ્યાર્થીઓની માહિતી</span>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-accent" onclick="promptAddScanColumn()">+ નવી કૉલમ ઉમેરો</button>
-            <button type="button" class="btn" onclick="addEmptyBatchRow()">+ નવી રો (વિદ્યાર્થી) ઉમેરો</button>
-            <button type="button" class="btn btn-primary" onclick="saveAllBatchRows()">બધા રેકોર્ડ Firebase માં સાચવો</button>
-          </div>
-        </h2>
-
-        <div id="detectedColsInfo" style="font-size:0.86rem; color:var(--accent); font-weight:600; margin-bottom:8px;">
-          પાનું સ્કેન થયા બાદ તેમાં રહેલી બધી કૉલમ હેડર સાથે અહીં દેખાશે. તમે કોઈપણ કૉલમનું નામ બદલી શકો છો અથવા '+ નવી કૉલમ ઉમેરો' થી વધારાની કૉલમ ઉમેરી શકો છો.
-        </div>
-
-        <div class="table-wrap">
-          <table class="batch-table">
-            <thead id="batchTableHead"></thead>
-            <tbody id="batchRowsBody">
-              <tr>
-                <td colspan="10" style="text-align:center; padding:18px; color:var(--text-muted);">
-                  ઉપરથી '📷 1. મોબાઈલથી પાનું સ્કેન કરો' પર ક્લિક કરીને ફોટો લો અને '✨ 3. પાનાની બધી કૉલમ અને માહિતી ઓટો-ભરો' દબાવો.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div style="margin-top: 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <span style="font-size:0.86rem; color:var(--text-muted);">દરેક કૉલમ હેડર બોક્સમાં ક્લિક કરીને હેડરનું નામ પણ સુધારી શકાય છે.</span>
-          <button type="button" class="btn btn-primary" onclick="saveAllBatchRows()">બધા રેકોર્ડ Firebase માં સાચવો</button>
-        </div>
-      </section>
-    </div>
-
-    <!-- TAB 3: SINGLE RECORD ADD / EDIT -->
-    <div class="tab-panel" id="panelSingle">
-      <section class="card">
-        <h2 class="card-title">
-          <span id="formTitle">સિંગલ રેકોર્ડ ઉમેરો / સુધારો</span>
-          <button type="button" class="btn" onclick="resetSingleForm()">ફોર્મ સાફ કરો</button>
-        </h2>
-        <form id="vaypatrakForm" onsubmit="saveSingleRecord(event)">
-          <input type="hidden" id="editId" />
-          <div class="grid-form">
-            <div class="field">
-              <label for="fGr">GR No *</label>
-              <input type="text" id="fGr" class="num" required placeholder="દા.ત. 505" />
-            </div>
-            <div class="field">
-              <label for="fSec">રજિસ્ટર / સેક્શન (+ થી નવું ઉમેરો)</label>
-              <div class="select-with-add">
-                <select id="fSec" class="section-dropdown"></select>
-                <button type="button" class="btn btn-primary btn-icon-sq" title="નવું રજિસ્ટર સેક્શન ઉમેરો" onclick="promptAddSection('fSec')">+</button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="fSurname">અટક (Surname) *</label>
-              <input type="text" id="fSurname" required placeholder="દા.ત. રાવળ" />
-            </div>
-            <div class="field">
-              <label for="fFirstName">નામ (First Name) *</label>
-              <input type="text" id="fFirstName" required placeholder="દા.ત. ભીખાભાઈ" />
-            </div>
-            <div class="field">
-              <label for="fFatherName">પિતા/પતિનું નામ</label>
-              <input type="text" id="fFatherName" placeholder="દા.ત. ચેલાભાઈ" />
-            </div>
-            <div class="field">
-              <label for="fMotherName">માતાનું નામ</label>
-              <input type="text" id="fMotherName" placeholder="માતાનું નામ" />
-            </div>
-            <div class="field">
-              <label for="fCaste">જાતિ / પેટાજાતિ</label>
-              <input type="text" id="fCaste" placeholder="દા.ત. હિન્દુ રાવળ" />
-            </div>
-            <div class="field">
-              <label for="fDob">જન્મતારીખ (dd/mm/yyyy) *</label>
-              <input type="text" id="fDob" class="num" required placeholder="02/06/1962" />
-            </div>
-            <div class="field">
-              <label for="fBirthPlace">જન્મ સ્થળ</label>
-              <input type="text" id="fBirthPlace" placeholder="ગામ / શહેર" />
-            </div>
-            <div class="field">
-              <label for="fAdm">પ્રવેશ તારીખ (dd/mm/yyyy)</label>
-              <input type="text" id="fAdm" class="num" placeholder="dd/mm/yyyy" />
-            </div>
-            <div class="field">
-              <label for="fAdmStd">પ્રવેશ મેળવ્યાનું ધોરણ</label>
-              <input type="text" id="fAdmStd" placeholder="દા.ત. ધોરણ 1" />
-            </div>
-            <div class="field">
-              <label for="fLeave">શાળા છોડ્યાની તારીખ (dd/mm/yyyy)</label>
-              <input type="text" id="fLeave" class="num" placeholder="dd/mm/yyyy" />
-            </div>
-            <div class="field">
-              <label for="fLeaveStd">શાળા છોડ્યા સમયનું ધોરણ</label>
-              <input type="text" id="fLeaveStd" placeholder="દા.ત. ધોરણ 7" />
-            </div>
-            <div class="field">
-              <label for="fUid">UID / આધાર / ચાઈલ્ડ ID</label>
-              <input type="text" id="fUid" class="num" placeholder="18 અંકનો UID અથવા આધાર" />
-            </div>
-            <div class="field">
-              <label for="fPhoto">વયપત્રકનો ફોટો (કેમેરા / ગેલેરી)</label>
-              <div style="display:flex; gap:6px; align-items:center;">
-                <input type="file" id="fPhoto" accept="image/*" capture="environment" onchange="handleSinglePhotoUpload(event)" />
-                <button type="button" class="btn btn-warn" id="btnCropSingle" style="display:none; white-space:nowrap;" onclick="openCropModal('single')">✂️ ક્રોપ</button>
-              </div>
-            </div>
-            <div class="field" style="grid-column: 1 / -1;">
-              <label for="fRemark">વધારાની નોંધ / ઉતારા વિગત</label>
-              <textarea id="fRemark" placeholder="વયપત્રકમાં નોંધેલ અન્ય વિગત..."></textarea>
-            </div>
-          </div>
-
-          <div id="singlePhotoPreviewBox" style="display:none; margin-top:10px; border:1.5px solid var(--border); padding:8px; border-radius:6px; background:#f8fafc;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <strong style="font-size:0.88rem;">પસંદ કરેલ ફોટો પ્રિવ્યુ:</strong>
-              <button type="button" class="btn btn-warn" onclick="openCropModal('single')">✂️ ફોટો ક્રોપ કરો</button>
-            </div>
-            <img id="singlePhotoPreviewImg" src="" alt="ફોટો પ્રિવ્યુ" style="max-height:180px; border:1px solid var(--border-thick);" />
-          </div>
-
-          <div style="margin-top: 14px; border-top: 1.5px dashed var(--border); padding-top: 12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-              <strong>કસ્ટમ કૉલમ અને તેનું ટાઇટલ:</strong>
-              <button type="button" class="btn btn-accent" onclick="addCustomFieldRow()">+ નવું કૉલમ અને ટાઇટલ ઉમેરો</button>
-            </div>
-            <div id="customFieldsContainer"></div>
-          </div>
-
-          <div style="margin-top: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-            <button type="submit" class="btn btn-primary" id="saveBtn">Firebase માં સાચવો</button>
-            <span id="uploadPreviewNote" style="font-size:0.88rem; color:var(--text-muted);"></span>
-          </div>
-        </form>
-      </section>
-    </div>
-
-    <!-- TAB 4: SUPER ADMIN CONTROL CENTER (SCHOOL ONBOARDING & REGISTER) -->
-    <div class="tab-panel" id="panelSchools">
-      <section class="card">
-        <div class="super-admin-banner">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span style="font-size:1.1rem; font-weight:700; color:var(--primary-dark);">⚙ સુપર એડમિન કંટ્રોલ સેન્ટર (<span class="mono">thedppatel@gmail.com</span>)</span>
-          </div>
-          <span class="super-admin-pill">● એડમિન કંટ્રોલ સક્રિય છે</span>
-        </div>
-
-        <div class="super-toolbar">
-          <button type="button" class="btn btn-super-excel" onclick="downloadSchoolsCSV()">📊 શાળાઓ યાદી એક્સેલ/CSV ડાઉનલોડ</button>
-          <button type="button" class="btn btn-super-add" onclick="openOnboardingModal()">🏫 + નવી શાળા ઉમેરો</button>
-          <button type="button" class="btn btn-super-expiry" onclick="openBulkExpiryModal()">📅 એક્સપાયરી તારીખ મેનેજર</button>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-          <h2 class="card-title" style="margin:0; border:none; padding:0;">
-            <span>📋 માસ્ટર શાળાઓ રજિસ્ટર (<span class="num" id="schoolRegistryCount">0</span> શાળાઓ)</span>
-          </h2>
-          <input type="text" id="schoolSearchInput" placeholder="શાળા, રજિસ્ટર, કોડ કે PIN શોધો..." oninput="renderSchoolsRegistry()" style="max-width:280px; padding:7px 10px; border:1.5px solid var(--border); border-radius:6px; font-family:'Hind Vadodara',sans-serif;" />
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ક્રમ</th>
-                <th>DISE કોડ</th>
-                <th>શાળાનું નામ</th>
-                <th>મંજૂર રજિસ્ટર / ખાતાઓ</th>
-                <th>સિક્રેટ PIN</th>
-                <th>અધિકૃત ઈમેઈલ (Gmail)</th>
-                <th>સી.આર.સી.</th>
-                <th>તાલુકો</th>
-                <th>જિલ્લો</th>
-                <th>મોબાઈલ</th>
-                <th>સ્થિતિ</th>
-                <th>એક્સપાયરી</th>
-                <th>એક્શન્સ (Action)</th>
-              </tr>
-            </thead>
-            <tbody id="schoolsRegistryBody">
-              <tr>
-                <td colspan="13" style="text-align:center; padding:16px;">શાળાઓની યાદી લોડ થઈ રહી છે...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <div id="loginErrorMsg" style="color:var(--danger); font-size:0.86rem; font-weight:600; margin-top:8px; display:none;"></div>
+      <div style="font-size:0.8rem; color:var(--text-muted); margin-top:12px; border-top:1px dashed var(--border); padding-top:8px;">
+        • સુપર એડમિન માટે અધિકૃત Gmail + સુપર એડમિન સિક્રેટ PIN બંને ફરજિયાત છે.<br/>
+        • દરેક શાળાનો ડેટા અને Gemini API Key સંપૂર્ણપણે અલગ રહે છે.
+      </div>
     </div>
   </div>
 
-  <!-- NEW SCHOOL ONBOARDING MANAGER MODAL (SCREENSHOT 3 STYLE) -->
+  <!-- MAIN PORTAL APP (HIDDEN UNTIL LOGGED IN) -->
+  <div id="portalAppView" style="display:none;">
+    <header>
+      <div class="header-inner">
+        <div class="brand-lockup">
+          <img src="./icon.svg" alt="વયપત્રક આઈકોન" class="brand-logo" />
+          <div class="school-title">
+            <h1 id="headerSchoolTitle">વયપત્રક પોર્ટલ — ઝાણું પ્રાથમિક શાળા</h1>
+            <p id="headerSchoolMeta">
+              શાળા: <strong id="activeSchoolLabel">ઝાણું પ્રાથમિક શાળા</strong> |
+              <span class="mono" id="activeUserEmail">thedppatel@gmail.com</span>
+              <span id="roleBadgeHeader" class="badge" style="margin-left:6px;">School</span>
+            </p>
+          </div>
+        </div>
+        <div class="top-actions no-print">
+          <button type="button" class="btn btn-accent" id="installPwaBtn" style="display:none;" onclick="installPWA()">📲 એપ ઇન્સ્ટોલ કરો</button>
+          <button type="button" class="btn" onclick="exportJSON()">JSON બેકઅપ</button>
+          <label class="btn" style="margin:0;">
+            JSON રીસ્ટોર
+            <input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="importJSON(event)" />
+          </label>
+          <button type="button" class="btn btn-primary" onclick="window.print()">પ્રિન્ટ / PDF</button>
+          <button type="button" class="btn btn-danger" onclick="logoutPortal()">🚪 લૉગઆઉટ</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <nav class="nav-tabs no-print">
+        <button type="button" class="tab-btn active" id="tabBtnSearch" onclick="switchTab('Search')">1. શોધ અને ઉતારો</button>
+        <button type="button" class="tab-btn" id="tabBtnScan" onclick="switchTab('Scan')">2. પાનું સ્કેન કરો</button>
+        <button type="button" class="tab-btn" id="tabBtnSingle" onclick="switchTab('Single')">3. સિંગલ એન્ટ્રી / સુધારો</button>
+        <button type="button" class="tab-btn" id="tabBtnSchools" style="display:none; background:#f3e8ff; color:#4c1d95;" onclick="switchTab('Schools')">4. શાળાઓ રજિસ્ટર (Super Admin)</button>
+      </nav>
+
+      <!-- TAB 1: SEARCH & VIEWER -->
+      <div class="tab-panel active" id="panelSearch">
+        <section class="card no-print">
+          <h2 class="card-title">
+            <span>વયપત્રક રેકોર્ડ શોધો</span>
+            <span id="recordCount" class="num badge">કુલ રેકોર્ડ: 0</span>
+          </h2>
+          <div class="grid-form">
+            <div class="field">
+              <label for="searchGr">GR No:</label>
+              <input type="text" id="searchGr" class="num" placeholder="દા.ત. 505" oninput="renderTable()" />
+            </div>
+            <div class="field">
+              <label for="searchDob">જન્મતારીખ (dd/mm/yyyy):</label>
+              <input type="text" id="searchDob" class="num" placeholder="દા.ત. 02/06/1962" oninput="renderTable()" />
+            </div>
+            <div class="field">
+              <label for="searchSurname">અટક (Surname):</label>
+              <input type="text" id="searchSurname" placeholder="અટક લખો" oninput="renderTable()" />
+            </div>
+            <div class="field">
+              <label for="searchName">નામ / પિતાનું નામ:</label>
+              <input type="text" id="searchName" placeholder="નામ અથવા પિતાનું નામ" oninput="renderTable()" />
+            </div>
+            <div class="field">
+              <label for="searchSection">રજિસ્ટર / સેક્શન:</label>
+              <div class="select-with-add">
+                <select id="searchSection" class="section-dropdown" onchange="renderTable()"></select>
+                <button type="button" class="btn btn-primary btn-icon-sq" title="નવું રજિસ્ટર સેક્શન ઉમેરો" onclick="promptAddSection('searchSection')">+</button>
+              </div>
+            </div>
+            <div class="field" style="display:flex; align-items:flex-end; gap:8px;">
+              <button type="button" class="btn btn-primary" style="width:100%;" onclick="renderTable()">શોધો</button>
+              <button type="button" class="btn" onclick="clearSearch()">Clear</button>
+            </div>
+          </div>
+          <div class="status-bar" id="dbStatus">Firebase જોડાણ તૈયાર કરવામાં આવી રહ્યું છે...</div>
+        </section>
+
+        <section class="card no-print">
+          <h2 class="card-title">શોધ પરિણામ યાદી</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>GR No</th>
+                  <th>રજિસ્ટર / સેક્શન</th>
+                  <th>વિદ્યાર્થીનું પૂરું નામ</th>
+                  <th>જન્મતારીખ</th>
+                  <th>પ્રવેશ / છોડ્યા તારીખ</th>
+                  <th>કાર્યવાહી</th>
+                </tr>
+              </thead>
+              <tbody id="resultsBody">
+                <tr>
+                  <td colspan="6" style="text-align:center; padding:16px;">રેકોર્ડ લોડ થઈ રહ્યા છે...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card" id="viewerSection">
+          <h2 class="card-title">
+            <span id="activeRecordHeader">વયપત્રક ફોટો અને ઉતારો પ્રિવ્યુ</span>
+            <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <select id="docTypeSelect" onchange="updateDocTypeLabel()" style="padding:7px 10px; border:1.5px solid var(--border-thick); border-radius:6px; font-family:'Hind Vadodara',sans-serif; font-weight:600;">
+                <option value="વયપત્રકનો ઉતારો (ગુજરાતી)">વયપત્રકનો ઉતારો (ગુજરાતી)</option>
+                <option value="બોનાફાઈડ સર્ટિફિકેટ (ગુજરાતી)">બોનાફાઈડ સર્ટિફિકેટ (ગુજરાતી)</option>
+                <option value="જન્મનો દાખલો (ગુજરાતી)">જન્મનો દાખલો (ગુજરાતી)</option>
+                <option value="Bonafide Certificate (English)">Bonafide Certificate (English)</option>
+                <option value="Birth Certificate (English)">Birth Certificate (English)</option>
+              </select>
+              <button type="button" class="btn btn-accent" onclick="downloadViewerJPG()">JPG ડાઉનલોડ</button>
+              <button type="button" class="btn" onclick="shareWhatsApp()">WhatsApp શેર</button>
+            </div>
+          </h2>
+
+          <div class="viewer-box">
+            <div>
+              <div class="photo-toolbar no-print">
+                <button type="button" onclick="setPhotoFilter('filter-1')">1</button>
+                <button type="button" onclick="setPhotoFilter('filter-2')">2</button>
+                <button type="button" onclick="setPhotoFilter('filter-3')">3</button>
+                <button type="button" onclick="setPhotoFilter('filter-4')">4</button>
+                <button type="button" onclick="setPhotoFilter('filter-color')">Color</button>
+                <button type="button" onclick="rotatePhoto()">Rotate ↻</button>
+                <button type="button" class="btn-warn" onclick="openCropModal('viewer')">✂️ ફોટો ક્રોપ</button>
+              </div>
+              <div class="photo-stage" id="photoCaptureArea">
+                <img id="activePhoto" src="" alt="વયપત્રક ફોટો" style="display:none;" />
+                <span id="noPhotoText" style="color:var(--text-muted);">કોઈ રેકોર્ડ પસંદ કરેલ નથી અથવા ફોટો ઉપલબ્ધ નથી.</span>
+              </div>
+            </div>
+
+            <div class="certificate-sheet" id="certificateCaptureArea">
+              <div class="cert-header">
+                <h3 id="certSchoolHeading">ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ</h3>
+                <div id="docTypeSubtitle" style="font-size:0.92rem; color:var(--text-muted); font-weight:600;">વયપત્રકનો ઉતારો (ગુજરાતી)</div>
+              </div>
+              <div class="cert-meta" id="certDetails">
+                <div><strong>GR No:</strong> <span class="num" id="vGr">-</span></div>
+                <div><strong>રજિસ્ટર:</strong> <span class="num" id="vReg">-</span></div>
+                <div style="grid-column: 1 / -1;"><strong>પૂરું નામ:</strong> <span id="vName">-</span></div>
+                <div><strong>માતાનું નામ:</strong> <span id="vMother">-</span></div>
+                <div><strong>જાતિ / પેટાજાતિ:</strong> <span id="vCaste">-</span></div>
+                <div><strong>જન્મ સ્થળ:</strong> <span id="vBirthPlace">-</span></div>
+                <div><strong>જન્મતારીખ:</strong> <span class="num" id="vDob">-</span></div>
+                <div><strong>પ્રવેશ તારીખ:</strong> <span class="num" id="vAdm">-</span></div>
+                <div><strong>પ્રવેશ ધોરણ:</strong> <span id="vAdmStd">-</span></div>
+                <div><strong>શાળા છોડ્યાની તારીખ:</strong> <span class="num" id="vLeave">-</span></div>
+                <div><strong>છોડ્યા સમયનું ધોરણ:</strong> <span id="vLeaveStd">-</span></div>
+                <div><strong>UID / આધાર / DISE:</strong> <span class="num" id="vUid">-</span></div>
+                <div><strong>સેક્શન:</strong> <span id="vSec">-</span></div>
+                <div style="grid-column: 1 / -1;"><strong>નોંધ / રિમાર્ક:</strong> <span id="vRemark">-</span></div>
+                <div style="grid-column: 1 / -1; display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; border-bottom:none; padding-bottom:0;" id="vExtraFieldsBox"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: MOBILE MULTI-ROW PAGE SCANNER -->
+      <div class="tab-panel" id="panelScan">
+        <section class="card">
+          <h2 class="card-title">
+            <span>મોબાઈલથી વયપત્રકનું પાનું સ્કેન કરો — પાનામાં જેટલી કૉલમ હોય તેટલી હેડર સાથે ઓટોમેટિક આવશે</span>
+          </h2>
+
+          <div class="scan-hero-box">
+            <div class="scan-hero-actions">
+              <label class="btn btn-primary btn-scan-big" style="margin:0;">
+                📷 1. મોબાઈલથી પાનું સ્કેન કરો (કેમેરા / ગેલેરી)
+                <input type="file" id="batchPagePhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="handleBatchPhoto(event)" />
+              </label>
+              <button type="button" class="btn btn-warn btn-scan-big" id="btnCropBatch" style="display:none;" onclick="openCropModal('batch')">✂️ 2. પાનું ક્રોપ કરો</button>
+              <button type="button" class="btn btn-accent btn-scan-big" id="btnAutoExtract" onclick="extractAllRowsFromPhoto()">✨ 3. પાનાની બધી કૉલમ અને માહિતી ઓટો-ભરો (AI Scan)</button>
+            </div>
+            <div class="status-bar" id="batchStatus" style="margin-top:8px; font-weight:600; color:var(--primary-dark);">
+              સૌથી પહેલા '📷 1. મોબાઈલથી પાનું સ્કેન કરો' પર ક્લિક કરીને વયપત્રકના પાનાનો ફોટો લો.
+            </div>
+          </div>
+
+          <div id="batchPreviewContainer" style="display:none; margin-bottom: 14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+              <strong>સ્કેન થયેલ વયપત્રક પાનું:</strong>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-warn" onclick="openCropModal('batch')">✂️ ક્રોપ કરો</button>
+                <button type="button" class="btn" onclick="toggleBatchContrast()">સ્પષ્ટ અક્ષર (Contrast)</button>
+                <button type="button" class="btn" onclick="rotateBatchPhoto()">Rotate ↻</button>
+              </div>
+            </div>
+            <div class="photo-stage" style="max-height: 300px;">
+              <img id="batchPreviewImg" src="" alt="પાનાનો પ્રિવ્યુ" style="max-height:280px;" />
+            </div>
+          </div>
+
+          <div class="grid-form">
+            <div class="field">
+              <label for="batchSection">રજિસ્ટર / સેક્શન (+ થી નવું ઉમેરો):</label>
+              <div class="select-with-add">
+                <select id="batchSection" class="section-dropdown"></select>
+                <button type="button" class="btn btn-primary btn-icon-sq" title="નવું રજિસ્ટર સેક્શન ઉમેરો" onclick="promptAddSection('batchSection')">+</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="geminiApiKey">આ શાળાની Gemini API Key (માત્ર આ શાળાના ડિવાઇસમાં સિંક):</label>
+              <div class="select-with-add">
+                <input type="password" id="geminiApiKey" class="mono" placeholder="AIzaSy... પેસ્ટ કરો" onchange="saveSchoolApiKey()" />
+                <button type="button" class="btn btn-accent" onclick="saveSchoolApiKey()">સેવ</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="customSectionManagerBox" style="margin-top:10px; display:none;">
+            <span style="font-size:0.84rem; font-weight:600; color:var(--text-muted);">કસ્ટમ રજિસ્ટર સેક્શન:</span>
+            <div class="section-chips" id="sectionChipsContainer"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">
+            <span>સ્કેન થયેલ કૉલમ હેડર અને વિદ્યાર્થીઓની માહિતી</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-accent" onclick="promptAddScanColumn()">+ નવી કૉલમ ઉમેરો</button>
+              <button type="button" class="btn" onclick="addEmptyBatchRow()">+ નવી રો (વિદ્યાર્થી) ઉમેરો</button>
+              <button type="button" class="btn btn-primary" onclick="saveAllBatchRows()">બધા રેકોર્ડ Firebase માં સાચવો</button>
+            </div>
+          </h2>
+
+          <div id="detectedColsInfo" style="font-size:0.86rem; color:var(--accent); font-weight:600; margin-bottom:8px;">
+            પાનું સ્કેન થયા બાદ તેમાં રહેલી બધી કૉલમ હેડર સાથે અહીં દેખાશે. તમે કોઈપણ કૉલમનું નામ બદલી શકો છો અથવા '+ નવી કૉલમ ઉમેરો' થી વધારાની કૉલમ ઉમેરી શકો છો.
+          </div>
+
+          <div class="table-wrap">
+            <table class="batch-table">
+              <thead id="batchTableHead"></thead>
+              <tbody id="batchRowsBody">
+                <tr>
+                  <td colspan="10" style="text-align:center; padding:18px; color:var(--text-muted);">
+                    ઉપરથી '📷 1. મોબાઈલથી પાનું સ્કેન કરો' પર ક્લિક કરીને ફોટો લો અને '✨ 3. પાનાની બધી કૉલમ અને માહિતી ઓટો-ભરો' દબાવો.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="margin-top: 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <span style="font-size:0.86rem; color:var(--text-muted);">દરેક કૉલમ હેડર બોક્સમાં ક્લિક કરીને હેડરનું નામ પણ સુધારી શકાય છે.</span>
+            <button type="button" class="btn btn-primary" onclick="saveAllBatchRows()">બધા રેકોર્ડ Firebase માં સાચવો</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 3: SINGLE RECORD ADD / EDIT -->
+      <div class="tab-panel" id="panelSingle">
+        <section class="card">
+          <h2 class="card-title">
+            <span id="formTitle">સિંગલ રેકોર્ડ ઉમેરો / સુધારો</span>
+            <button type="button" class="btn" onclick="resetSingleForm()">ફોર્મ સાફ કરો</button>
+          </h2>
+          <form id="vaypatrakForm" onsubmit="saveSingleRecord(event)">
+            <input type="hidden" id="editId" />
+            <div class="grid-form">
+              <div class="field">
+                <label for="fGr">GR No *</label>
+                <input type="text" id="fGr" class="num" required placeholder="દા.ત. 505" />
+              </div>
+              <div class="field">
+                <label for="fSec">રજિસ્ટર / સેક્શન (+ થી નવું ઉમેરો)</label>
+                <div class="select-with-add">
+                  <select id="fSec" class="section-dropdown"></select>
+                  <button type="button" class="btn btn-primary btn-icon-sq" title="નવું રજિસ્ટર સેક્શન ઉમેરો" onclick="promptAddSection('fSec')">+</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="fSurname">અટક (Surname) *</label>
+                <input type="text" id="fSurname" required placeholder="દા.ત. રાવળ" />
+              </div>
+              <div class="field">
+                <label for="fFirstName">નામ (First Name) *</label>
+                <input type="text" id="fFirstName" required placeholder="દા.ત. ભીખાભાઈ" />
+              </div>
+              <div class="field">
+                <label for="fFatherName">પિતા/પતિનું નામ</label>
+                <input type="text" id="fFatherName" placeholder="દા.ત. ચેલાભાઈ" />
+              </div>
+              <div class="field">
+                <label for="fMotherName">માતાનું નામ</label>
+                <input type="text" id="fMotherName" placeholder="માતાનું નામ" />
+              </div>
+              <div class="field">
+                <label for="fCaste">જાતિ / પેટાજાતિ</label>
+                <input type="text" id="fCaste" placeholder="દા.ત. હિન્દુ રાવળ" />
+              </div>
+              <div class="field">
+                <label for="fDob">જન્મતારીખ (dd/mm/yyyy) *</label>
+                <input type="text" id="fDob" class="num" required placeholder="02/06/1962" />
+              </div>
+              <div class="field">
+                <label for="fBirthPlace">જન્મ સ્થળ</label>
+                <input type="text" id="fBirthPlace" placeholder="ગામ / શહેર" />
+              </div>
+              <div class="field">
+                <label for="fAdm">પ્રવેશ તારીખ (dd/mm/yyyy)</label>
+                <input type="text" id="fAdm" class="num" placeholder="dd/mm/yyyy" />
+              </div>
+              <div class="field">
+                <label for="fAdmStd">પ્રવેશ મેળવ્યાનું ધોરણ</label>
+                <input type="text" id="fAdmStd" placeholder="દા.ત. ધોરણ 1" />
+              </div>
+              <div class="field">
+                <label for="fLeave">શાળા છોડ્યાની તારીખ (dd/mm/yyyy)</label>
+                <input type="text" id="fLeave" class="num" placeholder="dd/mm/yyyy" />
+              </div>
+              <div class="field">
+                <label for="fLeaveStd">શાળા છોડ્યા સમયનું ધોરણ</label>
+                <input type="text" id="fLeaveStd" placeholder="દા.ત. ધોરણ 7" />
+              </div>
+              <div class="field">
+                <label for="fUid">UID / આધાર / ચાઈલ્ડ ID</label>
+                <input type="text" id="fUid" class="num" placeholder="18 અંકનો UID અથવા આધાર" />
+              </div>
+              <div class="field">
+                <label for="fPhoto">વયપત્રકનો ફોટો (કેમેરા / ગેલેરી)</label>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <input type="file" id="fPhoto" accept="image/*" capture="environment" onchange="handleSinglePhotoUpload(event)" />
+                  <button type="button" class="btn btn-warn" id="btnCropSingle" style="display:none; white-space:nowrap;" onclick="openCropModal('single')">✂️ ક્રોપ</button>
+                </div>
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="fRemark">વધારાની નોંધ / ઉતારા વિગત</label>
+                <textarea id="fRemark" placeholder="વયપત્રકમાં નોંધેલ અન્ય વિગત..."></textarea>
+              </div>
+            </div>
+
+            <div id="singlePhotoPreviewBox" style="display:none; margin-top:10px; border:1.5px solid var(--border); padding:8px; border-radius:6px; background:#f8fafc;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <strong style="font-size:0.88rem;">પસંદ કરેલ ફોટો પ્રિવ્યુ:</strong>
+                <button type="button" class="btn btn-warn" onclick="openCropModal('single')">✂️ ફોટો ક્રોપ કરો</button>
+              </div>
+              <img id="singlePhotoPreviewImg" src="" alt="ફોટો પ્રિવ્યુ" style="max-height:180px; border:1px solid var(--border-thick);" />
+            </div>
+
+            <div style="margin-top: 14px; border-top: 1.5px dashed var(--border); padding-top: 12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+                <strong>કસ્ટમ કૉલમ અને તેનું ટાઇટલ:</strong>
+                <button type="button" class="btn btn-accent" onclick="addCustomFieldRow()">+ નવું કૉલમ અને ટાઇટલ ઉમેરો</button>
+              </div>
+              <div id="customFieldsContainer"></div>
+            </div>
+
+            <div style="margin-top: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+              <button type="submit" class="btn btn-primary" id="saveBtn">Firebase માં સાચવો</button>
+              <span id="uploadPreviewNote" style="font-size:0.88rem; color:var(--text-muted);"></span>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <!-- TAB 4: SUPER ADMIN CONTROL CENTER (ONLY FOR SUPER ADMIN) -->
+      <div class="tab-panel" id="panelSchools">
+        <section class="card">
+          <div class="super-admin-banner">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span style="font-size:1.1rem; font-weight:700; color:var(--primary-dark);">⚙ સુપર એડમિન કંટ્રોલ સેન્ટર (<span class="mono">thedppatel@gmail.com</span>)</span>
+            </div>
+            <span class="super-admin-pill">● એડમિન કંટ્રોલ સક્રિય છે</span>
+          </div>
+
+          <div class="super-toolbar">
+            <button type="button" class="btn btn-super-excel" onclick="downloadSchoolsCSV()">📊 શાળાઓ યાદી એક્સેલ/CSV ડાઉનલોડ</button>
+            <button type="button" class="btn btn-super-add" onclick="openOnboardingModal()">🏫 + નવી શાળા ઉમેરો</button>
+            <button type="button" class="btn btn-super-expiry" onclick="openBulkExpiryModal()">📅 એક્સપાયરી તારીખ મેનેજર</button>
+            <button type="button" class="btn btn-super-pin" onclick="changeSuperAdminPin()">🔑 સુપર એડમિન PIN બદલો</button>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <h2 class="card-title" style="margin:0; border:none; padding:0;">
+              <span>📋 માસ્ટર શાળાઓ રજિસ્ટર (<span class="num" id="schoolRegistryCount">0</span> શાળાઓ)</span>
+            </h2>
+            <input type="text" id="schoolSearchInput" placeholder="શાળા, રજિસ્ટર, કોડ કે PIN શોધો..." oninput="renderSchoolsRegistry()" style="max-width:280px; padding:7px 10px; border:1.5px solid var(--border); border-radius:6px; font-family:'Hind Vadodara',sans-serif;" />
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ક્રમ</th>
+                  <th>DISE કોડ</th>
+                  <th>શાળાનું નામ</th>
+                  <th>મંજૂર રજિસ્ટર / ખાતાઓ</th>
+                  <th>સિક્રેટ PIN</th>
+                  <th>અધિકૃત ઈમેઈલ (Gmail)</th>
+                  <th>સી.આર.સી.</th>
+                  <th>તાલુકો</th>
+                  <th>જિલ્લો</th>
+                  <th>મોબાઈલ</th>
+                  <th>સ્થિતિ</th>
+                  <th>એક્સપાયરી</th>
+                  <th>એક્શન્સ (Action)</th>
+                </tr>
+              </thead>
+              <tbody id="schoolsRegistryBody">
+                <tr>
+                  <td colspan="13" style="text-align:center; padding:16px;">શાળાઓની યાદી લોડ થઈ રહી છે...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEW SCHOOL ONBOARDING MANAGER MODAL -->
   <div class="modal-backdrop" id="onboardingModalBackdrop">
     <div class="onboarding-modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
-        <h2 style="margin:0; font-size:1.2rem; color:#4c1d95;">🏫 નવી શાળા ઓનબોર્ડિંગ મેનેજર</h2>
+        <h2 style="margin:0; font-size:1.2rem; color:#4c1d95;">🏫 નવી શાળા ઓનબોર્ડિંગ મેનેનેજર</h2>
         <button type="button" class="btn" style="min-height:32px; padding:2px 10px;" onclick="closeOnboardingModal()">✕</button>
       </div>
 
@@ -1213,35 +1315,6 @@
     </div>
   </div>
 
-  <!-- SCHOOL LOGIN (EMAIL ID + PIN) MODAL -->
-  <div class="modal-backdrop" id="authModalBackdrop">
-    <div class="auth-modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
-        <h3 style="margin:0; color:var(--primary-dark);">🔐 શાળા લોગીન (Email ID + PIN)</h3>
-        <button type="button" class="btn" style="min-height:30px; padding:2px 10px;" onclick="closeAuthModal()">✕</button>
-      </div>
-      <p style="font-size:0.86rem; color:var(--text-muted); margin-top:0;">
-        દરેક શાળાનો ડેટા અને Gemini API Key અલગ રહે છે — અન્ય શાળાઓ તમારી API Key નો ઉપયોગ કરી શકશે નહીં.
-      </p>
-      <div class="field" style="margin-bottom:10px;">
-        <label for="loginSchoolName">શાળાનું નામ:</label>
-        <input type="text" id="loginSchoolName" placeholder="શાળાનું નામ" />
-      </div>
-      <div class="field" style="margin-bottom:10px;">
-        <label for="loginEmail">Email ID:</label>
-        <input type="email" id="loginEmail" class="mono" placeholder="school@gmail.com" />
-      </div>
-      <div class="field" style="margin-bottom:12px;">
-        <label for="loginPin">4 થી 6 અંકનો PIN:</label>
-        <input type="password" id="loginPin" class="num" placeholder="PIN દાખલ કરો" />
-      </div>
-      <div style="display:flex; gap:8px; justify-content:flex-end;">
-        <button type="button" class="btn" onclick="closeAuthModal()">રદ કરો</button>
-        <button type="button" class="btn btn-primary" onclick="handleSchoolLogin()">લોગીન / સ્વિચ કરો</button>
-      </div>
-    </div>
-  </div>
-
   <!-- INTERACTIVE PHOTO CROP MODAL -->
   <div class="modal-backdrop" id="cropModalBackdrop">
     <div class="crop-modal-card">
@@ -1267,15 +1340,42 @@
   </div>
 
   <script>
+    const SUPER_ADMIN_EMAIL = "thedppatel@gmail.com";
+    const DEFAULT_SUPER_ADMIN_PIN = "240706";
 
-    const DEFAULT_SCHOOL_SESSION = {
-      schoolId: "school_24070607601",
+    const ZANU_SEED_SCHOOL = {
+      id: "school_24070607601",
       diseCode: "24070607601",
+      pin: "7601",
       schoolName: "ઝાણું પ્રાથમિક શાળા",
-      schoolHeading: "ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ (DISE: 24070607601)",
-      email: "thedppatel@gmail.com",
-      pinHash: "240706"
+      crc: "કણભા",
+      taluka: "દસ્ક્રોઈ",
+      district: "અમદાવાદ",
+      email: "ahm06zanu@gmail.com",
+      mobile: "",
+      expiryDate: "31/03/2028",
+      registers: ["Reg. No. 1 (જૂનું વયપત્રક)", "Reg. No. 5 (નવું વયપત્રક)", "બાલવાટિકા - ધોરણ 8"],
+      status: "Active"
     };
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA7jGtpfxXAgd_MLnYwhqrYBW-d1bxMG7A",
+      authDomain: "general-register-18056.firebaseapp.com",
+      databaseURL: "https://general-register-18056-default-rtdb.firebaseio.com",
+      projectId: "general-register-18056",
+      storageBucket: "general-register-18056.firebasestorage.app",
+      messagingSenderId: "660553735154",
+      appId: "1:660553735154:web:2a4231475b1c9d57bf296b"
+    };
+
+    const DEFAULT_SECTIONS = [
+      "Reg. No. 1 (જૂનું વયપત્રક)",
+      "Reg. No. 2",
+      "Reg. No. 3",
+      "Reg. No. 4",
+      "Reg. No. 5 (નવું વયપત્રક)",
+      "બાલવાટિકા - ધોરણ 8"
+    ];
 
     let deferredInstallPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -1299,27 +1399,10 @@
       });
     }
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyA7jGtpfxXAgd_MLnYwhqrYBW-d1bxMG7A",
-      authDomain: "general-register-18056.firebaseapp.com",
-      databaseURL: "https://general-register-18056-default-rtdb.firebaseio.com",
-      projectId: "general-register-18056",
-      storageBucket: "general-register-18056.firebasestorage.app",
-      messagingSenderId: "660553735154",
-      appId: "1:660553735154:web:2a4231475b1c9d57bf296b"
-    };
-
-    const DEFAULT_SECTIONS = [
-      "Reg. No. 1 (જૂનું વયપત્રક)",
-      "Reg. No. 2",
-      "Reg. No. 3",
-      "Reg. No. 4",
-      "Reg. No. 5 (નવું વયપત્રક)",
-      "બાલવાટિકા - ધોરણ 8"
-    ];
-
     let db = null;
-    let currentSession = { ...DEFAULT_SCHOOL_SESSION };
+    let selectedLoginRole = "school";
+    let superAdminPin = DEFAULT_SUPER_ADMIN_PIN;
+    let currentSession = null;
     let registeredSchools = [];
     let records = [];
     let customSections = [];
@@ -1339,15 +1422,32 @@
 
     let recordsRefRef = null;
     let settingsRefRef = null;
-    let registryRefRef = null;
 
-    function simpleHash(str) {
-      let h = 0;
-      for (let i = 0; i < str.length; i++) {
-        h = ((h << 5) - h) + str.charCodeAt(i);
-        h |= 0;
+    try {
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
       }
-      return String(h);
+      db = firebase.database();
+      db.ref("vaypatrakMasterSchools").on("value", (snapshot) => {
+        const val = snapshot.val() || {};
+        const list = Object.entries(val).map(([id, item]) => ({ id, ...item }));
+        if (!list.some((s) => s.id === ZANU_SEED_SCHOOL.id)) {
+          list.unshift({ ...ZANU_SEED_SCHOOL });
+        }
+        registeredSchools = list;
+        localStorage.setItem("vaypatrak_master_schools", JSON.stringify(registeredSchools));
+        renderSchoolsRegistry();
+      });
+
+      db.ref("vaypatrakSuperAdmin/secretPin").on("value", (snapshot) => {
+        const remotePin = snapshot.val();
+        if (remotePin) {
+          superAdminPin = String(remotePin);
+          localStorage.setItem("vaypatrak_super_admin_pin", superAdminPin);
+        }
+      });
+    } catch (err) {
+      console.error("Firebase init error:", err);
     }
 
     function makeSchoolId(diseCode, email) {
@@ -1358,36 +1458,196 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      const storedSession = localStorage.getItem("vaypatrak_active_session");
+      const cachedPin = localStorage.getItem("vaypatrak_super_admin_pin");
+      if (cachedPin) superAdminPin = cachedPin;
+
+      const cachedSchools = localStorage.getItem("vaypatrak_master_schools");
+      if (cachedSchools) {
+        try {
+          registeredSchools = JSON.parse(cachedSchools);
+        } catch (_) {}
+      }
+      if (!registeredSchools.some((s) => s.id === ZANU_SEED_SCHOOL.id)) {
+        registeredSchools.unshift({ ...ZANU_SEED_SCHOOL });
+      }
+
+      initDefaultScanColumns();
+      renderBatchTable();
+
+      const storedSession = localStorage.getItem("vaypatrak_logged_in_session");
       if (storedSession) {
         try {
           const parsed = JSON.parse(storedSession);
-          if (parsed && parsed.schoolId) currentSession = parsed;
+          if (parsed && parsed.schoolId && parsed.email) {
+            currentSession = parsed;
+            enterPortalApp();
+            return;
+          }
         } catch (_) {}
       }
-      const cachedSchools = localStorage.getItem("vaypatrak_master_schools");
-      if (cachedSchools) {
-        try { registeredSchools = JSON.parse(cachedSchools); } catch (_) {}
+
+      showLoginGate();
+    });
+
+    function setLoginRole(role) {
+      selectedLoginRole = role;
+      const btnSchool = document.getElementById("roleBtnSchool");
+      const btnAdmin = document.getElementById("roleBtnAdmin");
+      const banner = document.getElementById("roleHelpBanner");
+      const pinLabel = document.getElementById("gatePinLabel");
+      const emailInput = document.getElementById("gateEmail");
+
+      if (role === "admin") {
+        btnSchool.classList.remove("active");
+        btnAdmin.classList.add("active", "admin-role");
+        banner.innerHTML = "<strong>સુપર એડમિન લોગીન:</strong> અધિકૃત સુપર એડમિન Gmail અને <strong>સુપર એડમિન સિક્રેટ PIN</strong> બંને દાખલ કરો.";
+        pinLabel.textContent = "🔑 સુપર એડમિન સિક્રેટ PIN *";
+        emailInput.placeholder = "thedppatel@gmail.com";
+      } else {
+        btnAdmin.classList.remove("active", "admin-role");
+        btnSchool.classList.add("active");
+        banner.innerHTML = "શાળાના અધિકૃત <strong>Gmail ID</strong> અને <strong>શાળા સિક્રેટ PIN</strong> દાખલ કરીને લોગીન કરો.";
+        pinLabel.textContent = "🔑 શાળા સિક્રેટ PIN *";
+        emailInput.placeholder = "દા.ત. ahm06zanu@gmail.com";
+      }
+      document.getElementById("loginErrorMsg").style.display = "none";
+    }
+
+    function showLoginGate() {
+      document.getElementById("loginGateView").style.display = "flex";
+      document.getElementById("portalAppView").style.display = "none";
+    }
+
+    function showLoginError(msg) {
+      const el = document.getElementById("loginErrorMsg");
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+
+    async function submitPortalLogin() {
+      const email = document.getElementById("gateEmail").value.trim().toLowerCase();
+      const pin = document.getElementById("gatePin").value.trim();
+      document.getElementById("loginErrorMsg").style.display = "none";
+
+      if (!email || !pin) {
+        showLoginError("કૃપા કરીને Gmail ID અને સિક્રેટ PIN બંને દાખલ કરો.");
+        return;
+      }
+
+      if (selectedLoginRole === "admin") {
+        if (email !== SUPER_ADMIN_EMAIL) {
+          showLoginError("આ Email ID સુપર એડમિન તરીકે અધિકૃત નથી.");
+          return;
+        }
+        if (pin !== superAdminPin) {
+          showLoginError("સુપર એડમિન સિક્રેટ PIN ખોટો છે.");
+          return;
+        }
+
+        const zanu = registeredSchools.find((s) => s.id === ZANU_SEED_SCHOOL.id) || ZANU_SEED_SCHOOL;
+        currentSession = {
+          isSuperAdmin: true,
+          schoolId: zanu.id,
+          diseCode: zanu.diseCode,
+          schoolName: zanu.schoolName,
+          schoolHeading: zanu.schoolName + ", તા. " + zanu.taluka + ", જિ. " + zanu.district + " (DISE: " + zanu.diseCode + ")",
+          email: SUPER_ADMIN_EMAIL
+        };
+        localStorage.setItem("vaypatrak_logged_in_session", JSON.stringify(currentSession));
+        enterPortalApp();
+        return;
+      }
+
+      const matched = registeredSchools.find(
+        (s) => String(s.email || "").trim().toLowerCase() === email
+      );
+
+      if (!matched) {
+        showLoginError("આ Gmail ID કોઈ શાળા તરીકે નોંધાયેલ નથી. સુપર એડમિન પાસે શાળા રજિસ્ટર કરાવો.");
+        return;
+      }
+
+      if (String(matched.pin || "").trim() !== pin) {
+        showLoginError("શાળાનો સિક્રેટ PIN ખોટો છે.");
+        return;
+      }
+
+      if (matched.status === "Paused") {
+        showLoginError("આ શાળાનું એકાઉન્ટ હાલ Paused છે. સુપર એડમિનનો સંપર્ક કરો.");
+        return;
+      }
+
+      currentSession = {
+        isSuperAdmin: false,
+        schoolId: matched.id,
+        diseCode: matched.diseCode || "",
+        schoolName: matched.schoolName,
+        schoolHeading: matched.schoolName + (matched.taluka ? ", તા. " + matched.taluka : "") + (matched.district ? ", જિ. " + matched.district : "") + (matched.diseCode ? " (DISE: " + matched.diseCode + ")" : ""),
+        email: matched.email
+      };
+      localStorage.setItem("vaypatrak_logged_in_session", JSON.stringify(currentSession));
+      enterPortalApp();
+    }
+
+    function logoutPortal() {
+      localStorage.removeItem("vaypatrak_logged_in_session");
+      currentSession = null;
+      if (recordsRefRef) recordsRefRef.off();
+      if (settingsRefRef) settingsRefRef.off();
+      document.getElementById("gatePin").value = "";
+      showLoginGate();
+    }
+
+    function enterPortalApp() {
+      document.getElementById("loginGateView").style.display = "none";
+      document.getElementById("portalAppView").style.display = "block";
+
+      const isAdmin = Boolean(currentSession && currentSession.isSuperAdmin && currentSession.email === SUPER_ADMIN_EMAIL);
+      document.getElementById("tabBtnSchools").style.display = isAdmin ? "inline-flex" : "none";
+
+      const badge = document.getElementById("roleBadgeHeader");
+      if (isAdmin) {
+        badge.textContent = "Super Admin";
+        badge.style.background = "#f3e8ff";
+        badge.style.color = "#5b21b6";
+      } else {
+        badge.textContent = "School Account";
+        badge.style.background = "#e0f2fe";
+        badge.style.color = "#0369a1";
       }
 
       applySessionHeaderUI();
-      initDefaultScanColumns();
-      renderBatchTable();
-      renderSchoolsRegistry();
       connectFirebaseForSchool();
-    });
+      renderSchoolsRegistry();
+    }
 
     function applySessionHeaderUI() {
+      if (!currentSession) return;
       document.getElementById("headerSchoolTitle").textContent =
         "વયપત્રક પોર્ટલ — " + (currentSession.schoolName || "ઝાણું પ્રાથમિક શાળા");
       document.getElementById("activeSchoolLabel").textContent = currentSession.schoolName || "ઝાણું પ્રાથમિક શાળા";
-      document.getElementById("activeUserEmail").textContent = currentSession.email || "thedppatel@gmail.com";
+      document.getElementById("activeUserEmail").textContent = currentSession.email || "";
       document.getElementById("certSchoolHeading").textContent =
-        currentSession.schoolHeading || (currentSession.schoolName + ", જિ. અમદાવાદ");
+        currentSession.schoolHeading || (currentSession.schoolName + ", ગુજરાત");
     }
 
-    // --- SUPER ADMIN SCHOOL ONBOARDING & REGISTRY ---
+    async function changeSuperAdminPin() {
+      if (!currentSession || !currentSession.isSuperAdmin) return;
+      const newPin = prompt("નવો સુપર એડમિન સિક્રેટ PIN (4 થી 6 અંક) દાખલ કરો:", superAdminPin);
+      if (!newPin || !newPin.trim() || newPin.trim().length < 4) return;
+      superAdminPin = newPin.trim();
+      localStorage.setItem("vaypatrak_super_admin_pin", superAdminPin);
+      if (db) {
+        await db.ref("vaypatrakSuperAdmin/secretPin").set(superAdminPin);
+      }
+      alert("સુપર એડમિન સિક્રેટ PIN સફળતાપૂર્વક બદલાઈ ગયો છે.");
+    }
+
     function openOnboardingModal(schoolObj = null) {
+      if (!currentSession || !currentSession.isSuperAdmin) {
+        alert("ફક્ત સુપર એડમિન જ નવી શાળા ઉમેરી કે સુધારી શકે છે.");
+        return;
+      }
       if (schoolObj) {
         document.getElementById("onbEditKey").value = schoolObj.id || "";
         document.getElementById("onbDise").value = schoolObj.diseCode || "";
@@ -1454,7 +1714,6 @@
       const schoolPayload = {
         diseCode,
         pin,
-        pinHash: simpleHash(pin),
         schoolName,
         crc,
         taluka,
@@ -1468,16 +1727,9 @@
       };
 
       if (db) {
-        await db.ref(`vaypatrakMasterSchools/${editKey}`).set(schoolPayload);
-        await db.ref(`vaypatrakPortals/${schoolId}/profile`).update({
-          schoolName,
-          diseCode,
-          email,
-          pinHash: simpleHash(pin),
-          updatedAt: Date.now()
-        });
+        await db.ref("vaypatrakMasterSchools/" + editKey).set(schoolPayload);
         if (registersList.length) {
-          await db.ref(`vaypatrakPortals/${schoolId}/settings/customSections`).set(registersList);
+          await db.ref("vaypatrakPortals/" + schoolId + "/settings/customSections").set(registersList);
         }
       } else {
         const idx = registeredSchools.findIndex((s) => s.id === editKey);
@@ -1491,20 +1743,20 @@
 
       if (switchToSchoolAfterSave) {
         currentSession = {
+          isSuperAdmin: true,
           schoolId,
           diseCode,
           schoolName,
-          schoolHeading: `${schoolName}${taluka ? ", તા. " + taluka : ""}${district ? ", જિ. " + district : ""} (DISE: ${diseCode})`,
-          email,
-          pinHash: simpleHash(pin)
+          schoolHeading: schoolName + (taluka ? ", તા. " + taluka : "") + (district ? ", જિ. " + district : "") + " (DISE: " + diseCode + ")",
+          email: SUPER_ADMIN_EMAIL
         };
-        localStorage.setItem("vaypatrak_active_session", JSON.stringify(currentSession));
+        localStorage.setItem("vaypatrak_logged_in_session", JSON.stringify(currentSession));
         applySessionHeaderUI();
         connectFirebaseForSchool();
         switchTab("Search");
-        alert(`"${schoolName}" ઉમેરાઈ ગઈ છે અને સક્રિય શાળા તરીકે સ્વિચ થઈ ગઈ છે (PIN: ${pin}).`);
+        alert("શાળા ઉમેરાઈ ગઈ છે અને સક્રિય શાળા તરીકે ખુલી ગઈ છે (PIN: " + pin + ").");
       } else {
-        alert(`"${schoolName}" માસ્ટર રજિસ્ટરમાં સેવ થઈ ગઈ છે (સિક્રેટ PIN: ${pin}).`);
+        alert("શાળા માસ્ટર રજિસ્ટરમાં સેવ થઈ ગઈ છે (સિક્રેટ PIN: " + pin + ").");
       }
     }
 
@@ -1518,7 +1770,7 @@
       if (!found) return;
       const nextStatus = found.status === "Active" ? "Paused" : "Active";
       if (db) {
-        await db.ref(`vaypatrakMasterSchools/${id}/status`).set(nextStatus);
+        await db.ref("vaypatrakMasterSchools/" + id + "/status").set(nextStatus);
       } else {
         found.status = nextStatus;
         localStorage.setItem("vaypatrak_master_schools", JSON.stringify(registeredSchools));
@@ -1529,9 +1781,9 @@
     async function deleteSchoolById(id) {
       const found = registeredSchools.find((s) => s.id === id);
       if (!found) return;
-      if (!confirm(`શું તમે "${found.schoolName}" (${found.diseCode}) ને રજિસ્ટરમાંથી દૂર કરવા માંગો છો?`)) return;
+      if (!confirm("શું તમે " + found.schoolName + " (" + found.diseCode + ") ને રજિસ્ટરમાંથી દૂર કરવા માંગો છો?")) return;
       if (db) {
-        await db.ref(`vaypatrakMasterSchools/${id}`).remove();
+        await db.ref("vaypatrakMasterSchools/" + id).remove();
       } else {
         registeredSchools = registeredSchools.filter((s) => s.id !== id);
         localStorage.setItem("vaypatrak_master_schools", JSON.stringify(registeredSchools));
@@ -1542,24 +1794,26 @@
     function copySchoolDetails(id) {
       const s = registeredSchools.find((x) => x.id === id);
       if (!s) return;
-      const info = `શાળા: ${s.schoolName} | DISE: ${s.diseCode} | Email: ${s.email} | PIN: ${s.pin} | Expiry: ${s.expiryDate}`;
-      navigator.clipboard?.writeText(info).then(() => {
-        alert("શાળાની વિગતો કોપી થઈ ગઈ છે:\n" + info);
-      }).catch(() => {
+      const info = "શાળા: " + s.schoolName + " | DISE: " + s.diseCode + " | Email: " + s.email + " | PIN: " + s.pin + " | Expiry: " + s.expiryDate;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(info).then(() => {
+          alert("શાળાની વિગતો કોપી થઈ ગઈ છે:\n" + info);
+        }).catch(() => alert(info));
+      } else {
         alert(info);
-      });
+      }
     }
 
     function shareSchoolWhatsApp(id) {
       const s = registeredSchools.find((x) => x.id === id);
       if (!s) return;
       const text =
-        `*વયપત્રક પોર્ટલ — શાળા લોગીન વિગત*\n` +
-        `શાળા: ${s.schoolName}\n` +
-        `DISE કોડ: ${s.diseCode}\n` +
-        `Email ID: ${s.email}\n` +
-        `સિક્રેટ PIN: ${s.pin}\n` +
-        `એક્સપાયરી: ${s.expiryDate}`;
+        "*વયપત્રક પોર્ટલ — શાળા લોગીન વિગત*\n" +
+        "શાળા: " + s.schoolName + "\n" +
+        "DISE કોડ: " + s.diseCode + "\n" +
+        "Email ID: " + s.email + "\n" +
+        "સિક્રેટ PIN: " + s.pin + "\n" +
+        "એક્સપાયરી: " + s.expiryDate;
       window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
     }
 
@@ -1577,7 +1831,7 @@
       if (db) {
         const updates = {};
         registeredSchools.forEach((s) => {
-          updates[`vaypatrakMasterSchools/${s.id}/expiryDate`] = newDate;
+          updates["vaypatrakMasterSchools/" + s.id + "/expiryDate"] = newDate;
         });
         await db.ref().update(updates);
       } else {
@@ -1606,14 +1860,13 @@
         s.expiryDate || ""
       ]);
       const csvContent = [headers, ...rows]
-        .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
-        .join("
-");
-      const blob = new Blob(["﻿" + csvContent], { type: "text/csv;charset=utf-8;" });
+        .map((r) => r.map((cell) => '"' + String(cell).replace(/"/g, '""') + '"').join(","))
+        .join("\n");
+      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `vaypatrak_schools_registry_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = "vaypatrak_schools_registry_" + new Date().toISOString().slice(0, 10) + ".csv";
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -1626,120 +1879,53 @@
       const q = (document.getElementById("schoolSearchInput")?.value || "").trim().toLowerCase();
       const filtered = registeredSchools.filter((s) => {
         const regText = Array.isArray(s.registers) ? s.registers.join(" ") : (s.registers || "");
-        const blob = `${s.diseCode || ""} ${s.schoolName || ""} ${regText} ${s.pin || ""} ${s.email || ""} ${s.crc || ""} ${s.taluka || ""}`.toLowerCase();
+        const blob = (s.diseCode + " " + s.schoolName + " " + regText + " " + s.pin + " " + s.email + " " + s.crc + " " + s.taluka).toLowerCase();
         return !q || blob.includes(q);
       });
 
       if (countEl) countEl.textContent = String(filtered.length);
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="13" style="text-align:center; padding:16px; color:var(--text-muted);">
-          હજુ કોઈ શાળા નોંધાયેલ નથી. ઉપર '+ નવી શાળા ઉમેરો' બટનથી નવી શાળા ઉમેરો.
-        </td></tr>`;
+        tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; padding:16px; color:var(--text-muted);">હજુ કોઈ શાળા નોંધાયેલ નથી. ઉપર \'+ નવી શાળા ઉમેરો\' બટનથી નવી શાળા ઉમેરો.</td></tr>';
         return;
       }
 
       tbody.innerHTML = filtered
         .map((s, idx) => {
           const regs = Array.isArray(s.registers) ? s.registers : String(s.registers || "").split(",").map((x) => x.trim()).filter(Boolean);
-          const regBadges = regs.map((r) => `<span class="register-badge">${escapeHtml(r)}</span>`).join(" ");
+          const regBadges = regs.map((r) => '<span class="register-badge">' + escapeHtml(r) + '</span>').join(" ");
           const isPaused = s.status === "Paused";
           const statusHtml = isPaused
-            ? `<span class="status-pill-paused">Paused</span>`
-            : `<span class="status-pill-active">Active</span>`;
+            ? '<span class="status-pill-paused">Paused</span>'
+            : '<span class="status-pill-active">Active</span>';
 
-          return `
-            <tr>
-              <td class="num"><strong>${idx + 1}</strong></td>
-              <td class="num"><strong>${escapeHtml(s.diseCode || "-")}</strong></td>
-              <td><strong>${escapeHtml(s.schoolName || "-")}</strong></td>
-              <td>${regBadges || "-"}</td>
-              <td><span class="pin-chip">🔑 ${escapeHtml(s.pin || "-")}</span></td>
-              <td class="mono" style="word-break:break-all;">${escapeHtml(s.email || "-")}</td>
-              <td>${escapeHtml(s.crc || "-")}</td>
-              <td>${escapeHtml(s.taluka || "-")}</td>
-              <td>${escapeHtml(s.district || "-")}</td>
-              <td class="num">${escapeHtml(s.mobile || "-")}</td>
-              <td>${statusHtml}</td>
-              <td class="num">${escapeHtml(s.expiryDate || "-")}</td>
-              <td>
-                <div class="action-icon-group">
-                  <button type="button" class="btn btn-act-mini" title="વિગત કોપી કરો" onclick="copySchoolDetails('${s.id}')">📋</button>
-                  <button type="button" class="btn btn-act-mini" title="WhatsApp શેર કરો" onclick="shareSchoolWhatsApp('${s.id}')">💬</button>
-                  <button type="button" class="btn btn-act-mini btn-warn" title="સ્થિતિ બદલો (Active/Paused)" onclick="toggleSchoolStatus('${s.id}')">⏸</button>
-                  <button type="button" class="btn btn-act-mini btn-primary" title="શાળાની વિગત સુધારો" onclick="editSchoolById('${s.id}')">✏</button>
-                  <button type="button" class="btn btn-act-mini btn-danger" title="શાળા દૂર કરો" onclick="deleteSchoolById('${s.id}')">🗑</button>
-                </div>
-              </td>
-            </tr>
-          `;
+          return (
+            '<tr>' +
+              '<td class="num"><strong>' + (idx + 1) + '</strong></td>' +
+              '<td class="num"><strong>' + escapeHtml(s.diseCode || "-") + '</strong></td>' +
+              '<td><strong>' + escapeHtml(s.schoolName || "-") + '</strong></td>' +
+              '<td>' + (regBadges || "-") + '</td>' +
+              '<td><span class="pin-chip">🔑 ' + escapeHtml(s.pin || "-") + '</span></td>' +
+              '<td class="mono" style="word-break:break-all;">' + escapeHtml(s.email || "-") + '</td>' +
+              '<td>' + escapeHtml(s.crc || "-") + '</td>' +
+              '<td>' + escapeHtml(s.taluka || "-") + '</td>' +
+              '<td>' + escapeHtml(s.district || "-") + '</td>' +
+              '<td class="num">' + escapeHtml(s.mobile || "-") + '</td>' +
+              '<td>' + statusHtml + '</td>' +
+              '<td class="num">' + escapeHtml(s.expiryDate || "-") + '</td>' +
+              '<td>' +
+                '<div class="action-icon-group">' +
+                  '<button type="button" class="btn btn-act-mini" title="વિગત કોપી કરો" onclick="copySchoolDetails(\'' + s.id + '\')">📋</button>' +
+                  '<button type="button" class="btn btn-act-mini" title="WhatsApp શેર કરો" onclick="shareSchoolWhatsApp(\'' + s.id + '\')">💬</button>' +
+                  '<button type="button" class="btn btn-act-mini btn-warn" title="સ્થિતિ બદલો" onclick="toggleSchoolStatus(\'' + s.id + '\')">⏸</button>' +
+                  '<button type="button" class="btn btn-act-mini btn-primary" title="સુધારો" onclick="editSchoolById(\'' + s.id + '\')">✏</button>' +
+                  '<button type="button" class="btn btn-act-mini btn-danger" title="દૂર કરો" onclick="deleteSchoolById(\'' + s.id + '\')">🗑</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
         })
         .join("");
-    }
-
-    // --- SCHOOL LOGIN (EMAIL + PIN) ---
-    function openAuthModal() {
-      document.getElementById("loginSchoolName").value = currentSession.schoolName || "";
-      document.getElementById("loginEmail").value = currentSession.email || "";
-      document.getElementById("loginPin").value = "";
-      document.getElementById("authModalBackdrop").classList.add("open");
-    }
-
-    function closeAuthModal() {
-      document.getElementById("authModalBackdrop").classList.remove("open");
-    }
-
-    async function handleSchoolLogin() {
-      const schoolName = document.getElementById("loginSchoolName").value.trim() || "શાળા";
-      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-      const pin = document.getElementById("loginPin").value.trim();
-
-      if (!email || !pin || pin.length < 4) {
-        alert("કૃપા કરીને માન્ય Email ID અને ઓછામાં ઓછો 4 અંકનો PIN દાખલ કરો.");
-        return;
-      }
-
-      const matchedSchool = registeredSchools.find(
-        (s) => String(s.email || "").toLowerCase() === email
-      );
-      const schoolId = matchedSchool ? matchedSchool.id : makeSchoolId(matchedSchool?.diseCode || "", email);
-      const pinHash = simpleHash(pin);
-
-      if (matchedSchool && matchedSchool.pin && matchedSchool.pin !== pin) {
-        alert("આ શાળા માટે દાખલ કરેલ PIN ખોટો છે.");
-        return;
-      }
-
-      if (db) {
-        const snap = await db.ref(`vaypatrakPortals/${schoolId}/profile`).once("value");
-        const existingProfile = snap.val();
-        if (existingProfile && existingProfile.pinHash && existingProfile.pinHash !== pinHash) {
-          alert("આ Email ID માટે દાખલ કરેલ PIN ખોટો છે.");
-          return;
-        }
-        await db.ref(`vaypatrakPortals/${schoolId}/profile`).update({
-          schoolName: matchedSchool ? matchedSchool.schoolName : schoolName,
-          email,
-          pinHash,
-          updatedAt: Date.now()
-        });
-      }
-
-      currentSession = {
-        schoolId,
-        diseCode: matchedSchool ? matchedSchool.diseCode : "",
-        schoolName: matchedSchool ? matchedSchool.schoolName : schoolName,
-        schoolHeading: matchedSchool
-          ? `${matchedSchool.schoolName}${matchedSchool.taluka ? ", તા. " + matchedSchool.taluka : ""}${matchedSchool.district ? ", જિ. " + matchedSchool.district : ""}`
-          : (schoolName + ", ગુજરાત"),
-        email,
-        pinHash
-      };
-      localStorage.setItem("vaypatrak_active_session", JSON.stringify(currentSession));
-      applySessionHeaderUI();
-      closeAuthModal();
-      connectFirebaseForSchool();
-      alert(`"${currentSession.schoolName}" (${email}) માટે લોગીન થયું છે.`);
     }
 
     function initDefaultScanColumns() {
@@ -1757,15 +1943,15 @@
     }
 
     function getSchoolCacheKey() {
-      return `vaypatrak_records_${currentSession.schoolId}`;
+      return "vaypatrak_records_" + currentSession.schoolId;
     }
 
     function getSchoolSectionsKey() {
-      return `vaypatrak_sections_${currentSession.schoolId}`;
+      return "vaypatrak_sections_" + currentSession.schoolId;
     }
 
     function getSchoolApiKeyLocalStorageKey() {
-      return `gemini_api_key_${currentSession.schoolId}`;
+      return "gemini_api_key_" + currentSession.schoolId;
     }
 
     function getAllSections() {
@@ -1786,7 +1972,7 @@
         const isSearch = sel.id === "searchSection";
         let html = isSearch ? '<option value="">બધા સેક્શન</option>' : "";
         allSecs.forEach((sec) => {
-          html += `<option value="${escapeAttr(sec)}">${escapeHtml(sec)}</option>`;
+          html += '<option value="' + escapeAttr(sec) + '">' + escapeHtml(sec) + '</option>';
         });
         sel.innerHTML = html;
         if (prevVal && allSecs.includes(prevVal)) {
@@ -1799,12 +1985,10 @@
       if (customSections.length) {
         box.style.display = "block";
         chipsDiv.innerHTML = customSections
-          .map((sec, i) => `
-            <span class="sec-chip">
-              <span>${escapeHtml(sec)}</span>
-              <button type="button" title="દૂર કરો" onclick="removeCustomSection(${i})">✕</button>
-            </span>
-          `)
+          .map((sec, i) =>
+            '<span class="sec-chip"><span>' + escapeHtml(sec) + '</span>' +
+            '<button type="button" title="દૂર કરો" onclick="removeCustomSection(' + i + ')">✕</button></span>'
+          )
           .join("");
       } else {
         box.style.display = "none";
@@ -1820,8 +2004,8 @@
       if (!getAllSections().includes(cleanName)) {
         customSections.push(cleanName);
         localStorage.setItem(getSchoolSectionsKey(), JSON.stringify(customSections));
-        if (db) {
-          await db.ref(`vaypatrakPortals/${currentSession.schoolId}/settings/customSections`).set(customSections);
+        if (db && currentSession) {
+          await db.ref("vaypatrakPortals/" + currentSession.schoolId + "/settings/customSections").set(customSections);
         }
       }
 
@@ -1833,11 +2017,11 @@
 
     async function removeCustomSection(index) {
       const secName = customSections[index];
-      if (!confirm(`શું તમે "${secName}" સેક્શન લિસ્ટમાંથી દૂર કરવા માંગો છો?`)) return;
+      if (!confirm('શું તમે "' + secName + '" સેક્શન લિસ્ટમાંથી દૂર કરવા માંગો છો?')) return;
       customSections.splice(index, 1);
       localStorage.setItem(getSchoolSectionsKey(), JSON.stringify(customSections));
-      if (db) {
-        await db.ref(`vaypatrakPortals/${currentSession.schoolId}/settings/customSections`).set(customSections);
+      if (db && currentSession) {
+        await db.ref("vaypatrakPortals/" + currentSession.schoolId + "/settings/customSections").set(customSections);
       }
       refreshSectionDropdowns();
     }
@@ -1845,11 +2029,11 @@
     async function saveSchoolApiKey() {
       const val = document.getElementById("geminiApiKey").value.trim();
       localStorage.setItem(getSchoolApiKeyLocalStorageKey(), val);
-      if (db) {
+      if (db && currentSession) {
         try {
-          await db.ref(`vaypatrakPortals/${currentSession.schoolId}/settings/geminiApiKey`).set(val);
+          await db.ref("vaypatrakPortals/" + currentSession.schoolId + "/settings/geminiApiKey").set(val);
           document.getElementById("batchStatus").textContent =
-            `"${currentSession.schoolName}" ની Gemini API Key સેવ થઈ ગઈ છે — માત્ર આ જ શાળાના બધા ડિવાઇસમાં સિંક થશે.`;
+            '"' + currentSession.schoolName + '" ની Gemini API Key સેવ થઈ ગઈ છે — માત્ર આ જ શાળાના બધા ડિવાઇસમાં સિંક થશે.';
         } catch (err) {
           document.getElementById("batchStatus").textContent = "API Key આ ડિવાઇસમાં સેવ થઈ છે (" + err.message + ")";
         }
@@ -1858,15 +2042,17 @@
 
     function switchTab(tabName) {
       ["Search", "Scan", "Single", "Schools"].forEach((t) => {
-        document.getElementById("tabBtn" + t).classList.toggle("active", t === tabName);
-        document.getElementById("panel" + t).classList.toggle("active", t === tabName);
+        const btn = document.getElementById("tabBtn" + t);
+        const panel = document.getElementById("panel" + t);
+        if (btn) btn.classList.toggle("active", t === tabName);
+        if (panel) panel.classList.toggle("active", t === tabName);
       });
     }
 
     function connectFirebaseForSchool() {
+      if (!currentSession) return;
       if (recordsRefRef) recordsRefRef.off();
       if (settingsRefRef) settingsRefRef.off();
-      if (registryRefRef) registryRefRef.off();
 
       records = [];
       customSections = [];
@@ -1882,53 +2068,40 @@
       const localApiKey = localStorage.getItem(getSchoolApiKeyLocalStorageKey()) || "";
       document.getElementById("geminiApiKey").value = localApiKey;
 
-      try {
-        if (!firebase.apps.length) {
-          firebase.initializeApp(firebaseConfig);
-        }
-        db = firebase.database();
-
-        registryRefRef = db.ref("vaypatrakMasterSchools");
-        registryRefRef.on("value", (snapshot) => {
-          const val = snapshot.val() || {};
-          registeredSchools = Object.entries(val).map(([id, item]) => ({ id, ...item }));
-          localStorage.setItem("vaypatrak_master_schools", JSON.stringify(registeredSchools));
-          renderSchoolsRegistry();
-        });
-
-        settingsRefRef = db.ref(`vaypatrakPortals/${currentSession.schoolId}/settings`);
-        settingsRefRef.on("value", (snapshot) => {
-          const settings = snapshot.val() || {};
-          if (Array.isArray(settings.customSections)) {
-            customSections = settings.customSections;
-            localStorage.setItem(getSchoolSectionsKey(), JSON.stringify(customSections));
-            refreshSectionDropdowns();
-          }
-          const schoolKey = settings.geminiApiKey || localStorage.getItem(getSchoolApiKeyLocalStorageKey()) || "";
-          if (schoolKey) {
-            localStorage.setItem(getSchoolApiKeyLocalStorageKey(), schoolKey);
-          }
-          document.getElementById("geminiApiKey").value = schoolKey;
-        });
-
-        recordsRefRef = db.ref(`vaypatrakPortals/${currentSession.schoolId}/records`);
-        document.getElementById("dbStatus").textContent = `"${currentSession.schoolName}" નો ડેટા લોડ થઈ રહ્યો છે...`;
-        recordsRefRef.on("value", (snapshot) => {
-          const val = snapshot.val() || {};
-          records = Object.entries(val).map(([id, item]) => ({ id, ...item }));
-          localStorage.setItem(getSchoolCacheKey(), JSON.stringify(records));
-          document.getElementById("dbStatus").textContent =
-            `Firebase લાઈવ સિંક (${currentSession.schoolName}) — ${new Date().toLocaleTimeString("en-GB")}`;
-          refreshSectionDropdowns();
-          renderTable();
-        }, (error) => {
-          document.getElementById("dbStatus").textContent = "Firebase વાંચવામાં ભૂલ: " + error.message;
-          loadFromLocalFallback();
-        });
-      } catch (err) {
-        document.getElementById("dbStatus").textContent = "Firebase init error: " + err.message;
+      if (!db) {
         loadFromLocalFallback();
+        return;
       }
+
+      settingsRefRef = db.ref("vaypatrakPortals/" + currentSession.schoolId + "/settings");
+      settingsRefRef.on("value", (snapshot) => {
+        const settings = snapshot.val() || {};
+        if (Array.isArray(settings.customSections)) {
+          customSections = settings.customSections;
+          localStorage.setItem(getSchoolSectionsKey(), JSON.stringify(customSections));
+          refreshSectionDropdowns();
+        }
+        const schoolKey = settings.geminiApiKey || localStorage.getItem(getSchoolApiKeyLocalStorageKey()) || "";
+        if (schoolKey) {
+          localStorage.setItem(getSchoolApiKeyLocalStorageKey(), schoolKey);
+        }
+        document.getElementById("geminiApiKey").value = schoolKey;
+      });
+
+      recordsRefRef = db.ref("vaypatrakPortals/" + currentSession.schoolId + "/records");
+      document.getElementById("dbStatus").textContent = '"' + currentSession.schoolName + '" નો ડેટા લોડ થઈ રહ્યો છે...';
+      recordsRefRef.on("value", (snapshot) => {
+        const val = snapshot.val() || {};
+        records = Object.entries(val).map(([id, item]) => ({ id, ...item }));
+        localStorage.setItem(getSchoolCacheKey(), JSON.stringify(records));
+        document.getElementById("dbStatus").textContent =
+          "Firebase લાઈવ સિંક (" + currentSession.schoolName + ") — " + new Date().toLocaleTimeString("en-GB");
+        refreshSectionDropdowns();
+        renderTable();
+      }, (error) => {
+        document.getElementById("dbStatus").textContent = "Firebase વાંચવામાં ભૂલ: " + error.message;
+        loadFromLocalFallback();
+      });
     }
 
     function loadFromLocalFallback() {
@@ -2045,18 +2218,18 @@
         imgEl.src = croppedDataUrl;
         imgEl.style.transform = "rotate(0deg)";
         document.getElementById("batchStatus").textContent =
-          `ફોટો ક્રોપ થઈ ગયો છે (${croppedCanvas.width}x${croppedCanvas.height}). હવે '✨ 3. પાનાની બધી કૉલમ અને માહિતી ઓટો-ભરો' દબાવો.`;
+          "ફોટો ક્રોપ થઈ ગયો છે (" + croppedCanvas.width + "x" + croppedCanvas.height + "). હવે '✨ 3. પાનાની બધી કૉલમ અને માહિતી ઓટો-ભરો' દબાવો.";
       } else if (activeCropMode === "single") {
         pendingSinglePhotoBase64 = croppedDataUrl;
         document.getElementById("singlePhotoPreviewImg").src = croppedDataUrl;
         document.getElementById("singlePhotoPreviewBox").style.display = "block";
         document.getElementById("uploadPreviewNote").textContent =
-          `ક્રોપ થયેલ ફોટો તૈયાર છે (${croppedCanvas.width}x${croppedCanvas.height})`;
+          "ક્રોપ થયેલ ફોટો તૈયાર છે (" + croppedCanvas.width + "x" + croppedCanvas.height + ")";
       } else if (activeCropMode === "viewer" && selectedRecord) {
         selectedRecord.photoData = croppedDataUrl;
         document.getElementById("activePhoto").src = croppedDataUrl;
         if (db && selectedRecord.id && !String(selectedRecord.id).startsWith("loc_")) {
-          await db.ref(`vaypatrakPortals/${currentSession.schoolId}/records/${selectedRecord.id}/photoData`).set(croppedDataUrl);
+          await db.ref("vaypatrakPortals/" + currentSession.schoolId + "/records/" + selectedRecord.id + "/photoData").set(croppedDataUrl);
         } else {
           saveToLocalFallback();
         }
@@ -2090,7 +2263,7 @@
 
     function rotateBatchPhoto() {
       batchRotation = (batchRotation + 90) % 360;
-      document.getElementById("batchPreviewImg").style.transform = `rotate(${batchRotation}deg)`;
+      document.getElementById("batchPreviewImg").style.transform = "rotate(" + batchRotation + "deg)";
     }
 
     function guessStdKeyFromHeader(headerTitle) {
@@ -2120,7 +2293,7 @@
 
       const apiKey = document.getElementById("geminiApiKey").value.trim() || localStorage.getItem(getSchoolApiKeyLocalStorageKey()) || "";
       if (!apiKey) {
-        alert(`"${currentSession.schoolName}" માટે Gemini API Key સેટ કરેલ નથી. કૃપા કરીને API Key પેસ્ટ કરીને 'સેવ' દબાવો.`);
+        alert('"' + currentSession.schoolName + '" માટે Gemini API Key સેટ કરેલ નથી. કૃપા કરીને API Key પેસ્ટ કરીને \'સેવ\' દબાવો.');
         return;
       }
 
@@ -2131,47 +2304,29 @@
         "ફોટામાં રહેલા બધા કૉલમ હેડર અને વિદ્યાર્થીઓની વિગતો ઓળખવામાં આવી રહી છે...";
 
       const base64Data = batchPagePhotoBase64.split(",")[1];
-
-      const promptText = `You are an expert Gujarati school General Register (વયપત્રક) OCR and table structure extractor.
-Inspect this scanned General Register page carefully:
-1. Detect ALL column headers visible across the top of this register page in exact left-to-right order (whether old register or new register, whatever columns exist). Keep header titles in clear Gujarati.
-2. Extract ALL student rows visible on this page (typically 8 to 10 students per page).
-3. Return ONLY a valid JSON object (no markdown fences, no commentary) with this exact schema:
-{
-  "columns": [
-    { "title": "Exact Gujarati Column Header", "stdKey": "grNo|surname|firstName|fatherName|motherName|caste|dob|birthPlace|admissionDate|admissionStd|leavingDate|leavingStd|uid|remark|null", "isNum": true_or_false }
-  ],
-  "rows": [
-    ["cell value for col 0", "cell value for col 1", "..."]
-  ]
-}
-Rules:
-- Convert Gujarati digits in GR numbers and dates (dd/mm/yyyy) to English digits, while keeping Gujarati names/places/remarks in Gujarati script.
-- Every row array in "rows" MUST have the exact same length as "columns". If a cell is blank, use "".`;
+      const promptText =
+        'You are an expert Gujarati school General Register (વયપત્રક) OCR and table structure extractor.\n' +
+        'Inspect this scanned General Register page carefully:\n' +
+        '1. Detect ALL column headers visible across the top of this register page in exact left-to-right order. Keep header titles in clear Gujarati.\n' +
+        '2. Extract ALL student rows visible on this page (typically 8 to 10 students per page).\n' +
+        '3. Return ONLY a valid JSON object (no markdown fences, no commentary) with this exact schema:\n' +
+        '{"columns":[{"title":"Exact Gujarati Column Header","stdKey":"grNo|surname|firstName|fatherName|motherName|caste|dob|birthPlace|admissionDate|admissionStd|leavingDate|leavingStd|uid|remark|null","isNum":false}],"rows":[["cell 0","cell 1"]]}\n' +
+        'Convert Gujarati digits in GR numbers and dates (dd/mm/yyyy) to English digits, while keeping Gujarati text in Gujarati script.';
 
       try {
         const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey),
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              contents: [
-                {
-                  parts: [
-                    { text: promptText },
-                    {
-                      inline_data: {
-                        mime_type: "image/jpeg",
-                        data: base64Data
-                      }
-                    }
-                  ]
-                }
-              ],
-              generationConfig: {
-                temperature: 0.1
-              }
+              contents: [{
+                parts: [
+                  { text: promptText },
+                  { inline_data: { mime_type: "image/jpeg", data: base64Data } }
+                ]
+              }],
+              generationConfig: { temperature: 0.1 }
             })
           }
         );
@@ -2189,9 +2344,9 @@ Rules:
           throw new Error("ફોટામાંથી કૉલમ અને રો સ્પષ્ટ ઓળખાઈ શકી નથી.");
         }
 
+        const validStdKeys = ["grNo", "surname", "firstName", "fatherName", "motherName", "caste", "dob", "birthPlace", "admissionDate", "admissionStd", "leavingDate", "leavingStd", "uid", "remark"];
         scanColumns = parsed.columns.map((col, idx) => {
-          const title = String(col.title || `કૉલમ ${idx + 1}`).trim();
-          const validStdKeys = STANDARD_FIELD_DEFS.map((d) => d.key);
+          const title = String(col.title || ("કૉલમ " + (idx + 1))).trim();
           const detectedKey = validStdKeys.includes(col.stdKey) ? col.stdKey : guessStdKeyFromHeader(title);
           return {
             id: "col_" + idx + "_" + Date.now(),
@@ -2213,9 +2368,9 @@ Rules:
 
         renderBatchTable();
         document.getElementById("detectedColsInfo").textContent =
-          `✅ પાનામાંથી ઓટોમેટિક ${scanColumns.length} કૉલમ હેડર અને ${scanRows.length} વિદ્યાર્થીઓની માહિતી મળી ગઈ છે!`;
+          "✅ પાનામાંથી ઓટોમેટિક " + scanColumns.length + " કૉલમ હેડર અને " + scanRows.length + " વિદ્યાર્થીઓની માહિતી મળી ગઈ છે!";
         document.getElementById("batchStatus").textContent =
-          `સફળતાપૂર્વક ${scanColumns.length} કૉલમ અને ${scanRows.length} રો ભરાઈ ગઈ છે.`;
+          "સફળતાપૂર્વક " + scanColumns.length + " કૉલમ અને " + scanRows.length + " રો ભરાઈ ગઈ છે.";
       } catch (err) {
         document.getElementById("batchStatus").textContent = "ઓટો-રીડ ભૂલ: " + err.message;
         alert("ઓટો-રીડમાં સમસ્યા આવી: " + err.message);
@@ -2257,7 +2412,7 @@ Rules:
     function removeScanColumn(colIndex) {
       const col = scanColumns[colIndex];
       if (!col) return;
-      if (!confirm(`શું તમે "${col.title}" કૉલમ દૂર કરવા માંગો છો?`)) return;
+      if (!confirm('શું તમે "' + col.title + '" કૉલમ દૂર કરવા માંગો છો?')) return;
       scanColumns.splice(colIndex, 1);
       scanRows.forEach((r) => { delete r[col.id]; });
       renderBatchTable();
@@ -2287,29 +2442,21 @@ Rules:
       if (!thead || !tbody) return;
 
       const headerCells = scanColumns
-        .map((col, cIdx) => `
-          <th class="dynamic-col-th">
-            <div class="th-header-edit">
-              <input type="text" value="${escapeAttr(col.title)}" title="કૉલમ હેડર બદલવા અહીં લખો" oninput="updateScanColumnTitle(${cIdx}, this.value)" />
-              <button type="button" class="th-del-btn" title="કૉલમ દૂર કરો" onclick="removeScanColumn(${cIdx})">✕</button>
-            </div>
-          </th>
-        `)
+        .map((col, cIdx) =>
+          '<th class="dynamic-col-th">' +
+            '<div class="th-header-edit">' +
+              '<input type="text" value="' + escapeAttr(col.title) + '" title="કૉલમ હેડર બદલવા અહીં લખો" oninput="updateScanColumnTitle(' + cIdx + ', this.value)" />' +
+              '<button type="button" class="th-del-btn" title="કૉલમ દૂર કરો" onclick="removeScanColumn(' + cIdx + ')">✕</button>' +
+            '</div>' +
+          '</th>'
+        )
         .join("");
 
-      thead.innerHTML = `
-        <tr>
-          <th>#</th>
-          ${headerCells}
-          <th>રો દૂર કરો</th>
-        </tr>
-      `;
+      thead.innerHTML = '<tr><th>#</th>' + headerCells + '<th>રો દૂર કરો</th></tr>';
 
       const totalCols = scanColumns.length + 2;
       if (!scanRows.length) {
-        tbody.innerHTML = `<tr><td colspan="${totalCols}" style="text-align:center; padding:18px; color:var(--text-muted);">
-          હજુ કોઈ રો નથી. ઉપરથી પાનું સ્કેન કરીને AI Scan કરો અથવા '+ નવી રો (વિદ્યાર્થી) ઉમેરો' પર ક્લિક કરો.
-        </td></tr>`;
+        tbody.innerHTML = '<tr><td colspan="' + totalCols + '" style="text-align:center; padding:18px; color:var(--text-muted);">હજુ કોઈ રો નથી. ઉપરથી પાનું સ્કેન કરીને AI Scan કરો અથવા \'+ નવી રો (વિદ્યાર્થી) ઉમેરો\' પર ક્લિક કરો.</td></tr>';
         return;
       }
 
@@ -2319,17 +2466,11 @@ Rules:
             .map((col) => {
               const val = row[col.id] || "";
               const cls = col.isNum ? "num-inp" : "";
-              return `<td><input class="${cls}" value="${escapeAttr(val)}" placeholder="${escapeAttr(col.title)}" oninput="updateBatchCell(${rIdx}, '${col.id}', this.value)" /></td>`;
+              return '<td><input class="' + cls + '" value="' + escapeAttr(val) + '" placeholder="' + escapeAttr(col.title) + '" oninput="updateBatchCell(' + rIdx + ', \'' + col.id + '\', this.value)" /></td>';
             })
             .join("");
 
-          return `
-            <tr>
-              <td class="num"><strong>${rIdx + 1}</strong></td>
-              ${cells}
-              <td><button type="button" class="btn btn-danger" onclick="removeBatchRow(${rIdx})">✕</button></td>
-            </tr>
-          `;
+          return '<tr><td class="num"><strong>' + (rIdx + 1) + '</strong></td>' + cells + '<td><button type="button" class="btn btn-danger" onclick="removeBatchRow(' + rIdx + ')">✕</button></td></tr>';
         })
         .join("");
     }
@@ -2382,11 +2523,11 @@ Rules:
         return recordObj;
       });
 
-      if (db) {
+      if (db && currentSession) {
         const updates = {};
         payloads.forEach((item) => {
-          const newKey = db.ref(`vaypatrakPortals/${currentSession.schoolId}/records`).push().key;
-          updates[`vaypatrakPortals/${currentSession.schoolId}/records/${newKey}`] = item;
+          const newKey = db.ref("vaypatrakPortals/" + currentSession.schoolId + "/records").push().key;
+          updates["vaypatrakPortals/" + currentSession.schoolId + "/records/" + newKey] = item;
         });
         await db.ref().update(updates);
       } else {
@@ -2397,7 +2538,7 @@ Rules:
         renderTable();
       }
 
-      alert(`${payloads.length} વિદ્યાર્થીઓના રેકોર્ડ "${currentSession.schoolName}" ના ડેટાબેઝમાં સાચવવામાં આવ્યા છે!`);
+      alert(payloads.length + ' વિદ્યાર્થીઓના રેકોર્ડ "' + currentSession.schoolName + '" ના ડેટાબેઝમાં સાચવવામાં આવ્યા છે!');
       scanRows = [];
       renderBatchTable();
       switchTab("Search");
@@ -2419,11 +2560,10 @@ Rules:
       const container = document.getElementById("customFieldsContainer");
       const row = document.createElement("div");
       row.className = "custom-field-row";
-      row.innerHTML = `
-        <input type="text" class="cf-key" value="${escapeAttr(key)}" placeholder="કૉલમનું ટાઇટલ (દા.ત. જન્મ અક્ષરમાં)" style="padding:8px; border:1px solid var(--border); border-radius:6px; font-weight:600;" />
-        <input type="text" class="cf-val" value="${escapeAttr(val)}" placeholder="માહિતી / વિગત લખો" style="padding:8px; border:1px solid var(--border); border-radius:6px;" />
-        <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()">✕</button>
-      `;
+      row.innerHTML =
+        '<input type="text" class="cf-key" value="' + escapeAttr(key) + '" placeholder="કૉલમનું ટાઇટલ (દા.ત. જન્મ અક્ષરમાં)" style="padding:8px; border:1px solid var(--border); border-radius:6px; font-weight:600;" />' +
+        '<input type="text" class="cf-val" value="' + escapeAttr(val) + '" placeholder="માહિતી / વિગત લખો" style="padding:8px; border:1px solid var(--border); border-radius:6px;" />' +
+        '<button type="button" class="btn btn-danger" onclick="this.parentElement.remove()">✕</button>';
       container.appendChild(row);
     }
 
@@ -2464,11 +2604,11 @@ Rules:
         updatedAt: Date.now()
       };
 
-      if (db) {
+      if (db && currentSession) {
         if (editId) {
-          await db.ref(`vaypatrakPortals/${currentSession.schoolId}/records/${editId}`).update(payload);
+          await db.ref("vaypatrakPortals/" + currentSession.schoolId + "/records/" + editId).update(payload);
         } else {
-          await db.ref(`vaypatrakPortals/${currentSession.schoolId}/records`).push(payload);
+          await db.ref("vaypatrakPortals/" + currentSession.schoolId + "/records").push(payload);
         }
       } else {
         if (editId && existing) {
@@ -2522,7 +2662,8 @@ Rules:
         document.getElementById("btnCropSingle").style.display = "none";
       }
 
-      document.getElementById("customFieldsContainer").innerHTML = "";
+      const container = document.getElementById("customFieldsContainer");
+      container.innerHTML = "";
       if (rec.extraFields && typeof rec.extraFields === "object") {
         Object.entries(rec.extraFields).forEach(([k, v]) => addCustomFieldRow(k, v));
       }
@@ -2534,8 +2675,8 @@ Rules:
 
     async function deleteRecord(id) {
       if (!confirm("શું તમે ખરેખર આ વયપત્રક રેકોર્ડ ડિલીટ કરવા માંગો છો?")) return;
-      if (db) {
-        await db.ref(`vaypatrakPortals/${currentSession.schoolId}/records/${id}`).remove();
+      if (db && currentSession) {
+        await db.ref("vaypatrakPortals/" + currentSession.schoolId + "/records/" + id).remove();
       } else {
         records = records.filter((r) => r.id !== id);
         saveToLocalFallback();
@@ -2598,20 +2739,20 @@ Rules:
         .map((r) => {
           const fullName = [r.surname, r.firstName, r.fatherName].filter(Boolean).join(" ");
           const datesInfo = [r.admissionDate, r.leavingDate].filter(Boolean).join(" → ") || "-";
-          return `
-            <tr>
-              <td class="num"><strong>${escapeHtml(r.grNo || "")}</strong></td>
-              <td>${escapeHtml(r.section || r.regNo || "-")}</td>
-              <td>${escapeHtml(fullName)}</td>
-              <td class="num">${escapeHtml(r.dob || "")}</td>
-              <td class="num">${escapeHtml(datesInfo)}</td>
-              <td style="white-space:nowrap;">
-                <button type="button" class="btn btn-primary" onclick="selectRecord('${r.id}')">VIEW GR</button>
-                <button type="button" class="btn btn-warn" onclick="editRecord('${r.id}')">સુધારો</button>
-                <button type="button" class="btn btn-danger" onclick="deleteRecord('${r.id}')">Delete</button>
-              </td>
-            </tr>
-          `;
+          return (
+            '<tr>' +
+              '<td class="num"><strong>' + escapeHtml(r.grNo || "") + '</strong></td>' +
+              '<td>' + escapeHtml(r.section || r.regNo || "-") + '</td>' +
+              '<td>' + escapeHtml(fullName) + '</td>' +
+              '<td class="num">' + escapeHtml(r.dob || "") + '</td>' +
+              '<td class="num">' + escapeHtml(datesInfo) + '</td>' +
+              '<td style="white-space:nowrap;">' +
+                '<button type="button" class="btn btn-primary" onclick="selectRecord(\'' + r.id + '\')">VIEW GR</button> ' +
+                '<button type="button" class="btn btn-warn" onclick="editRecord(\'' + r.id + '\')">સુધારો</button> ' +
+                '<button type="button" class="btn btn-danger" onclick="deleteRecord(\'' + r.id + '\')">Delete</button>' +
+              '</td>' +
+            '</tr>'
+          );
         })
         .join("");
     }
@@ -2651,7 +2792,7 @@ Rules:
         .join(" ");
 
       document.getElementById("activeRecordHeader").textContent =
-        `[GRNO: ${selectedRecord.grNo}] ${fullName} (${selectedRecord.dob || ""})`;
+        "[GRNO: " + selectedRecord.grNo + "] " + fullName + " (" + (selectedRecord.dob || "") + ")";
 
       document.getElementById("vGr").textContent = selectedRecord.grNo || "-";
       document.getElementById("vReg").textContent = selectedRecord.section || selectedRecord.regNo || "-";
@@ -2670,7 +2811,7 @@ Rules:
 
       if (selectedRecord.extraFields && Object.keys(selectedRecord.extraFields).length) {
         extraBox.innerHTML = Object.entries(selectedRecord.extraFields)
-          .map(([k, v]) => `<div><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</div>`)
+          .map(([k, v]) => "<div><strong>" + escapeHtml(k) + ":</strong> " + escapeHtml(v) + "</div>")
           .join("");
       } else {
         extraBox.innerHTML = "";
@@ -2693,7 +2834,7 @@ Rules:
 
     function rotatePhoto() {
       photoRotation = (photoRotation + 90) % 360;
-      document.getElementById("activePhoto").style.transform = `rotate(${photoRotation}deg)`;
+      document.getElementById("activePhoto").style.transform = "rotate(" + photoRotation + "deg)";
     }
 
     async function downloadViewerJPG() {
@@ -2704,7 +2845,7 @@ Rules:
       const target = document.getElementById("viewerSection");
       const canvas = await html2canvas(target, { scale: 2, backgroundColor: "#ffffff" });
       const link = document.createElement("a");
-      link.download = `Vaypatrak_GR_${selectedRecord.grNo || "Record"}.jpg`;
+      link.download = "Vaypatrak_GR_" + (selectedRecord.grNo || "Record") + ".jpg";
       link.href = canvas.toDataURL("image/jpeg", 0.92);
       link.click();
     }
@@ -2719,15 +2860,11 @@ Rules:
         .join(" ");
       const docType = document.getElementById("docTypeSelect").value;
       const text =
-        `*${currentSession.schoolName} — ${docType}*
-` +
-        `GR No: ${selectedRecord.grNo}
-` +
-        `નામ: ${fullName}
-` +
-        `જન્મતારીખ: ${selectedRecord.dob}
-` +
-        `રજિસ્ટર: ${selectedRecord.section || ""}`;
+        "*" + currentSession.schoolName + " — " + docType + "*\n" +
+        "GR No: " + selectedRecord.grNo + "\n" +
+        "નામ: " + fullName + "\n" +
+        "જન્મતારીખ: " + selectedRecord.dob + "\n" +
+        "રજિસ્ટર: " + (selectedRecord.section || "");
       window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
     }
 
@@ -2737,7 +2874,7 @@ Rules:
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `vaypatrak_backup_${currentSession.schoolId}_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = "vaypatrak_backup_" + currentSession.schoolId + "_" + new Date().toISOString().slice(0, 10) + ".json";
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -2752,15 +2889,15 @@ Rules:
         return;
       }
 
-      if (db) {
+      if (db && currentSession) {
         const updates = {};
         parsed.forEach((item) => {
           const key = item.id && !String(item.id).startsWith("loc_")
             ? item.id
-            : db.ref(`vaypatrakPortals/${currentSession.schoolId}/records`).push().key;
+            : db.ref("vaypatrakPortals/" + currentSession.schoolId + "/records").push().key;
           const cleanItem = { ...item };
           delete cleanItem.id;
-          updates[`vaypatrakPortals/${currentSession.schoolId}/records/${key}`] = cleanItem;
+          updates["vaypatrakPortals/" + currentSession.schoolId + "/records/" + key] = cleanItem;
         });
         await db.ref().update(updates);
       } else {
@@ -2787,7 +2924,6 @@ Rules:
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
     }
-  
-</script>
+  </script>
 </body>
 </html>
