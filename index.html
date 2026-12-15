@@ -1076,7 +1076,7 @@
               <tbody id="batchRowsBody">
                 <tr>
                   <td colspan="10" style="text-align:center; padding:18px; color:var(--text-muted);">
-                    ઉપરથી '📷 1. મોબાઈલથી પાનું સ્કેન કરો' પર ક્લિક કરીને ફોટો લો અને '✨ 3. પાનાની બધી કૉલમ અને માહિતી ઓટો-ભરો' દબાવો.
+                    ઉપર ભાગ-1 માં '📷 ડાબું પાનું સ્કેન કરો' → '✨ ડાબું પાનું ઓટો-ભરો' દબાવો, ત્યારબાદ ભાગ-2 માં '📷 જમણું પાનું સ્કેન કરો' → '✨ જમણું પાનું ઉમેરો (મર્જ)' દબાવો.
                   </td>
                 </tr>
               </tbody>
@@ -2352,9 +2352,12 @@
       return null;
     }
 
-    async function extractAllRowsFromPhoto() {
-      if (!batchPagePhotoBase64) {
-        alert("કૃપા કરીને પહેલા '📷 1. મોબાઈલથી પાનું સ્કેન કરો' પર ક્લિક કરીને ફોટો લો.");
+    async function extractSidePageFromPhoto(side) {
+      const targetPhoto = side === "left" ? leftPagePhotoBase64 : rightPagePhotoBase64;
+      if (!targetPhoto) {
+        alert(side === "left"
+          ? "કૃપા કરીને પહેલા '📷 ડાબું પાનું સ્કેન કરો' પર ક્લિક કરીને ફોટો લો."
+          : "કૃપા કરીને પહેલા '📷 જમણું પાનું સ્કેન કરો' પર ક્લિક કરીને ફોટો લો.");
         return;
       }
 
@@ -2364,22 +2367,98 @@
         return;
       }
 
-      const btn = document.getElementById("btnAutoExtract");
+      const btn = document.getElementById(side === "left" ? "btnExtractLeft" : "btnExtractRight");
+      const origBtnText = btn.textContent;
       btn.disabled = true;
-      btn.textContent = "⏳ AI પાનાની કૉલમો અને માહિતી વાંચી રહ્યું છે...";
+      btn.textContent = "⏳ AI " + (side === "left" ? "ડાબું" : "જમણું") + " પાનું વાંચી રહ્યું છે...";
       document.getElementById("batchStatus").textContent =
-        "ફોટામાં રહેલા બધા કૉલમ હેડર અને વિદ્યાર્થીઓની વિગતો ઓળખવામાં આવી રહી છે...";
+        (side === "left" ? "ડાબા" : "જમણા") + " પાનાની કૉલમ હેડર અને વિદ્યાર્થીઓની વિગતો ઓળખવામાં આવી રહી છે...";
 
-      const base64Data = batchPagePhotoBase64.split(",")[1];
+      // Built-in Gujarati Kakko, Barakhadi & Digit Lookup Engine for Handwritten OCR Calibration
+      const GUJARATI_KAKKO_BARAKHADI_ENGINE = {
+        vowels: "અ આ ઇ ઈ ઉ ઊ ઋ એ ઐ ઓ ઔ અં અઃ",
+        consonants: "ક ખ ગ ઘ ઙ ચ છ જ ઝ ઞ ટ ઠ ડ ઢ ણ ત થ દ ધ ન પ ફ બ ભ મ ય ર લ વ શ ષ સ હ ળ ક્ષ જ્ઞ",
+        matras: "ા (કા), િ (કિ), ી (કી), ુ (કુ), ૂ (કૂ), ૃ (કૃ), ે (કે), ૈ (કૈ), ો (કો), ૌ (કૌ), ં (કં), ઃ (કઃ), ્ (જોડાક્ષર)",
+        barakhadiSamples:
+          "ક કા કિ કી કુ કૂ કે કૈ કો કૌ કં કઃ | ખ ખા ખિ ખી ખુ ખૂ ખે ખૈ ખો ખૌ ખં ખઃ | ગ ગા ગિ ગી ગુ ગૂ ગે ગૈ ગો ગૌ ગં ગઃ | " +
+          "ચ ચા ચિ ચી ચુ ચૂ ચે ચૈ ચો ચૌ ચં ચઃ | જ જા જિ જી જુ જૂ જે જૈ જો જૌ જં જઃ | ટ ટા ટિ ટી ટુ ટૂ ટે ટૈ ટો ટૌ ટં ટઃ | " +
+          "ડ ડા ડિ ડી ડુ ડૂ ડે ડૈ ડો ડૌ ડં ડઃ | ણ ણા ણિ ણી ણુ ણૂ ણે ણૈ ણો ણૌ ણં ણઃ | ત તા તિ તી તુ તૂ તે તૈ તો તૌ તં તઃ | " +
+          "દ દા દિ દી દુ દૂ દે દૈ દો દૌ દં દઃ | ધ ધા ધિ ધી ધુ ધૂ ધે ધૈ ધો ધૌ ધં ધઃ | ન ના નિ ની નુ નૂ ને નૈ નો નૌ નં નઃ | " +
+          "પ પા પિ પી પુ પૂ પે પૈ પો પૌ પં પઃ | ભ ભા ભિ ભી ભુ ભૂ ભે ભૈ ભો ભૌ ભં ભઃ | મ મા મિ મી મુ મૂ મે મૈ મો મૌ મં મઃ | " +
+          "ય યા યિ યી યુ યૂ યે યૈ યો યૌ યં યઃ | ર રા રિ રી રુ રૂ રે રૈ રો રૌ રં રઃ | લ લા લિ લી લુ લૂ લે લૈ લો લૌ લં લઃ | " +
+          "વ વા વિ વી વુ વૂ વે વૈ વો વૌ વં વઃ | શ શા શિ શી શુ શૂ શે શૈ શો શૌ શં શઃ | સ સા સિ સી સુ સૂ સે સૈ સો સૌ સં સઃ | " +
+          "હ હા હિ હી હુ હૂ હે હૈ હો હૌ હં હઃ | ળ ળા ળિ ળી ળુ ળૂ ળે ળૈ ળો ળૌ ળં ળઃ",
+        digitsMap: { "૦": "0", "૧": "1", "૨": "2", "૩": "3", "૪": "4", "૫": "5", "૬": "6", "૭": "7", "૮": "8", "૯": "9" },
+        confusablePairs:
+          "Handwriting stroke disambiguation rules: " +
+          "Distinguish ભ vs મ (ભ has top loop/curve on left), ઘ vs ધ (ધ has top horizontal bar/loop), " +
+          "પ vs ય vs ષ, વ vs બ (બ has inner diagonal stroke), ર vs સ (સ has right vertical stem joined by bar), " +
+          "ટ vs ઢ vs ઠ, ડ vs ઇ vs હ, ણ vs ળ, ખ vs ર+વ. " +
+          "Pay special attention to matras (િ vs ી, ુ vs ૂ, ે vs ૈ, ો vs ૌ) and anusvara (ં) on names ending in -ભાઈ, -બેન, -સિંહ, -કુમાર, -લાલ, -દાસ."
+      };
+
+      function normalizeGujaratiDigitsInText(str) {
+        return String(str || "").replace(/[૦-૯]/g, (d) => GUJARATI_KAKKO_BARAKHADI_ENGINE.digitsMap[d] || d);
+      }
+
+      // Image Enhancement Trick: Generate high-contrast ink-boosted grayscale version so faint pen strokes stand out clearly
+      function createInkEnhancedBase64(dataUrl) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = function () {
+            const canvas = document.createElement("canvas");
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const d = imgData.data;
+            // Find luminance range for adaptive contrast stretch
+            let minL = 255, maxL = 0;
+            for (let i = 0; i < d.length; i += 16) {
+              const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              if (lum < minL) minL = lum;
+              if (lum > maxL) maxL = lum;
+            }
+            const span = Math.max(40, maxL - minL);
+            for (let i = 0; i < d.length; i += 4) {
+              const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              let norm = ((lum - minL) / span) * 255;
+              // Gamma/S-curve boost to darken pen ink and brighten paper background
+              norm = norm < 145 ? norm * 0.68 : Math.min(255, norm * 1.12 + 12);
+              const val = Math.max(0, Math.min(255, Math.round(norm)));
+              d[i] = val;
+              d[i + 1] = val;
+              d[i + 2] = val;
+            }
+            ctx.putImageData(imgData, 0, 0);
+            resolve(canvas.toDataURL("image/jpeg", 0.92).split(",")[1]);
+          };
+          img.onerror = () => resolve(dataUrl.split(",")[1]);
+          img.src = dataUrl;
+        });
+      }
+
+      const base64Original = targetPhoto.split(",")[1];
+      const base64Enhanced = await createInkEnhancedBase64(targetPhoto);
+
       const promptText =
-        'You are a careful Gujarati handwritten school General Register (વયપત્રક / જનરલ રજિસ્ટર) OCR specialist.\n' +
-        'Look closely at the handwritten Gujarati script in this register photo. Do NOT guess random words; read every letter and Gujarati/English digit carefully.\n' +
-        '1. Detect ALL column headers visible across the top of the register in exact left-to-right order (including any right-hand / continuation columns if visible). Write column headers in Gujarati.\n' +
-        '2. Extract EVERY actual student entry row (ignore summary total rows like "કુમાર / કન્યા / કુલ" unless asked, and extract every student row with GR No, name/surname/father/mother, caste, birth date, admission/leaving date, remarks).\n' +
-        '3. If a handwritten word or digit is very faint or uncertain, write "?" after the best reading or leave "" rather than inventing a wrong name.\n' +
-        '4. Return ONLY a valid JSON object (no markdown fences, no commentary) with this exact schema:\n' +
-        '{"columns":[{"title":"Gujarati Column Header","stdKey":"grNo|surname|firstName|fatherName|motherName|caste|dob|birthPlace|admissionDate|admissionStd|leavingDate|leavingStd|uid|remark|null","isNum":false}],"rows":[["cell 0","cell 1"]]}\n' +
-        'Convert Gujarati digits in GR numbers and dates (dd/mm/yyyy) to English digits, while keeping Gujarati names/places/remarks in Gujarati script.';
+        'You are a specialized Gujarati Handwritten School General Register (વયપત્રક / જનરલ રજિસ્ટર) OCR Engine.\n' +
+        'You are given TWO images of the EXACT SAME register page: Image 1 is the original photo, and Image 2 is an ink-enhanced high-contrast grayscale version to help you read faint handwriting accurately.\n' +
+        'Use the built-in Gujarati Kakko & Barakhadi character table below to decode every handwritten akshar stroke-by-stroke:\n' +
+        '- Vowels (સ્વર): ' + GUJARATI_KAKKO_BARAKHADI_ENGINE.vowels + '\n' +
+        '- Consonants (વ્યંજન / કક્કો): ' + GUJARATI_KAKKO_BARAKHADI_ENGINE.consonants + '\n' +
+        '- Matras (માત્રા): ' + GUJARATI_KAKKO_BARAKHADI_ENGINE.matras + '\n' +
+        '- Barakhadi (બારાક્ષરી): ' + GUJARATI_KAKKO_BARAKHADI_ENGINE.barakhadiSamples + '\n' +
+        '- ' + GUJARATI_KAKKO_BARAKHADI_ENGINE.confusablePairs + '\n\n' +
+        'CRITICAL ANTI-HALLUCINATION RULES:\n' +
+        '1. Read ONLY the actual handwritten words written in each cell of THIS photo. NEVER substitute common placeholder names or invent names that are not written on the paper.\n' +
+        '2. Notice how Gujarati registers often stack 2 or 3 lines inside a single cell (for example: Line 1 = Surname/અટક, Line 2 = Student Name/વિદ્યાર્થીનું નામ, Line 3 = Father Name/પિતાનું નામ, or vice versa). Read ALL stacked lines inside each cell carefully!\n' +
+        '3. Detect ALL column headers across the top of the register in exact left-to-right order in clear Gujarati.\n' +
+        '4. Extract EVERY student entry row visible in the photo (skip school statistical summary rows like "કુમાર / કન્યા / કુલ" totals).\n' +
+        '5. Convert Gujarati digits (૦૧૨૩૪૫૬૭૮૯) in GR numbers and dates (dd/mm/yyyy) into English digits (0123456789), while keeping all Gujarati names, castes, villages, and remarks in pure Gujarati script.\n' +
+        '6. Return ONLY a valid JSON object (no markdown, no explanation) with this exact schema:\n' +
+        '{"columns":[{"title":"Gujarati Column Header","stdKey":"grNo|surname|firstName|fatherName|motherName|caste|dob|birthPlace|admissionDate|admissionStd|leavingDate|leavingStd|uid|remark|null","isNum":false}],"rows":[["cell 0","cell 1"]]}';
 
       async function resolveActiveGeminiModel(key) {
         try {
@@ -2418,10 +2497,11 @@
                 contents: [{
                   parts: [
                     { text: promptText },
-                    { inline_data: { mime_type: "image/jpeg", data: base64Data } }
+                    { inline_data: { mime_type: "image/jpeg", data: base64Original } },
+                    { inline_data: { mime_type: "image/jpeg", data: base64Enhanced } }
                   ]
                 }],
-                generationConfig: { temperature: 0.1 }
+                generationConfig: { temperature: 0.05 }
               })
             }
           );
@@ -2457,38 +2537,66 @@
         }
 
         const validStdKeys = ["grNo", "surname", "firstName", "fatherName", "motherName", "caste", "dob", "birthPlace", "admissionDate", "admissionStd", "leavingDate", "leavingStd", "uid", "remark"];
-        scanColumns = parsed.columns.map((col, idx) => {
+        const newCols = parsed.columns.map((col, idx) => {
           const title = String(col.title || ("કૉલમ " + (idx + 1))).trim();
           const detectedKey = validStdKeys.includes(col.stdKey) ? col.stdKey : guessStdKeyFromHeader(title);
           return {
-            id: "col_" + idx + "_" + Date.now(),
+            id: "col_" + side + "_" + idx + "_" + Date.now(),
             title: title,
             stdKey: detectedKey,
             isNum: Boolean(col.isNum)
           };
         });
 
-        scanRows = parsed.rows.map((rowArr) => {
+        const parsedRowObjects = parsed.rows.map((rowArr) => {
           const rowObj = {};
-          scanColumns.forEach((col, cIdx) => {
-            rowObj[col.id] = Array.isArray(rowArr) && rowArr[cIdx] !== undefined && rowArr[cIdx] !== null
-              ? String(rowArr[cIdx])
+          newCols.forEach((col, cIdx) => {
+            let cellVal = Array.isArray(rowArr) && rowArr[cIdx] !== undefined && rowArr[cIdx] !== null
+              ? String(rowArr[cIdx]).trim()
               : "";
+            if (col.isNum || col.stdKey === "grNo" || col.stdKey === "dob" || col.stdKey === "admissionDate" || col.stdKey === "leavingDate" || col.stdKey === "uid") {
+              cellVal = normalizeGujaratiDigitsInText(cellVal);
+            }
+            rowObj[col.id] = cellVal;
           });
           return rowObj;
         });
 
+        if (side === "right" && scanRows.length > 0) {
+          // Append right-page columns to existing left-page columns and merge row-by-row line-to-line!
+          scanColumns = [...scanColumns, ...newCols];
+          const maxLen = Math.max(scanRows.length, parsedRowObjects.length);
+          for (let r = 0; r < maxLen; r++) {
+            if (!scanRows[r]) {
+              const blankRow = {};
+              scanColumns.forEach((c) => { blankRow[c.id] = ""; });
+              scanRows[r] = blankRow;
+            }
+            const rightData = parsedRowObjects[r] || {};
+            newCols.forEach((col) => {
+              scanRows[r][col.id] = rightData[col.id] || "";
+            });
+          }
+          document.getElementById("detectedColsInfo").textContent =
+            "✅ ડાબા અને જમણા બંને પાનાની કુલ " + scanColumns.length + " કૉલમ અને " + scanRows.length + " વિદ્યાર્થીઓની માહિતી તથા ફોટો સામ-સામે જોડાઈ ગયા છે!";
+          document.getElementById("batchStatus").textContent =
+            "✅ જમણું પાનું (" + activeGeminiModel + ") સફળતાપૂર્વક વિદ્યાર્થીઓની સામેની કૉલમમાં જોડાઈ ગયું છે!";
+        } else {
+          scanColumns = newCols;
+          scanRows = parsedRowObjects;
+          document.getElementById("detectedColsInfo").textContent =
+            "✅ ડાબા પાનામાંથી " + scanColumns.length + " કૉલમ હેડર અને " + scanRows.length + " વિદ્યાર્થીઓની માહિતી મળી ગઈ છે! હવે જમણું પાનું સ્કેન કરીને '✨ જમણું પાનું ઉમેરો (મર્જ)' દબાવો.";
+          document.getElementById("batchStatus").textContent =
+            "✅ ડાબું પાનું (" + activeGeminiModel + ") ભરાઈ ગયું છે. હવે ભાગ-2 માં જમણું પાનું સ્કેન કરીને ઉમેરો.";
+        }
+
         renderBatchTable();
-        document.getElementById("detectedColsInfo").textContent =
-          "✅ પાનામાંથી ઓટોમેટિક " + scanColumns.length + " કૉલમ હેડર અને " + scanRows.length + " વિદ્યાર્થીઓની માહિતી મળી ગઈ છે!";
-        document.getElementById("batchStatus").textContent =
-          "✅ મોડલ (" + activeGeminiModel + ") દ્વારા " + scanColumns.length + " કૉલમ અને " + scanRows.length + " રો સફળતાપૂર્વક ભરાઈ ગઈ છે.";
       } catch (err) {
         document.getElementById("batchStatus").textContent = "ઓટો-રીડ ભૂલ: " + err.message;
         alert("ઓટો-રીડમાં સમસ્યા આવી: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "✨ 3. પાનાની બધી કૉલમ અને માહિતી ઓટો-ભરો (AI Scan)";
+        btn.textContent = origBtnText;
       }
     }
 
