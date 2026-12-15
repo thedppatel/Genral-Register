@@ -1237,11 +1237,11 @@
     </div>
   </div>
 
-  <!-- NEW SCHOOL ONBOARDING MANAGER MODAL -->
+  <!-- NEW SCHOOL ONBOARDING / EDIT MANAGER MODAL -->
   <div class="modal-backdrop" id="onboardingModalBackdrop">
     <div class="onboarding-modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
-        <h2 style="margin:0; font-size:1.2rem; color:#4c1d95;">🏫 નવી શાળા ઓનબોર્ડિંગ મેનેનેજર</h2>
+        <h2 id="onbModalTitle" style="margin:0; font-size:1.2rem; color:#4c1d95;">🏫 નવી શાળા ઓનબોર્ડિંગ મેનેજર</h2>
         <button type="button" class="btn" style="min-height:32px; padding:2px 10px;" onclick="closeOnboardingModal()">✕</button>
       </div>
 
@@ -1279,20 +1279,16 @@
           <label for="onbMobile">મોબાઈલ નંબર</label>
           <input type="text" id="onbMobile" class="num" placeholder="મોબાઈલ નંબર" />
         </div>
-        <div class="field">
+        <div class="field" style="grid-column: 1 / -1;">
           <label for="onbExpiry">એક્સપાયરી તારીખ (DD/MM/YYYY) *</label>
           <input type="text" id="onbExpiry" class="num" value="31/03/2027" placeholder="31/03/2027" />
-        </div>
-        <div class="field">
-          <label for="onbRegisters">મંજૂર રજિસ્ટર / ખાતાઓ (અલ્પવિરામથી અલગ કરો) *</label>
-          <input type="text" id="onbRegisters" value="વયપત્રક રજિસ્ટર, જૂનું રજિસ્ટર" placeholder="વયપત્રક રજિસ્ટર, જૂનું રજિસ્ટર" />
         </div>
       </div>
 
       <div style="margin-top:18px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
         <button type="button" class="btn" onclick="closeOnboardingModal()">બંધ કરો</button>
-        <button type="button" class="btn btn-accent" onclick="saveOnboardedSchool(false)">☁ શાળા ઉમેરો</button>
-        <button type="button" class="btn btn-primary" onclick="saveOnboardedSchool(true)">☁ શાળા ઉમેરો અને આ શાળામાં સ્વિચ કરો</button>
+        <button type="button" id="btnSaveOnbPrimary" class="btn btn-accent" onclick="saveOnboardedSchool(false)">☁ શાળા ઉમેરો</button>
+        <button type="button" id="btnSaveOnbSwitch" class="btn btn-primary" onclick="saveOnboardedSchool(true)">☁ શાળા ઉમેરો અને આ શાળામાં સ્વિચ કરો</button>
       </div>
     </div>
   </div>
@@ -1648,7 +1644,17 @@
         alert("ફક્ત સુપર એડમિન જ નવી શાળા ઉમેરી કે સુધારી શકે છે.");
         return;
       }
+      const titleEl = document.getElementById("onbModalTitle");
+      const btnPrimary = document.getElementById("btnSaveOnbPrimary");
+      const btnSwitch = document.getElementById("btnSaveOnbSwitch");
+
       if (schoolObj) {
+        titleEl.textContent = "✏ શાળાની માહિતી સુધારો (" + (schoolObj.schoolName || "") + ")";
+        btnPrimary.textContent = "✔ સુધારો સાચવો";
+        btnPrimary.className = "btn btn-primary";
+        btnSwitch.textContent = "✔ સુધારો સાચવો અને આ શાળા ખોલો";
+        btnSwitch.className = "btn btn-accent";
+
         document.getElementById("onbEditKey").value = schoolObj.id || "";
         document.getElementById("onbDise").value = schoolObj.diseCode || "";
         document.getElementById("onbPin").value = schoolObj.pin || "";
@@ -1659,10 +1665,13 @@
         document.getElementById("onbEmail").value = schoolObj.email || "";
         document.getElementById("onbMobile").value = schoolObj.mobile || "";
         document.getElementById("onbExpiry").value = schoolObj.expiryDate || "31/03/2027";
-        document.getElementById("onbRegisters").value = Array.isArray(schoolObj.registers)
-          ? schoolObj.registers.join(", ")
-          : (schoolObj.registers || "વયપત્રક રજિસ્ટર, જૂનું રજિસ્ટર");
       } else {
+        titleEl.textContent = "🏫 નવી શાળા ઓનબોર્ડિંગ મેનેજર";
+        btnPrimary.textContent = "☁ શાળા ઉમેરો";
+        btnPrimary.className = "btn btn-accent";
+        btnSwitch.textContent = "☁ શાળા ઉમેરો અને આ શાળામાં સ્વિચ કરો";
+        btnSwitch.className = "btn btn-primary";
+
         document.getElementById("onbEditKey").value = "";
         document.getElementById("onbDise").value = "";
         document.getElementById("onbPin").value = "";
@@ -1673,7 +1682,6 @@
         document.getElementById("onbEmail").value = "";
         document.getElementById("onbMobile").value = "";
         document.getElementById("onbExpiry").value = "31/03/2027";
-        document.getElementById("onbRegisters").value = "વયપત્રક રજિસ્ટર, જૂનું રજિસ્ટર";
       }
       document.getElementById("onboardingModalBackdrop").classList.add("open");
     }
@@ -1692,7 +1700,6 @@
       const email = document.getElementById("onbEmail").value.trim().toLowerCase();
       const mobile = document.getElementById("onbMobile").value.trim();
       const expiryDate = document.getElementById("onbExpiry").value.trim() || "31/03/2027";
-      const registersRaw = document.getElementById("onbRegisters").value.trim();
 
       if (!diseCode || !schoolName || !email) {
         alert("કૃપા કરીને DISE કોડ, શાળાનું સત્તાવાર નામ અને ગૂગલ ઈમેઈલ (Gmail) ભરો.");
@@ -1703,10 +1710,7 @@
         pin = String(Math.floor(1000 + Math.random() * 9000));
       }
 
-      const registersList = registersRaw
-        ? registersRaw.split(",").map((s) => s.trim()).filter(Boolean)
-        : ["વયપત્રક રજિસ્ટર"];
-
+      const isEditing = Boolean(document.getElementById("onbEditKey").value.trim());
       const schoolId = makeSchoolId(diseCode, email);
       const editKey = document.getElementById("onbEditKey").value.trim() || schoolId;
       const existingItem = registeredSchools.find((s) => s.id === editKey);
@@ -1721,22 +1725,29 @@
         email,
         mobile,
         expiryDate,
-        registers: registersList,
+        registers: existingItem && Array.isArray(existingItem.registers)
+          ? existingItem.registers
+          : ["વયપત્રક રજિસ્ટર"],
         status: existingItem ? (existingItem.status || "Active") : "Active",
         updatedAt: Date.now()
       };
 
-      if (db) {
-        await db.ref("vaypatrakMasterSchools/" + editKey).set(schoolPayload);
-        if (registersList.length) {
-          await db.ref("vaypatrakPortals/" + schoolId + "/settings/customSections").set(registersList);
-        }
+      // Update local state immediately so mobile number & changes appear instantly
+      const localIdx = registeredSchools.findIndex((s) => s.id === editKey);
+      if (localIdx >= 0) {
+        registeredSchools[localIdx] = { id: editKey, ...schoolPayload };
       } else {
-        const idx = registeredSchools.findIndex((s) => s.id === editKey);
-        if (idx >= 0) registeredSchools[idx] = { id: editKey, ...schoolPayload };
-        else registeredSchools.push({ id: editKey, ...schoolPayload });
-        localStorage.setItem("vaypatrak_master_schools", JSON.stringify(registeredSchools));
-        renderSchoolsRegistry();
+        registeredSchools.push({ id: editKey, ...schoolPayload });
+      }
+      localStorage.setItem("vaypatrak_master_schools", JSON.stringify(registeredSchools));
+      renderSchoolsRegistry();
+
+      if (db) {
+        try {
+          await db.ref("vaypatrakMasterSchools/" + editKey).set(schoolPayload);
+        } catch (err) {
+          alert("Firebase સેવ કરવામાં ભૂલ: " + err.message);
+        }
       }
 
       closeOnboardingModal();
@@ -1744,7 +1755,7 @@
       if (switchToSchoolAfterSave) {
         currentSession = {
           isSuperAdmin: true,
-          schoolId,
+          schoolId: editKey,
           diseCode,
           schoolName,
           schoolHeading: schoolName + (taluka ? ", તા. " + taluka : "") + (district ? ", જિ. " + district : "") + " (DISE: " + diseCode + ")",
@@ -1754,9 +1765,13 @@
         applySessionHeaderUI();
         connectFirebaseForSchool();
         switchTab("Search");
-        alert("શાળા ઉમેરાઈ ગઈ છે અને સક્રિય શાળા તરીકે ખુલી ગઈ છે (PIN: " + pin + ").");
+        alert(isEditing
+          ? "સુધારો સાચવવામાં આવ્યો છે અને શાળા ખોલવામાં આવી છે."
+          : "શાળા ઉમેરાઈ ગઈ છે અને સક્રિય શાળા તરીકે ખુલી ગઈ છે (PIN: " + pin + ").");
       } else {
-        alert("શાળા માસ્ટર રજિસ્ટરમાં સેવ થઈ ગઈ છે (સિક્રેટ PIN: " + pin + ").");
+        alert(isEditing
+          ? "શાળાનો સુધારો સફળતાપૂર્વક સાચવવામાં આવ્યો છે."
+          : "શાળા માસ્ટર રજિસ્ટરમાં સેવ થઈ ગઈ છે (સિક્રેટ PIN: " + pin + ").");
       }
     }
 
