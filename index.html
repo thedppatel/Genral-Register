@@ -35,6 +35,7 @@
       --primary: #1b4d89;
       --primary-dark: #10325c;
       --accent: #0f766e;
+      --purple: #6d28d9;
       --warn: #b45309;
       --danger: #b91c1c;
       --text-main: #1e293b;
@@ -70,7 +71,7 @@
     }
 
     .header-inner {
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -95,14 +96,14 @@
 
     .school-title h1 {
       margin: 0;
-      font-size: 1.18rem;
+      font-size: 1.15rem;
       color: var(--primary-dark);
       font-weight: 700;
     }
 
     .school-title p {
       margin: 2px 0 0;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--text-muted);
     }
 
@@ -149,6 +150,12 @@
       border-color: #0b5751;
     }
 
+    .btn-purple {
+      background: var(--purple);
+      color: #ffffff;
+      border-color: #4c1d95;
+    }
+
     .btn-warn {
       background: #fef3c7;
       color: #78350f;
@@ -180,21 +187,21 @@
     }
 
     .container {
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 14px auto;
       padding: 0 10px 64px;
     }
 
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 8px;
       margin-bottom: 14px;
     }
 
     .tab-btn {
       padding: 10px 8px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 700;
       border: 2px solid var(--border-thick);
       background: #ffffff;
@@ -239,6 +246,141 @@
       gap: 8px;
     }
 
+    /* Super Admin Control Center Banner */
+    .super-admin-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .super-admin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #16a34a;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .super-toolbar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-super-excel {
+      background: #0f766e;
+      color: #ffffff;
+      border-color: #0b5751;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+    }
+
+    .btn-super-add {
+      background: #6d28d9;
+      color: #ffffff;
+      border-color: #4c1d95;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+    }
+
+    .btn-super-expiry {
+      background: #c2410c;
+      color: #ffffff;
+      border-color: #9a3412;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+    }
+
+    .register-badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      border: 1px solid #93c5fd;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin: 1px 2px;
+    }
+
+    .pin-chip {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-weight: 700;
+      font-family: 'Roboto', sans-serif;
+    }
+
+    .status-pill-active {
+      display: inline-block;
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .status-pill-paused {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .action-icon-group {
+      display: inline-flex;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+
+    .btn-act-mini {
+      min-height: 30px;
+      padding: 3px 7px;
+      font-size: 0.82rem;
+      border-radius: 5px;
+    }
+
+    .scan-hero-box {
+      background: #eef5fc;
+      border: 2px dashed var(--primary);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .scan-hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-scan-big {
+      font-size: 1rem;
+      padding: 11px 16px;
+      min-height: 44px;
+    }
+
     .grid-form {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -278,17 +420,50 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
     thead th {
-      background: var(--primary);
+      background: #0f5c5e;
       color: #ffffff;
       border: 1px solid var(--border-thick);
       padding: 8px 9px;
       text-align: left;
       font-weight: 700;
       white-space: nowrap;
+    }
+
+    thead th.dynamic-col-th {
+      background: #0f766e;
+      padding: 5px 6px;
+    }
+
+    .th-header-edit {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .th-header-edit input {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #0b5751;
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      font-family: 'Hind Vadodara', sans-serif;
+      min-width: 115px;
+    }
+
+    .th-del-btn {
+      min-height: 24px;
+      padding: 0 6px;
+      font-size: 0.78rem;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #991b1b;
+      border-radius: 4px;
     }
 
     tbody td {
@@ -307,7 +482,7 @@
 
     .batch-table input, .batch-table select {
       width: 100%;
-      min-width: 110px;
+      min-width: 115px;
       padding: 6px 7px;
       border: 1px solid #94a3b8;
       border-radius: 4px;
@@ -400,7 +575,7 @@
     }
 
     .status-bar {
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       color: var(--text-muted);
       margin-top: 8px;
     }
@@ -441,12 +616,6 @@
       font-weight: 600;
     }
 
-    .sec-chip.col-chip {
-      background: #ecfdf5;
-      border-color: #0f766e;
-      color: #065f46;
-    }
-
     .sec-chip button {
       min-height: 20px;
       padding: 0 5px;
@@ -457,7 +626,6 @@
       color: #991b1b;
     }
 
-    /* Interactive Crop Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -467,6 +635,7 @@
       align-items: center;
       justify-content: center;
       padding: 12px;
+      overflow-y: auto;
     }
 
     .modal-backdrop.open {
@@ -483,6 +652,25 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+    }
+
+    .onboarding-modal-card {
+      background: #ffffff;
+      border: 3px solid var(--border-thick);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 660px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .auth-modal-card {
+      background: #ffffff;
+      border: 3px solid var(--border-thick);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 480px;
+      padding: 18px;
     }
 
     .crop-modal-header {
@@ -549,11 +737,12 @@
       <div class="brand-lockup">
         <img src="./icon.svg" alt="વયપત્રક આઈકોન" class="brand-logo" />
         <div class="school-title">
-          <h1>વયપત્રક ફોટો અને ઉતારો પોર્ટલ — ઝાણું પ્રાથમિક શાળા</h1>
-          <p>પે. સેન્ટર: કણભા પ્રાથમિક શાળા | તા. દસ્ક્રોઈ, જિ. અમદાવાદ</p>
+          <h1 id="headerSchoolTitle">વયપત્રક પોર્ટલ — ઝાણું પ્રાથમિક શાળા</h1>
+          <p id="headerSchoolMeta">શાળા: <span id="activeSchoolLabel">ઝાણું પ્રાથમિક શાળા</span> | <span id="activeUserEmail">thedppatel@gmail.com</span></p>
         </div>
       </div>
       <div class="top-actions no-print">
+        <button type="button" class="btn btn-warn" onclick="openAuthModal()">🔐 શાળા / PIN લોગીન</button>
         <button type="button" class="btn btn-accent" id="installPwaBtn" style="display:none;" onclick="installPWA()">📲 એપ ઇન્સ્ટોલ કરો</button>
         <button type="button" class="btn" onclick="exportJSON()">JSON બેકઅપ</button>
         <label class="btn" style="margin:0;">
@@ -568,8 +757,9 @@
   <div class="container">
     <nav class="nav-tabs no-print">
       <button type="button" class="tab-btn active" id="tabBtnSearch" onclick="switchTab('Search')">1. શોધ અને ઉતારો</button>
-      <button type="button" class="tab-btn" id="tabBtnScan" onclick="switchTab('Scan')">2. પાનું સ્કેન (8-10 એન્ટ્રી)</button>
+      <button type="button" class="tab-btn" id="tabBtnScan" onclick="switchTab('Scan')">2. પાનું સ્કેન કરો</button>
       <button type="button" class="tab-btn" id="tabBtnSingle" onclick="switchTab('Single')">3. સિંગલ એન્ટ્રી / સુધારો</button>
+      <button type="button" class="tab-btn" id="tabBtnSchools" onclick="switchTab('Schools')">4. શાળાઓ રજિસ્ટર (Super Admin)</button>
     </nav>
 
     <!-- TAB 1: SEARCH & VIEWER -->
@@ -669,7 +859,7 @@
 
           <div class="certificate-sheet" id="certificateCaptureArea">
             <div class="cert-header">
-              <h3>ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ</h3>
+              <h3 id="certSchoolHeading">ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ</h3>
               <div id="docTypeSubtitle" style="font-size:0.92rem; color:var(--text-muted); font-weight:600;">વયપત્રકનો ઉતારો (ગુજરાતી)</div>
             </div>
             <div class="cert-meta" id="certDetails">
@@ -685,7 +875,7 @@
               <div><strong>શાળા છોડ્યાની તારીખ:</strong> <span class="num" id="vLeave">-</span></div>
               <div><strong>છોડ્યા સમયનું ધોરણ:</strong> <span id="vLeaveStd">-</span></div>
               <div><strong>UID / આધાર / DISE:</strong> <span class="num" id="vUid">-</span></div>
-              <div><strong>સેક્શન / ફોર્મેટ:</strong> <span id="vSec">-</span></div>
+              <div><strong>સેક્શન:</strong> <span id="vSec">-</span></div>
               <div style="grid-column: 1 / -1;"><strong>નોંધ / રિમાર્ક:</strong> <span id="vRemark">-</span></div>
               <div style="grid-column: 1 / -1; display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; border-bottom:none; padding-bottom:0;" id="vExtraFieldsBox"></div>
             </div>
@@ -698,65 +888,28 @@
     <div class="tab-panel" id="panelScan">
       <section class="card">
         <h2 class="card-title">
-          <span>મોબાઈલથી આખા પાનાનો ફોટો પાડો, ક્રોપ કરો અને 8–10 વિદ્યાર્થીઓની માહિતી ઓટો-ભરો</span>
+          <span>મોબાઈલથી વયપત્રકનું પાનું સ્કેન કરો — પાનામાં જેટલી કૉલમ હોય તેટલી હેડર સાથે ઓટોમેટિક આવશે</span>
         </h2>
 
-        <div class="grid-form">
-          <div class="field">
-            <label for="registerFormat">વયપત્રક ફોર્મેટ (જૂનું / નવું):</label>
-            <select id="registerFormat">
-              <option value="old">જૂનું વયપત્રક (GR, નામ, જાતિ, જન્મતારીખ, પ્રવેશ/છોડ્યા તારીખ, નોંધ)</option>
-              <option value="new">નવું વયપત્રક (GR, UID/આધાર, માતાનું નામ, જન્મસ્થળ, ધોરણ સહિત)</option>
-            </select>
+        <div class="scan-hero-box">
+          <div class="scan-hero-actions">
+            <label class="btn btn-primary btn-scan-big" style="margin:0;">
+              📷 1. મોબાઈલથી પાનું સ્કેન કરો (કેમેરા / ગેલેરી)
+              <input type="file" id="batchPagePhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="handleBatchPhoto(event)" />
+            </label>
+            <button type="button" class="btn btn-warn btn-scan-big" id="btnCropBatch" style="display:none;" onclick="openCropModal('batch')">✂️ 2. પાનું ક્રોપ કરો</button>
+            <button type="button" class="btn btn-accent btn-scan-big" id="btnAutoExtract" onclick="extractAllRowsFromPhoto()">✨ 3. પાનાની બધી કૉલમ અને માહિતી ઓટો-ભરો (AI Scan)</button>
           </div>
-          <div class="field">
-            <label for="batchSection">રજિસ્ટર / સેક્શન (+ થી નવું ઉમેરો):</label>
-            <div class="select-with-add">
-              <select id="batchSection" class="section-dropdown"></select>
-              <button type="button" class="btn btn-primary btn-icon-sq" title="નવું રજિસ્ટર સેક્શન ઉમેરો" onclick="promptAddSection('batchSection')">+</button>
-            </div>
-          </div>
-          <div class="field">
-            <label for="geminiApiKey">Gemini API Key (કોડમાં સેટ / ઓટો-સિંક):</label>
-            <div class="select-with-add">
-              <input type="password" id="geminiApiKey" class="mono" placeholder="AIzaSy... પેસ્ટ કરો" onchange="saveApiKeyEverywhere()" />
-              <button type="button" class="btn btn-accent" title="API Key બધા ડિવાઇસ માટે સેવ કરો" onclick="saveApiKeyEverywhere()">સેવ</button>
-            </div>
+          <div class="status-bar" id="batchStatus" style="margin-top:8px; font-weight:600; color:var(--primary-dark);">
+            સૌથી પહેલા '📷 1. મોબાઈલથી પાનું સ્કેન કરો' પર ક્લિક કરીને વયપત્રકના પાનાનો ફોટો લો.
           </div>
         </div>
 
-        <!-- Custom Sections Chip List -->
-        <div id="customSectionManagerBox" style="margin-top:10px; display:none;">
-          <span style="font-size:0.84rem; font-weight:600; color:var(--text-muted);">કસ્ટમ રજિસ્ટર સેક્શન (બધા ડિવાઇસમાં સિંક):</span>
-          <div class="section-chips" id="sectionChipsContainer"></div>
-        </div>
-
-        <!-- Custom Columns Chip List (Shared across Batch & Single Entry) -->
-        <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border);">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-            <span style="font-size:0.86rem; font-weight:600; color:var(--primary-dark);">કસ્ટમ કોલમ ટાઇટલ (જૂના કે નવા વયપત્રકના અલગ કોલમ માટે):</span>
-            <button type="button" class="btn btn-accent" onclick="promptAddCustomColumn()">+ નવું કોલમ ટાઇટલ ઉમેરો</button>
-          </div>
-          <div class="section-chips" id="customColChipsContainer"></div>
-        </div>
-
-        <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
-          <label class="btn btn-primary" style="margin:0;">
-            📷 મોબાઈલ કેમેરાથી પાનું પાડો / ફોટો લો
-            <input type="file" id="batchPagePhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="handleBatchPhoto(event)" />
-          </label>
-          <button type="button" class="btn btn-warn" id="btnCropBatch" style="display:none;" onclick="openCropModal('batch')">✂️ પાનું ક્રોપ કરો (Crop)</button>
-          <button type="button" class="btn btn-accent" id="btnAutoExtract" onclick="extractAllRowsFromPhoto()">✨ ફોટામાંથી બધા વિદ્યાર્થીઓ ઓટો-ભરો (AI Scan)</button>
-          <button type="button" class="btn" onclick="addEmptyBatchRow()">+ ખાલી રો ઉમેરો</button>
-        </div>
-
-        <div class="status-bar" id="batchStatus">પાનાનો ફોટો પસંદ કરો → જરૂર મુજબ '✂️ પાનું ક્રોપ કરો' વાપરો → ત્યારબાદ 'AI Scan' દબાવો.</div>
-
-        <div id="batchPreviewContainer" style="display:none; margin-top: 12px;">
+        <div id="batchPreviewContainer" style="display:none; margin-bottom: 14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
-            <strong>અપલોડ / ક્રોપ થયેલ વયપત્રક પાનું:</strong>
+            <strong>સ્કેન થયેલ વયપત્રક પાનું:</strong>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-warn" onclick="openCropModal('batch')">✂️ ફરી ક્રોપ કરો</button>
+              <button type="button" class="btn btn-warn" onclick="openCropModal('batch')">✂️ ક્રોપ કરો</button>
               <button type="button" class="btn" onclick="toggleBatchContrast()">સ્પષ્ટ અક્ષર (Contrast)</button>
               <button type="button" class="btn" onclick="rotateBatchPhoto()">Rotate ↻</button>
             </div>
@@ -765,30 +918,59 @@
             <img id="batchPreviewImg" src="" alt="પાનાનો પ્રિવ્યુ" style="max-height:280px;" />
           </div>
         </div>
+
+        <div class="grid-form">
+          <div class="field">
+            <label for="batchSection">રજિસ્ટર / સેક્શન (+ થી નવું ઉમેરો):</label>
+            <div class="select-with-add">
+              <select id="batchSection" class="section-dropdown"></select>
+              <button type="button" class="btn btn-primary btn-icon-sq" title="નવું રજિસ્ટર સેક્શન ઉમેરો" onclick="promptAddSection('batchSection')">+</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="geminiApiKey">આ શાળાની Gemini API Key (માત્ર આ શાળાના ડિવાઇસમાં સિંક):</label>
+            <div class="select-with-add">
+              <input type="password" id="geminiApiKey" class="mono" placeholder="AIzaSy... પેસ્ટ કરો" onchange="saveSchoolApiKey()" />
+              <button type="button" class="btn btn-accent" onclick="saveSchoolApiKey()">સેવ</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="customSectionManagerBox" style="margin-top:10px; display:none;">
+          <span style="font-size:0.84rem; font-weight:600; color:var(--text-muted);">કસ્ટમ રજિસ્ટર સેક્શન:</span>
+          <div class="section-chips" id="sectionChipsContainer"></div>
+        </div>
       </section>
 
       <section class="card">
         <h2 class="card-title">
-          <span>સ્કેન થયેલ વિદ્યાર્થીઓની યાદી (સેવ કરતા પહેલાં અહીં કોઈપણ ભૂલ સુધારી શકાય છે)</span>
+          <span>સ્કેન થયેલ કૉલમ હેડર અને વિદ્યાર્થીઓની માહિતી</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn" onclick="promptAddCustomColumn()">+ કૉલમ ઉમેરો</button>
+            <button type="button" class="btn btn-accent" onclick="promptAddScanColumn()">+ નવી કૉલમ ઉમેરો</button>
+            <button type="button" class="btn" onclick="addEmptyBatchRow()">+ નવી રો (વિદ્યાર્થી) ઉમેરો</button>
             <button type="button" class="btn btn-primary" onclick="saveAllBatchRows()">બધા રેકોર્ડ Firebase માં સાચવો</button>
           </div>
         </h2>
+
+        <div id="detectedColsInfo" style="font-size:0.86rem; color:var(--accent); font-weight:600; margin-bottom:8px;">
+          પાનું સ્કેન થયા બાદ તેમાં રહેલી બધી કૉલમ હેડર સાથે અહીં દેખાશે. તમે કોઈપણ કૉલમનું નામ બદલી શકો છો અથવા '+ નવી કૉલમ ઉમેરો' થી વધારાની કૉલમ ઉમેરી શકો છો.
+        </div>
+
         <div class="table-wrap">
           <table class="batch-table">
             <thead id="batchTableHead"></thead>
             <tbody id="batchRowsBody">
               <tr>
-                <td colspan="16" style="text-align:center; padding:16px; color:var(--text-muted);">
-                  હજુ કોઈ રો નથી. ઉપરથી વયપત્રકના પાનાનો ફોટો લઈ AI Scan કરો અથવા "+ ખાલી રો ઉમેરો" દબાવો.
+                <td colspan="10" style="text-align:center; padding:18px; color:var(--text-muted);">
+                  ઉપરથી '📷 1. મોબાઈલથી પાનું સ્કેન કરો' પર ક્લિક કરીને ફોટો લો અને '✨ 3. પાનાની બધી કૉલમ અને માહિતી ઓટો-ભરો' દબાવો.
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
+
         <div style="margin-top: 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <span style="font-size:0.88rem; color:var(--text-muted);">ટીપ: '+ કૉલમ ઉમેરો' દ્વારા ઉમેરેલ કૉલમ અહીં ટેબલમાં અને સિંગલ એન્ટ્રીમાં બંને જગ્યાએ આવી જશે.</span>
+          <span style="font-size:0.86rem; color:var(--text-muted);">દરેક કૉલમ હેડર બોક્સમાં ક્લિક કરીને હેડરનું નામ પણ સુધારી શકાય છે.</span>
           <button type="button" class="btn btn-primary" onclick="saveAllBatchRows()">બધા રેકોર્ડ Firebase માં સાચવો</button>
         </div>
       </section>
@@ -828,7 +1010,7 @@
               <input type="text" id="fFatherName" placeholder="દા.ત. ચેલાભાઈ" />
             </div>
             <div class="field">
-              <label for="fMotherName">માતાનું નામ (નવા વયપત્રક માટે)</label>
+              <label for="fMotherName">માતાનું નામ</label>
               <input type="text" id="fMotherName" placeholder="માતાનું નામ" />
             </div>
             <div class="field">
@@ -876,7 +1058,6 @@
             </div>
           </div>
 
-          <!-- Single Photo Preview Thumbnail -->
           <div id="singlePhotoPreviewBox" style="display:none; margin-top:10px; border:1.5px solid var(--border); padding:8px; border-radius:6px; background:#f8fafc;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
               <strong style="font-size:0.88rem;">પસંદ કરેલ ફોટો પ્રિવ્યુ:</strong>
@@ -885,14 +1066,10 @@
             <img id="singlePhotoPreviewImg" src="" alt="ફોટો પ્રિવ્યુ" style="max-height:180px; border:1px solid var(--border-thick);" />
           </div>
 
-          <!-- Dynamic Custom Columns (Preset Global Columns + Record-Specific Custom Columns) -->
           <div style="margin-top: 14px; border-top: 1.5px dashed var(--border); padding-top: 12px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-              <strong>કસ્ટમ કૉલમ અને તેનું ટાઇટલ (કોઈ માહિતી છૂટે નહીં તે માટે):</strong>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-accent" onclick="promptAddCustomColumn()">+ કાયમી કૉલમ ટાઇટલ ઉમેરો (બધા માટે)</button>
-                <button type="button" class="btn" onclick="addCustomFieldRow()">+ આ રેકોર્ડ માટે કૉલમ ઉમેરો</button>
-              </div>
+              <strong>કસ્ટમ કૉલમ અને તેનું ટાઇટલ:</strong>
+              <button type="button" class="btn btn-accent" onclick="addCustomFieldRow()">+ નવું કૉલમ અને ટાઇટલ ઉમેરો</button>
             </div>
             <div id="customFieldsContainer"></div>
           </div>
@@ -903,6 +1080,165 @@
           </div>
         </form>
       </section>
+    </div>
+
+    <!-- TAB 4: SUPER ADMIN CONTROL CENTER (SCHOOL ONBOARDING & REGISTER) -->
+    <div class="tab-panel" id="panelSchools">
+      <section class="card">
+        <div class="super-admin-banner">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:1.1rem; font-weight:700; color:var(--primary-dark);">⚙ સુપર એડમિન કંટ્રોલ સેન્ટર (<span class="mono">thedppatel@gmail.com</span>)</span>
+          </div>
+          <span class="super-admin-pill">● એડમિન કંટ્રોલ સક્રિય છે</span>
+        </div>
+
+        <div class="super-toolbar">
+          <button type="button" class="btn btn-super-excel" onclick="downloadSchoolsCSV()">📊 શાળાઓ યાદી એક્સેલ/CSV ડાઉનલોડ</button>
+          <button type="button" class="btn btn-super-add" onclick="openOnboardingModal()">🏫 + નવી શાળા ઉમેરો</button>
+          <button type="button" class="btn btn-super-expiry" onclick="openBulkExpiryModal()">📅 એક્સપાયરી તારીખ મેનેજર</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <h2 class="card-title" style="margin:0; border:none; padding:0;">
+            <span>📋 માસ્ટર શાળાઓ રજિસ્ટર (<span class="num" id="schoolRegistryCount">0</span> શાળાઓ)</span>
+          </h2>
+          <input type="text" id="schoolSearchInput" placeholder="શાળા, રજિસ્ટર, કોડ કે PIN શોધો..." oninput="renderSchoolsRegistry()" style="max-width:280px; padding:7px 10px; border:1.5px solid var(--border); border-radius:6px; font-family:'Hind Vadodara',sans-serif;" />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ક્રમ</th>
+                <th>DISE કોડ</th>
+                <th>શાળાનું નામ</th>
+                <th>મંજૂર રજિસ્ટર / ખાતાઓ</th>
+                <th>સિક્રેટ PIN</th>
+                <th>અધિકૃત ઈમેઈલ (Gmail)</th>
+                <th>સી.આર.સી.</th>
+                <th>તાલુકો</th>
+                <th>જિલ્લો</th>
+                <th>મોબાઈલ</th>
+                <th>સ્થિતિ</th>
+                <th>એક્સપાયરી</th>
+                <th>એક્શન્સ (Action)</th>
+              </tr>
+            </thead>
+            <tbody id="schoolsRegistryBody">
+              <tr>
+                <td colspan="13" style="text-align:center; padding:16px;">શાળાઓની યાદી લોડ થઈ રહી છે...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- NEW SCHOOL ONBOARDING MANAGER MODAL (SCREENSHOT 3 STYLE) -->
+  <div class="modal-backdrop" id="onboardingModalBackdrop">
+    <div class="onboarding-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
+        <h2 style="margin:0; font-size:1.2rem; color:#4c1d95;">🏫 નવી શાળા ઓનબોર્ડિંગ મેનેજર</h2>
+        <button type="button" class="btn" style="min-height:32px; padding:2px 10px;" onclick="closeOnboardingModal()">✕</button>
+      </div>
+
+      <input type="hidden" id="onbEditKey" />
+      <div class="grid-form">
+        <div class="field">
+          <label for="onbDise">શાળાનો DISE કોડ *</label>
+          <input type="text" id="onbDise" class="num" required placeholder="દા.ત. 24070607601" />
+        </div>
+        <div class="field">
+          <label for="onbPin" style="color:#15803d;">🔑 શાળા સિક્રેટ PIN (4 અંક) *</label>
+          <input type="text" id="onbPin" class="num" maxlength="6" placeholder="દા.ત. 4589 (ખાલી=ઓટો)" style="border-color:#16a34a;" />
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="onbSchoolName">શાળાનું સત્તાવાર નામ *</label>
+          <input type="text" id="onbSchoolName" required placeholder="દા.ત. ઝાણું પ્રાથમિક શાળા" />
+        </div>
+        <div class="field">
+          <label for="onbCrc">સી.આર.સી. (CRC)</label>
+          <input type="text" id="onbCrc" placeholder="CRC નામ" />
+        </div>
+        <div class="field">
+          <label for="onbTaluka">તાલુકો</label>
+          <input type="text" id="onbTaluka" placeholder="તાલુકો" />
+        </div>
+        <div class="field">
+          <label for="onbDistrict">જિલ્લો</label>
+          <input type="text" id="onbDistrict" placeholder="જિલ્લો" />
+        </div>
+        <div class="field">
+          <label for="onbEmail">શાળાનું ગૂગલ ઈમેઈલ (Gmail) *</label>
+          <input type="email" id="onbEmail" class="mono" required placeholder="દા.ત. school@gmail.com" />
+        </div>
+        <div class="field">
+          <label for="onbMobile">મોબાઈલ નંબર</label>
+          <input type="text" id="onbMobile" class="num" placeholder="મોબાઈલ નંબર" />
+        </div>
+        <div class="field">
+          <label for="onbExpiry">એક્સપાયરી તારીખ (DD/MM/YYYY) *</label>
+          <input type="text" id="onbExpiry" class="num" value="31/03/2027" placeholder="31/03/2027" />
+        </div>
+        <div class="field">
+          <label for="onbRegisters">મંજૂર રજિસ્ટર / ખાતાઓ (અલ્પવિરામથી અલગ કરો) *</label>
+          <input type="text" id="onbRegisters" value="વયપત્રક રજિસ્ટર, જૂનું રજિસ્ટર" placeholder="વયપત્રક રજિસ્ટર, જૂનું રજિસ્ટર" />
+        </div>
+      </div>
+
+      <div style="margin-top:18px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+        <button type="button" class="btn" onclick="closeOnboardingModal()">બંધ કરો</button>
+        <button type="button" class="btn btn-accent" onclick="saveOnboardedSchool(false)">☁ શાળા ઉમેરો</button>
+        <button type="button" class="btn btn-primary" onclick="saveOnboardedSchool(true)">☁ શાળા ઉમેરો અને આ શાળામાં સ્વિચ કરો</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BULK EXPIRY MANAGER MODAL -->
+  <div class="modal-backdrop" id="expiryModalBackdrop">
+    <div class="auth-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
+        <h3 style="margin:0; color:#c2410c;">📅 એક્સપાયરી તારીખ મેનેજર</h3>
+        <button type="button" class="btn" style="min-height:30px; padding:2px 10px;" onclick="closeExpiryModal()">✕</button>
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label for="bulkExpiryDate">બધી રજિસ્ટર્ડ શાળાઓ માટે નવી એક્સપાયરી તારીખ (DD/MM/YYYY):</label>
+        <input type="text" id="bulkExpiryDate" class="num" value="31/03/2027" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn" onclick="closeExpiryModal()">રદ કરો</button>
+        <button type="button" class="btn btn-super-expiry" onclick="applyBulkExpiry()">બધી શાળામાં અપડેટ કરો</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHOOL LOGIN (EMAIL ID + PIN) MODAL -->
+  <div class="modal-backdrop" id="authModalBackdrop">
+    <div class="auth-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
+        <h3 style="margin:0; color:var(--primary-dark);">🔐 શાળા લોગીન (Email ID + PIN)</h3>
+        <button type="button" class="btn" style="min-height:30px; padding:2px 10px;" onclick="closeAuthModal()">✕</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--text-muted); margin-top:0;">
+        દરેક શાળાનો ડેટા અને Gemini API Key અલગ રહે છે — અન્ય શાળાઓ તમારી API Key નો ઉપયોગ કરી શકશે નહીં.
+      </p>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="loginSchoolName">શાળાનું નામ:</label>
+        <input type="text" id="loginSchoolName" placeholder="શાળાનું નામ" />
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="loginEmail">Email ID:</label>
+        <input type="email" id="loginEmail" class="mono" placeholder="school@gmail.com" />
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label for="loginPin">4 થી 6 અંકનો PIN:</label>
+        <input type="password" id="loginPin" class="num" placeholder="PIN દાખલ કરો" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn" onclick="closeAuthModal()">રદ કરો</button>
+        <button type="button" class="btn btn-primary" onclick="handleSchoolLogin()">લોગીન / સ્વિચ કરો</button>
+      </div>
     </div>
   </div>
 
@@ -931,13 +1267,15 @@
   </div>
 
   <script>
-    // =========================================================================
-    // DEFAULT GEMINI API KEY (કોડમાં કાયમી સેટ કરવી હોય તો અહીં મૂકો,
-    // અથવા એપમાં એકવાર પેસ્ટ કરી 'સેવ' દબાવશો તો Firebase દ્વારા બધા ડિવાઇસમાં આવી જશે)
-    // =========================================================================
-    const HARDCODED_GEMINI_API_KEY = "";
+    const DEFAULT_SCHOOL_SESSION = {
+      schoolId: "school_24070607601",
+      diseCode: "24070607601",
+      schoolName: "ઝાણું પ્રાથમિક શાળા",
+      schoolHeading: "ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ (DISE: 24070607601)",
+      email: "thedppatel@gmail.com",
+      pinHash: "240706"
+    };
 
-    // PWA Install Prompt & Service Worker Registration
     let deferredInstallPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -960,7 +1298,6 @@
       });
     }
 
-    // Firebase Realtime Database Configuration (general-register-18056)
     const firebaseConfig = {
       apiKey: "AIzaSyA7jGtpfxXAgd_MLnYwhqrYBW-d1bxMG7A",
       authDomain: "general-register-18056.firebaseapp.com",
@@ -981,42 +1318,461 @@
     ];
 
     let db = null;
+    let currentSession = { ...DEFAULT_SCHOOL_SESSION };
+    let registeredSchools = [];
     let records = [];
     let customSections = [];
-    let customColumnTitles = []; // User-defined extra column titles synced across devices
     let selectedRecord = null;
     let pendingSinglePhotoBase64 = "";
     let batchPagePhotoBase64 = "";
-    let batchRows = [];
+
+    let scanColumns = [];
+    let scanRows = [];
+
     let photoRotation = 0;
     let batchRotation = 0;
     let batchHighContrast = false;
 
-    // Cropper state
     let cropperInstance = null;
-    let activeCropMode = null; // 'batch' | 'single' | 'viewer'
+    let activeCropMode = null;
+
+    let recordsRefRef = null;
+    let settingsRefRef = null;
+    let registryRefRef = null;
+
+    function simpleHash(str) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) {
+        h = ((h << 5) - h) + str.charCodeAt(i);
+        h |= 0;
+      }
+      return String(h);
+    }
+
+    function makeSchoolId(diseCode, email) {
+      const cleanDise = String(diseCode || "").trim().replace(/[^a-zA-Z0-9]/g, "");
+      if (cleanDise) return "school_" + cleanDise;
+      const cleanEmail = String(email || "default").trim().toLowerCase().replace(/[^a-z0-9]/g, "_");
+      return "school_" + cleanEmail;
+    }
 
     window.addEventListener("DOMContentLoaded", () => {
-      const cachedSecs = localStorage.getItem("vaypatrak_custom_sections");
-      if (cachedSecs) {
-        try { customSections = JSON.parse(cachedSecs); } catch (_) {}
+      const storedSession = localStorage.getItem("vaypatrak_active_session");
+      if (storedSession) {
+        try {
+          const parsed = JSON.parse(storedSession);
+          if (parsed && parsed.schoolId) currentSession = parsed;
+        } catch (_) {}
       }
-      const cachedCols = localStorage.getItem("vaypatrak_custom_columns");
-      if (cachedCols) {
-        try { customColumnTitles = JSON.parse(cachedCols); } catch (_) {}
+      const cachedSchools = localStorage.getItem("vaypatrak_master_schools");
+      if (cachedSchools) {
+        try { registeredSchools = JSON.parse(cachedSchools); } catch (_) {}
       }
 
-      refreshSectionDropdowns();
-      refreshCustomColumnsUI();
-      syncSingleFormCustomColumns();
-
-      const savedKey = HARDCODED_GEMINI_API_KEY || localStorage.getItem("gemini_api_key_vaypatrak") || "";
-      if (savedKey) {
-        document.getElementById("geminiApiKey").value = savedKey;
-      }
+      applySessionHeaderUI();
+      initDefaultScanColumns();
+      renderBatchTable();
+      renderSchoolsRegistry();
+      connectFirebaseForSchool();
     });
 
-    // --- CUSTOM SECTIONS MANAGEMENT ---
+    function applySessionHeaderUI() {
+      document.getElementById("headerSchoolTitle").textContent =
+        "વયપત્રક પોર્ટલ — " + (currentSession.schoolName || "ઝાણું પ્રાથમિક શાળા");
+      document.getElementById("activeSchoolLabel").textContent = currentSession.schoolName || "ઝાણું પ્રાથમિક શાળા";
+      document.getElementById("activeUserEmail").textContent = currentSession.email || "thedppatel@gmail.com";
+      document.getElementById("certSchoolHeading").textContent =
+        currentSession.schoolHeading || (currentSession.schoolName + ", જિ. અમદાવાદ");
+    }
+
+    // --- SUPER ADMIN SCHOOL ONBOARDING & REGISTRY ---
+    function openOnboardingModal(schoolObj = null) {
+      if (schoolObj) {
+        document.getElementById("onbEditKey").value = schoolObj.id || "";
+        document.getElementById("onbDise").value = schoolObj.diseCode || "";
+        document.getElementById("onbPin").value = schoolObj.pin || "";
+        document.getElementById("onbSchoolName").value = schoolObj.schoolName || "";
+        document.getElementById("onbCrc").value = schoolObj.crc || "";
+        document.getElementById("onbTaluka").value = schoolObj.taluka || "";
+        document.getElementById("onbDistrict").value = schoolObj.district || "";
+        document.getElementById("onbEmail").value = schoolObj.email || "";
+        document.getElementById("onbMobile").value = schoolObj.mobile || "";
+        document.getElementById("onbExpiry").value = schoolObj.expiryDate || "31/03/2027";
+        document.getElementById("onbRegisters").value = Array.isArray(schoolObj.registers)
+          ? schoolObj.registers.join(", ")
+          : (schoolObj.registers || "વયપત્રક રજિસ્ટર, જૂનું રજિસ્ટર");
+      } else {
+        document.getElementById("onbEditKey").value = "";
+        document.getElementById("onbDise").value = "";
+        document.getElementById("onbPin").value = "";
+        document.getElementById("onbSchoolName").value = "";
+        document.getElementById("onbCrc").value = "";
+        document.getElementById("onbTaluka").value = "";
+        document.getElementById("onbDistrict").value = "";
+        document.getElementById("onbEmail").value = "";
+        document.getElementById("onbMobile").value = "";
+        document.getElementById("onbExpiry").value = "31/03/2027";
+        document.getElementById("onbRegisters").value = "વયપત્રક રજિસ્ટર, જૂનું રજિસ્ટર";
+      }
+      document.getElementById("onboardingModalBackdrop").classList.add("open");
+    }
+
+    function closeOnboardingModal() {
+      document.getElementById("onboardingModalBackdrop").classList.remove("open");
+    }
+
+    async function saveOnboardedSchool(switchToSchoolAfterSave) {
+      const diseCode = document.getElementById("onbDise").value.trim();
+      let pin = document.getElementById("onbPin").value.trim();
+      const schoolName = document.getElementById("onbSchoolName").value.trim();
+      const crc = document.getElementById("onbCrc").value.trim();
+      const taluka = document.getElementById("onbTaluka").value.trim();
+      const district = document.getElementById("onbDistrict").value.trim();
+      const email = document.getElementById("onbEmail").value.trim().toLowerCase();
+      const mobile = document.getElementById("onbMobile").value.trim();
+      const expiryDate = document.getElementById("onbExpiry").value.trim() || "31/03/2027";
+      const registersRaw = document.getElementById("onbRegisters").value.trim();
+
+      if (!diseCode || !schoolName || !email) {
+        alert("કૃપા કરીને DISE કોડ, શાળાનું સત્તાવાર નામ અને ગૂગલ ઈમેઈલ (Gmail) ભરો.");
+        return;
+      }
+
+      if (!pin) {
+        pin = String(Math.floor(1000 + Math.random() * 9000));
+      }
+
+      const registersList = registersRaw
+        ? registersRaw.split(",").map((s) => s.trim()).filter(Boolean)
+        : ["વયપત્રક રજિસ્ટર"];
+
+      const schoolId = makeSchoolId(diseCode, email);
+      const editKey = document.getElementById("onbEditKey").value.trim() || schoolId;
+      const existingItem = registeredSchools.find((s) => s.id === editKey);
+
+      const schoolPayload = {
+        diseCode,
+        pin,
+        pinHash: simpleHash(pin),
+        schoolName,
+        crc,
+        taluka,
+        district,
+        email,
+        mobile,
+        expiryDate,
+        registers: registersList,
+        status: existingItem ? (existingItem.status || "Active") : "Active",
+        updatedAt: Date.now()
+      };
+
+      if (db) {
+        await db.ref(`vaypatrakMasterSchools/${editKey}`).set(schoolPayload);
+        await db.ref(`vaypatrakPortals/${schoolId}/profile`).update({
+          schoolName,
+          diseCode,
+          email,
+          pinHash: simpleHash(pin),
+          updatedAt: Date.now()
+        });
+        if (registersList.length) {
+          await db.ref(`vaypatrakPortals/${schoolId}/settings/customSections`).set(registersList);
+        }
+      } else {
+        const idx = registeredSchools.findIndex((s) => s.id === editKey);
+        if (idx >= 0) registeredSchools[idx] = { id: editKey, ...schoolPayload };
+        else registeredSchools.push({ id: editKey, ...schoolPayload });
+        localStorage.setItem("vaypatrak_master_schools", JSON.stringify(registeredSchools));
+        renderSchoolsRegistry();
+      }
+
+      closeOnboardingModal();
+
+      if (switchToSchoolAfterSave) {
+        currentSession = {
+          schoolId,
+          diseCode,
+          schoolName,
+          schoolHeading: `${schoolName}${taluka ? ", તા. " + taluka : ""}${district ? ", જિ. " + district : ""} (DISE: ${diseCode})`,
+          email,
+          pinHash: simpleHash(pin)
+        };
+        localStorage.setItem("vaypatrak_active_session", JSON.stringify(currentSession));
+        applySessionHeaderUI();
+        connectFirebaseForSchool();
+        switchTab("Search");
+        alert(`"${schoolName}" ઉમેરાઈ ગઈ છે અને સક્રિય શાળા તરીકે સ્વિચ થઈ ગઈ છે (PIN: ${pin}).`);
+      } else {
+        alert(`"${schoolName}" માસ્ટર રજિસ્ટરમાં સેવ થઈ ગઈ છે (સિક્રેટ PIN: ${pin}).`);
+      }
+    }
+
+    function editSchoolById(id) {
+      const found = registeredSchools.find((s) => s.id === id);
+      if (found) openOnboardingModal(found);
+    }
+
+    async function toggleSchoolStatus(id) {
+      const found = registeredSchools.find((s) => s.id === id);
+      if (!found) return;
+      const nextStatus = found.status === "Active" ? "Paused" : "Active";
+      if (db) {
+        await db.ref(`vaypatrakMasterSchools/${id}/status`).set(nextStatus);
+      } else {
+        found.status = nextStatus;
+        localStorage.setItem("vaypatrak_master_schools", JSON.stringify(registeredSchools));
+        renderSchoolsRegistry();
+      }
+    }
+
+    async function deleteSchoolById(id) {
+      const found = registeredSchools.find((s) => s.id === id);
+      if (!found) return;
+      if (!confirm(`શું તમે "${found.schoolName}" (${found.diseCode}) ને રજિસ્ટરમાંથી દૂર કરવા માંગો છો?`)) return;
+      if (db) {
+        await db.ref(`vaypatrakMasterSchools/${id}`).remove();
+      } else {
+        registeredSchools = registeredSchools.filter((s) => s.id !== id);
+        localStorage.setItem("vaypatrak_master_schools", JSON.stringify(registeredSchools));
+        renderSchoolsRegistry();
+      }
+    }
+
+    function copySchoolDetails(id) {
+      const s = registeredSchools.find((x) => x.id === id);
+      if (!s) return;
+      const info = `શાળા: ${s.schoolName} | DISE: ${s.diseCode} | Email: ${s.email} | PIN: ${s.pin} | Expiry: ${s.expiryDate}`;
+      navigator.clipboard?.writeText(info).then(() => {
+        alert("શાળાની વિગતો કોપી થઈ ગઈ છે:
+" + info);
+      }).catch(() => {
+        alert(info);
+      });
+    }
+
+    function shareSchoolWhatsApp(id) {
+      const s = registeredSchools.find((x) => x.id === id);
+      if (!s) return;
+      const text =
+        `*વયપત્રક પોર્ટલ — શાળા લોગીન વિગત*
+` +
+        `શાળા: ${s.schoolName}
+` +
+        `DISE કોડ: ${s.diseCode}
+` +
+        `Email ID: ${s.email}
+` +
+        `સિક્રેટ PIN: ${s.pin}
+` +
+        `એક્સપાયરી: ${s.expiryDate}`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+    }
+
+    function openBulkExpiryModal() {
+      document.getElementById("expiryModalBackdrop").classList.add("open");
+    }
+
+    function closeExpiryModal() {
+      document.getElementById("expiryModalBackdrop").classList.remove("open");
+    }
+
+    async function applyBulkExpiry() {
+      const newDate = document.getElementById("bulkExpiryDate").value.trim();
+      if (!newDate) return;
+      if (db) {
+        const updates = {};
+        registeredSchools.forEach((s) => {
+          updates[`vaypatrakMasterSchools/${s.id}/expiryDate`] = newDate;
+        });
+        await db.ref().update(updates);
+      } else {
+        registeredSchools.forEach((s) => { s.expiryDate = newDate; });
+        localStorage.setItem("vaypatrak_master_schools", JSON.stringify(registeredSchools));
+        renderSchoolsRegistry();
+      }
+      closeExpiryModal();
+      alert("બધી શાળાઓની એક્સપાયરી તારીખ અપડેટ થઈ ગઈ છે.");
+    }
+
+    function downloadSchoolsCSV() {
+      const headers = ["ક્રમ", "DISE કોડ", "શાળાનું નામ", "મંજૂર રજિસ્ટર", "સિક્રેટ PIN", "ઈમેઈલ", "CRC", "તાલુકો", "જિલ્લો", "મોબાઈલ", "સ્થિતિ", "એક્સપાયરી"];
+      const rows = registeredSchools.map((s, idx) => [
+        idx + 1,
+        s.diseCode || "",
+        s.schoolName || "",
+        Array.isArray(s.registers) ? s.registers.join(" / ") : (s.registers || ""),
+        s.pin || "",
+        s.email || "",
+        s.crc || "",
+        s.taluka || "",
+        s.district || "",
+        s.mobile || "",
+        s.status || "Active",
+        s.expiryDate || ""
+      ]);
+      const csvContent = [headers, ...rows]
+        .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+        .join("
+");
+      const blob = new Blob(["﻿" + csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `vaypatrak_schools_registry_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderSchoolsRegistry() {
+      const tbody = document.getElementById("schoolsRegistryBody");
+      const countEl = document.getElementById("schoolRegistryCount");
+      if (!tbody) return;
+
+      const q = (document.getElementById("schoolSearchInput")?.value || "").trim().toLowerCase();
+      const filtered = registeredSchools.filter((s) => {
+        const regText = Array.isArray(s.registers) ? s.registers.join(" ") : (s.registers || "");
+        const blob = `${s.diseCode || ""} ${s.schoolName || ""} ${regText} ${s.pin || ""} ${s.email || ""} ${s.crc || ""} ${s.taluka || ""}`.toLowerCase();
+        return !q || blob.includes(q);
+      });
+
+      if (countEl) countEl.textContent = String(filtered.length);
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="13" style="text-align:center; padding:16px; color:var(--text-muted);">
+          હજુ કોઈ શાળા નોંધાયેલ નથી. ઉપર '+ નવી શાળા ઉમેરો' બટનથી નવી શાળા ઉમેરો.
+        </td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((s, idx) => {
+          const regs = Array.isArray(s.registers) ? s.registers : String(s.registers || "").split(",").map((x) => x.trim()).filter(Boolean);
+          const regBadges = regs.map((r) => `<span class="register-badge">${escapeHtml(r)}</span>`).join(" ");
+          const isPaused = s.status === "Paused";
+          const statusHtml = isPaused
+            ? `<span class="status-pill-paused">Paused</span>`
+            : `<span class="status-pill-active">Active</span>`;
+
+          return `
+            <tr>
+              <td class="num"><strong>${idx + 1}</strong></td>
+              <td class="num"><strong>${escapeHtml(s.diseCode || "-")}</strong></td>
+              <td><strong>${escapeHtml(s.schoolName || "-")}</strong></td>
+              <td>${regBadges || "-"}</td>
+              <td><span class="pin-chip">🔑 ${escapeHtml(s.pin || "-")}</span></td>
+              <td class="mono" style="word-break:break-all;">${escapeHtml(s.email || "-")}</td>
+              <td>${escapeHtml(s.crc || "-")}</td>
+              <td>${escapeHtml(s.taluka || "-")}</td>
+              <td>${escapeHtml(s.district || "-")}</td>
+              <td class="num">${escapeHtml(s.mobile || "-")}</td>
+              <td>${statusHtml}</td>
+              <td class="num">${escapeHtml(s.expiryDate || "-")}</td>
+              <td>
+                <div class="action-icon-group">
+                  <button type="button" class="btn btn-act-mini" title="વિગત કોપી કરો" onclick="copySchoolDetails('${s.id}')">📋</button>
+                  <button type="button" class="btn btn-act-mini" title="WhatsApp શેર કરો" onclick="shareSchoolWhatsApp('${s.id}')">💬</button>
+                  <button type="button" class="btn btn-act-mini btn-warn" title="સ્થિતિ બદલો (Active/Paused)" onclick="toggleSchoolStatus('${s.id}')">⏸</button>
+                  <button type="button" class="btn btn-act-mini btn-primary" title="શાળાની વિગત સુધારો" onclick="editSchoolById('${s.id}')">✏</button>
+                  <button type="button" class="btn btn-act-mini btn-danger" title="શાળા દૂર કરો" onclick="deleteSchoolById('${s.id}')">🗑</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    // --- SCHOOL LOGIN (EMAIL + PIN) ---
+    function openAuthModal() {
+      document.getElementById("loginSchoolName").value = currentSession.schoolName || "";
+      document.getElementById("loginEmail").value = currentSession.email || "";
+      document.getElementById("loginPin").value = "";
+      document.getElementById("authModalBackdrop").classList.add("open");
+    }
+
+    function closeAuthModal() {
+      document.getElementById("authModalBackdrop").classList.remove("open");
+    }
+
+    async function handleSchoolLogin() {
+      const schoolName = document.getElementById("loginSchoolName").value.trim() || "શાળા";
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pin = document.getElementById("loginPin").value.trim();
+
+      if (!email || !pin || pin.length < 4) {
+        alert("કૃપા કરીને માન્ય Email ID અને ઓછામાં ઓછો 4 અંકનો PIN દાખલ કરો.");
+        return;
+      }
+
+      const matchedSchool = registeredSchools.find(
+        (s) => String(s.email || "").toLowerCase() === email
+      );
+      const schoolId = matchedSchool ? matchedSchool.id : makeSchoolId(matchedSchool?.diseCode || "", email);
+      const pinHash = simpleHash(pin);
+
+      if (matchedSchool && matchedSchool.pin && matchedSchool.pin !== pin) {
+        alert("આ શાળા માટે દાખલ કરેલ PIN ખોટો છે.");
+        return;
+      }
+
+      if (db) {
+        const snap = await db.ref(`vaypatrakPortals/${schoolId}/profile`).once("value");
+        const existingProfile = snap.val();
+        if (existingProfile && existingProfile.pinHash && existingProfile.pinHash !== pinHash) {
+          alert("આ Email ID માટે દાખલ કરેલ PIN ખોટો છે.");
+          return;
+        }
+        await db.ref(`vaypatrakPortals/${schoolId}/profile`).update({
+          schoolName: matchedSchool ? matchedSchool.schoolName : schoolName,
+          email,
+          pinHash,
+          updatedAt: Date.now()
+        });
+      }
+
+      currentSession = {
+        schoolId,
+        diseCode: matchedSchool ? matchedSchool.diseCode : "",
+        schoolName: matchedSchool ? matchedSchool.schoolName : schoolName,
+        schoolHeading: matchedSchool
+          ? `${matchedSchool.schoolName}${matchedSchool.taluka ? ", તા. " + matchedSchool.taluka : ""}${matchedSchool.district ? ", જિ. " + matchedSchool.district : ""}`
+          : (schoolName + ", ગુજરાત"),
+        email,
+        pinHash
+      };
+      localStorage.setItem("vaypatrak_active_session", JSON.stringify(currentSession));
+      applySessionHeaderUI();
+      closeAuthModal();
+      connectFirebaseForSchool();
+      alert(`"${currentSession.schoolName}" (${email}) માટે લોગીન થયું છે.`);
+    }
+
+    function initDefaultScanColumns() {
+      scanColumns = [
+        { id: "col_gr", title: "GR No", stdKey: "grNo", isNum: true },
+        { id: "col_sur", title: "અટક", stdKey: "surname", isNum: false },
+        { id: "col_fn", title: "વિદ્યાર્થીનું નામ", stdKey: "firstName", isNum: false },
+        { id: "col_fa", title: "પિતાનું નામ", stdKey: "fatherName", isNum: false },
+        { id: "col_caste", title: "જાતિ / પેટાજાતિ", stdKey: "caste", isNum: false },
+        { id: "col_dob", title: "જન્મતારીખ (dd/mm/yyyy)", stdKey: "dob", isNum: true },
+        { id: "col_adm", title: "પ્રવેશ તારીખ", stdKey: "admissionDate", isNum: true },
+        { id: "col_leave", title: "શાળા છોડ્યા તારીખ", stdKey: "leavingDate", isNum: true },
+        { id: "col_rem", title: "નોંધ / રિમાર્ક", stdKey: "remark", isNum: false }
+      ];
+    }
+
+    function getSchoolCacheKey() {
+      return `vaypatrak_records_${currentSession.schoolId}`;
+    }
+
+    function getSchoolSectionsKey() {
+      return `vaypatrak_sections_${currentSession.schoolId}`;
+    }
+
+    function getSchoolApiKeyLocalStorageKey() {
+      return `gemini_api_key_${currentSession.schoolId}`;
+    }
+
     function getAllSections() {
       const merged = [...DEFAULT_SECTIONS];
       customSections.forEach((s) => {
@@ -1068,9 +1824,9 @@
 
       if (!getAllSections().includes(cleanName)) {
         customSections.push(cleanName);
-        localStorage.setItem("vaypatrak_custom_sections", JSON.stringify(customSections));
+        localStorage.setItem(getSchoolSectionsKey(), JSON.stringify(customSections));
         if (db) {
-          await db.ref("vaypatrakSettings/customSections").set(customSections);
+          await db.ref(`vaypatrakPortals/${currentSession.schoolId}/settings/customSections`).set(customSections);
         }
       }
 
@@ -1084,96 +1840,21 @@
       const secName = customSections[index];
       if (!confirm(`શું તમે "${secName}" સેક્શન લિસ્ટમાંથી દૂર કરવા માંગો છો?`)) return;
       customSections.splice(index, 1);
-      localStorage.setItem("vaypatrak_custom_sections", JSON.stringify(customSections));
+      localStorage.setItem(getSchoolSectionsKey(), JSON.stringify(customSections));
       if (db) {
-        await db.ref("vaypatrakSettings/customSections").set(customSections);
+        await db.ref(`vaypatrakPortals/${currentSession.schoolId}/settings/customSections`).set(customSections);
       }
       refreshSectionDropdowns();
     }
 
-    // --- CUSTOM COLUMN TITLES MANAGEMENT (OLD & NEW REGISTER FLEXIBILITY) ---
-    async function promptAddCustomColumn() {
-      const title = prompt(
-        "નવા કૉલમનું ટાઇટલ લખો (દા.ત. જન્મતારીખ અક્ષરમાં, અગાઉની શાળાનું નામ, છોડ્યાનું કારણ, ધર્મ/પેટાજાતિ):"
-      );
-      if (!title || !title.trim()) return;
-      const cleanTitle = title.trim();
-
-      if (!customColumnTitles.includes(cleanTitle)) {
-        customColumnTitles.push(cleanTitle);
-        localStorage.setItem("vaypatrak_custom_columns", JSON.stringify(customColumnTitles));
-        if (db) {
-          await db.ref("vaypatrakSettings/customColumnTitles").set(customColumnTitles);
-        }
-      }
-
-      refreshCustomColumnsUI();
-      syncSingleFormCustomColumns();
-      renderBatchTableHeader();
-      renderBatchRows();
-    }
-
-    async function removeCustomColumnTitle(index) {
-      const colName = customColumnTitles[index];
-      if (!confirm(`શું તમે "${colName}" કૉલમ ટાઇટલ લિસ્ટમાંથી દૂર કરવા માંગો છો? (પહેલેથી સેવ થયેલ ડેટા સુરક્ષિત રહેશે)`)) return;
-      customColumnTitles.splice(index, 1);
-      localStorage.setItem("vaypatrak_custom_columns", JSON.stringify(customColumnTitles));
-      if (db) {
-        await db.ref("vaypatrakSettings/customColumnTitles").set(customColumnTitles);
-      }
-      refreshCustomColumnsUI();
-      renderBatchTableHeader();
-      renderBatchRows();
-    }
-
-    function refreshCustomColumnsUI() {
-      const chipsDiv = document.getElementById("customColChipsContainer");
-      if (!chipsDiv) return;
-      if (!customColumnTitles.length) {
-        chipsDiv.innerHTML = `<span style="font-size:0.82rem; color:var(--text-muted);">હજુ કોઈ વધારાનું કૉલમ ટાઇટલ ઉમેરેલ નથી. જરૂર મુજબ '+ નવું કોલમ ટાઇટલ ઉમેરો' પર ક્લિક કરો.</span>`;
-        return;
-      }
-      chipsDiv.innerHTML = customColumnTitles
-        .map((col, idx) => `
-          <span class="sec-chip col-chip">
-            <span>📋 ${escapeHtml(col)}</span>
-            <button type="button" title="દૂર કરો" onclick="removeCustomColumnTitle(${idx})">✕</button>
-          </span>
-        `)
-        .join("");
-    }
-
-    function syncSingleFormCustomColumns(existingExtra = {}) {
-      const container = document.getElementById("customFieldsContainer");
-      const currentMap = { ...existingExtra };
-
-      // Preserve anything currently typed in the form
-      container.querySelectorAll(".custom-field-row").forEach((row) => {
-        const k = row.querySelector(".cf-key").value.trim();
-        const v = row.querySelector(".cf-val").value.trim();
-        if (k) currentMap[k] = v;
-      });
-
-      container.innerHTML = "";
-      const allKeys = [...customColumnTitles];
-      Object.keys(currentMap).forEach((k) => {
-        if (!allKeys.includes(k)) allKeys.push(k);
-      });
-
-      allKeys.forEach((k) => {
-        addCustomFieldRow(k, currentMap[k] || "");
-      });
-    }
-
-    // --- API KEY SYNC ---
-    async function saveApiKeyEverywhere() {
+    async function saveSchoolApiKey() {
       const val = document.getElementById("geminiApiKey").value.trim();
-      localStorage.setItem("gemini_api_key_vaypatrak", val);
+      localStorage.setItem(getSchoolApiKeyLocalStorageKey(), val);
       if (db) {
         try {
-          await db.ref("vaypatrakSettings/geminiApiKey").set(val);
+          await db.ref(`vaypatrakPortals/${currentSession.schoolId}/settings/geminiApiKey`).set(val);
           document.getElementById("batchStatus").textContent =
-            "Gemini API Key Firebase માં સેવ થઈ ગઈ છે — હવે બધા મોબાઈલ/લેપટોપમાં ઓટોમેટિક આવી જશે.";
+            `"${currentSession.schoolName}" ની Gemini API Key સેવ થઈ ગઈ છે — માત્ર આ જ શાળાના બધા ડિવાઇસમાં સિંક થશે.`;
         } catch (err) {
           document.getElementById("batchStatus").textContent = "API Key આ ડિવાઇસમાં સેવ થઈ છે (" + err.message + ")";
         }
@@ -1181,83 +1862,89 @@
     }
 
     function switchTab(tabName) {
-      ["Search", "Scan", "Single"].forEach((t) => {
+      ["Search", "Scan", "Single", "Schools"].forEach((t) => {
         document.getElementById("tabBtn" + t).classList.toggle("active", t === tabName);
         document.getElementById("panel" + t).classList.toggle("active", t === tabName);
       });
-      if (tabName === "Scan") {
-        renderBatchTableHeader();
-        renderBatchRows();
-      } else if (tabName === "Single") {
-        syncSingleFormCustomColumns();
-      }
     }
 
-    // --- FIREBASE INIT & LISTENERS ---
-    try {
-      if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-      }
-      db = firebase.database();
-      listenToRecords();
-      listenToSettings();
-    } catch (err) {
-      document.getElementById("dbStatus").textContent = "Firebase init error: " + err.message;
-      loadFromLocalFallback();
-    }
+    function connectFirebaseForSchool() {
+      if (recordsRefRef) recordsRefRef.off();
+      if (settingsRefRef) settingsRefRef.off();
+      if (registryRefRef) registryRefRef.off();
 
-    function listenToSettings() {
-      db.ref("vaypatrakSettings").on("value", (snapshot) => {
-        const settings = snapshot.val() || {};
-        if (Array.isArray(settings.customSections)) {
-          customSections = settings.customSections;
-          localStorage.setItem("vaypatrak_custom_sections", JSON.stringify(customSections));
-          refreshSectionDropdowns();
+      records = [];
+      customSections = [];
+      selectedRecord = null;
+      renderViewer();
+
+      const cachedSecs = localStorage.getItem(getSchoolSectionsKey());
+      if (cachedSecs) {
+        try { customSections = JSON.parse(cachedSecs); } catch (_) {}
+      }
+      refreshSectionDropdowns();
+
+      const localApiKey = localStorage.getItem(getSchoolApiKeyLocalStorageKey()) || "";
+      document.getElementById("geminiApiKey").value = localApiKey;
+
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
         }
-        if (Array.isArray(settings.customColumnTitles)) {
-          customColumnTitles = settings.customColumnTitles;
-          localStorage.setItem("vaypatrak_custom_columns", JSON.stringify(customColumnTitles));
-          refreshCustomColumnsUI();
-          renderBatchTableHeader();
-          renderBatchRows();
-          syncSingleFormCustomColumns();
-        }
-        const remoteKey = settings.geminiApiKey || HARDCODED_GEMINI_API_KEY;
-        if (remoteKey) {
-          localStorage.setItem("gemini_api_key_vaypatrak", remoteKey);
-          const inp = document.getElementById("geminiApiKey");
-          if (inp && !inp.value) {
-            inp.value = remoteKey;
+        db = firebase.database();
+
+        registryRefRef = db.ref("vaypatrakMasterSchools");
+        registryRefRef.on("value", (snapshot) => {
+          const val = snapshot.val() || {};
+          registeredSchools = Object.entries(val).map(([id, item]) => ({ id, ...item }));
+          localStorage.setItem("vaypatrak_master_schools", JSON.stringify(registeredSchools));
+          renderSchoolsRegistry();
+        });
+
+        settingsRefRef = db.ref(`vaypatrakPortals/${currentSession.schoolId}/settings`);
+        settingsRefRef.on("value", (snapshot) => {
+          const settings = snapshot.val() || {};
+          if (Array.isArray(settings.customSections)) {
+            customSections = settings.customSections;
+            localStorage.setItem(getSchoolSectionsKey(), JSON.stringify(customSections));
+            refreshSectionDropdowns();
           }
-        }
-      });
-    }
+          const schoolKey = settings.geminiApiKey || localStorage.getItem(getSchoolApiKeyLocalStorageKey()) || "";
+          if (schoolKey) {
+            localStorage.setItem(getSchoolApiKeyLocalStorageKey(), schoolKey);
+          }
+          document.getElementById("geminiApiKey").value = schoolKey;
+        });
 
-    function listenToRecords() {
-      document.getElementById("dbStatus").textContent = "Firebase Realtime Database સાથે જોડાયેલ છે...";
-      db.ref("vaypatrakRecords").on("value", (snapshot) => {
-        const val = snapshot.val() || {};
-        records = Object.entries(val).map(([id, item]) => ({ id, ...item }));
-        localStorage.setItem("vaypatrak_cache_v2", JSON.stringify(records));
-        document.getElementById("dbStatus").textContent =
-          "Firebase લાઈવ સિંક સક્રિય (" + new Date().toLocaleTimeString("en-GB") + ")";
-        refreshSectionDropdowns();
-        renderTable();
-      }, (error) => {
-        document.getElementById("dbStatus").textContent = "Firebase વાંચવામાં ભૂલ: " + error.message;
+        recordsRefRef = db.ref(`vaypatrakPortals/${currentSession.schoolId}/records`);
+        document.getElementById("dbStatus").textContent = `"${currentSession.schoolName}" નો ડેટા લોડ થઈ રહ્યો છે...`;
+        recordsRefRef.on("value", (snapshot) => {
+          const val = snapshot.val() || {};
+          records = Object.entries(val).map(([id, item]) => ({ id, ...item }));
+          localStorage.setItem(getSchoolCacheKey(), JSON.stringify(records));
+          document.getElementById("dbStatus").textContent =
+            `Firebase લાઈવ સિંક (${currentSession.schoolName}) — ${new Date().toLocaleTimeString("en-GB")}`;
+          refreshSectionDropdowns();
+          renderTable();
+        }, (error) => {
+          document.getElementById("dbStatus").textContent = "Firebase વાંચવામાં ભૂલ: " + error.message;
+          loadFromLocalFallback();
+        });
+      } catch (err) {
+        document.getElementById("dbStatus").textContent = "Firebase init error: " + err.message;
         loadFromLocalFallback();
-      });
+      }
     }
 
     function loadFromLocalFallback() {
-      const saved = localStorage.getItem("vaypatrak_cache_v2");
+      const saved = localStorage.getItem(getSchoolCacheKey());
       records = saved ? JSON.parse(saved) : [];
       refreshSectionDropdowns();
       renderTable();
     }
 
     function saveToLocalFallback() {
-      localStorage.setItem("vaypatrak_cache_v2", JSON.stringify(records));
+      localStorage.setItem(getSchoolCacheKey(), JSON.stringify(records));
     }
 
     function compressImageFile(file, maxWidth = 1600, quality = 0.82) {
@@ -1291,7 +1978,6 @@
       });
     }
 
-    // --- INTERACTIVE PHOTO CROPPER ---
     function openCropModal(mode) {
       activeCropMode = mode;
       let srcData = "";
@@ -1364,7 +2050,7 @@
         imgEl.src = croppedDataUrl;
         imgEl.style.transform = "rotate(0deg)";
         document.getElementById("batchStatus").textContent =
-          `ફોટો ક્રોપ થઈ ગયો છે (${croppedCanvas.width}x${croppedCanvas.height}). હવે 'AI Scan' દબાવો અથવા સાચવો.`;
+          `ફોટો ક્રોપ થઈ ગયો છે (${croppedCanvas.width}x${croppedCanvas.height}). હવે '✨ 3. પાનાની બધી કૉલમ અને માહિતી ઓટો-ભરો' દબાવો.`;
       } else if (activeCropMode === "single") {
         pendingSinglePhotoBase64 = croppedDataUrl;
         document.getElementById("singlePhotoPreviewImg").src = croppedDataUrl;
@@ -1375,7 +2061,7 @@
         selectedRecord.photoData = croppedDataUrl;
         document.getElementById("activePhoto").src = croppedDataUrl;
         if (db && selectedRecord.id && !String(selectedRecord.id).startsWith("loc_")) {
-          await db.ref("vaypatrakRecords/" + selectedRecord.id + "/photoData").set(croppedDataUrl);
+          await db.ref(`vaypatrakPortals/${currentSession.schoolId}/records/${selectedRecord.id}/photoData`).set(croppedDataUrl);
         } else {
           saveToLocalFallback();
         }
@@ -1385,7 +2071,6 @@
       closeCropModal();
     }
 
-    // --- TAB 2: BATCH PAGE SCAN & AI AUTO-EXTRACT ---
     async function handleBatchPhoto(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1400,13 +2085,12 @@
       document.getElementById("batchPreviewContainer").style.display = "block";
       document.getElementById("btnCropBatch").style.display = "inline-flex";
       document.getElementById("batchStatus").textContent =
-        "પાનાનો ફોટો તૈયાર છે (" + res.width + "x" + res.height + "). જરૂર હોય તો '✂️ પાનું ક્રોપ કરો' વાપરો, ત્યારબાદ 'AI Scan' દબાવો.";
+        "ફોટો સ્કેન થઈ ગયો છે (" + res.width + "x" + res.height + "). જરૂર મુજબ '✂️ 2. પાનું ક્રોપ કરો' વાપરો અથવા '✨ 3. પાનાની બધી કૉલમ અને માહિતી ઓટો-ભરો' દબાવો.";
     }
 
     function toggleBatchContrast() {
       batchHighContrast = !batchHighContrast;
-      const imgEl = document.getElementById("batchPreviewImg");
-      imgEl.className = batchHighContrast ? "filter-3" : "";
+      document.getElementById("batchPreviewImg").className = batchHighContrast ? "filter-3" : "";
     }
 
     function rotateBatchPhoto() {
@@ -1414,81 +2098,61 @@
       document.getElementById("batchPreviewImg").style.transform = `rotate(${batchRotation}deg)`;
     }
 
-    function renderBatchTableHeader() {
-      const thead = document.getElementById("batchTableHead");
-      if (!thead) return;
-      const extraColsHtml = customColumnTitles
-        .map((col) => `<th style="background:#0f766e;">${escapeHtml(col)}</th>`)
-        .join("");
-
-      thead.innerHTML = `
-        <tr>
-          <th>#</th>
-          <th>GR No *</th>
-          <th>અટક *</th>
-          <th>નામ *</th>
-          <th>પિતાનું નામ</th>
-          <th>માતાનું નામ</th>
-          <th>જાતિ</th>
-          <th>જન્મતારીખ (dd/mm/yyyy) *</th>
-          <th>જન્મ સ્થળ</th>
-          <th>પ્રવેશ તારીખ</th>
-          <th>પ્રવેશ ધોરણ</th>
-          <th>છોડ્યા તારીખ</th>
-          <th>છોડ્યા ધોરણ</th>
-          <th>UID / આધાર</th>
-          <th>નોંધ / વધારાની વિગત</th>
-          ${extraColsHtml}
-          <th>દૂર કરો</th>
-        </tr>
-      `;
+    function guessStdKeyFromHeader(headerTitle) {
+      const t = String(headerTitle || "").toLowerCase();
+      if (t.includes("gr") || t.includes("જનરલ") || t.includes("રજીસ્ટર નં") || t.includes("રજિસ્ટર નં") || t.includes("અનુક્રમ")) return "grNo";
+      if (t.includes("અટક") || t.includes("surname")) return "surname";
+      if (t.includes("પિતા") || t.includes("father")) return "fatherName";
+      if (t.includes("માતા") || t.includes("mother")) return "motherName";
+      if (t.includes("વિદ્યાર્થી") || t.includes("બાળકનું નામ") || t === "નામ" || t.includes("first name")) return "firstName";
+      if (t.includes("જાતિ") || t.includes("જ્ઞાતિ") || t.includes("ધર્મ") || t.includes("caste")) return "caste";
+      if (t.includes("જન્મ સ્થળ") || t.includes("જન્મસ્થળ") || t.includes("birth place")) return "birthPlace";
+      if (t.includes("જન્મ") || t.includes("dob") || t.includes("birth")) return "dob";
+      if (t.includes("પ્રવેશ") && (t.includes("ધોરણ") || t.includes("વર્ગ") || t.includes("std"))) return "admissionStd";
+      if (t.includes("પ્રવેશ") || t.includes("દાખલ") || t.includes("admission")) return "admissionDate";
+      if ((t.includes("છોડ્યા") || t.includes("શાળા છોડ")) && (t.includes("ધોરણ") || t.includes("વર્ગ") || t.includes("std"))) return "leavingStd";
+      if (t.includes("છોડ્યા") || t.includes("શાળા છોડ") || t.includes("leaving")) return "leavingDate";
+      if (t.includes("uid") || t.includes("આધાર") || t.includes("aadhaar") || t.includes("ચાઈલ્ડ")) return "uid";
+      if (t.includes("નોંધ") || t.includes("રિમાર્ક") || t.includes("શેરો") || t.includes("remark")) return "remark";
+      return null;
     }
 
     async function extractAllRowsFromPhoto() {
       if (!batchPagePhotoBase64) {
-        alert("કૃપા કરીને પહેલા વયપત્રકના પાનાનો ફોટો પસંદ કરો.");
+        alert("કૃપા કરીને પહેલા '📷 1. મોબાઈલથી પાનું સ્કેન કરો' પર ક્લિક કરીને ફોટો લો.");
         return;
       }
 
-      const apiKey = document.getElementById("geminiApiKey").value.trim() || HARDCODED_GEMINI_API_KEY;
+      const apiKey = document.getElementById("geminiApiKey").value.trim() || localStorage.getItem(getSchoolApiKeyLocalStorageKey()) || "";
       if (!apiKey) {
-        alert("ઓટો-સ્કેન માટે Gemini API Key જરૂરી છે. ઉપરના બોક્સમાં API Key પેસ્ટ કરીને 'સેવ' દબાવો.");
+        alert(`"${currentSession.schoolName}" માટે Gemini API Key સેટ કરેલ નથી. કૃપા કરીને API Key પેસ્ટ કરીને 'સેવ' દબાવો.`);
         return;
       }
 
       const btn = document.getElementById("btnAutoExtract");
       btn.disabled = true;
-      btn.textContent = "⏳ AI પાનું વાંચી રહ્યું છે...";
+      btn.textContent = "⏳ AI પાનાની કૉલમો અને માહિતી વાંચી રહ્યું છે...";
       document.getElementById("batchStatus").textContent =
-        "ફોટામાંથી બધા વિદ્યાર્થીઓની વિગતો ઓળખવામાં આવી રહી છે, કૃપા કરીને થોડી સેકન્ડ રાહ જુઓ...";
+        "ફોટામાં રહેલા બધા કૉલમ હેડર અને વિદ્યાર્થીઓની વિગતો ઓળખવામાં આવી રહી છે...";
 
-      const regFormat = document.getElementById("registerFormat").value;
       const base64Data = batchPagePhotoBase64.split(",")[1];
-      const customColsPrompt = customColumnTitles.length
-        ? `
-Also extract values for these additional user-defined Gujarati register columns into an object key "extraFields": ${JSON.stringify(customColumnTitles)}.`
-        : "";
 
-      const promptText = `You are an expert Gujarati school General Register (વયપત્રક) data extractor.
-Extract ALL student rows visible on this register page (typically 8 to 10 students per page). Do NOT miss any column or note.
-Register format hint: ${regFormat === "old" ? "Old Gujarati General Register" : "New Gujarati General Register"}.
-Return ONLY a valid JSON array of objects (no markdown, no explanation) where each object has these exact keys:
-- "grNo": string (General Register number, convert Gujarati digits to English digits like 505)
-- "surname": string (અટક in Gujarati)
-- "firstName": string (વિદ્યાર્થીનું નામ in Gujarati)
-- "fatherName": string (પિતાનું નામ in Gujarati)
-- "motherName": string (માતાનું નામ in Gujarati if present, else "")
-- "caste": string (જાતિ / પેટાજાતિ in Gujarati if present, else "")
-- "dob": string (Date of Birth formatted strictly as dd/mm/yyyy in English digits, e.g., 02/06/1962)
-- "birthPlace": string (જન્મ સ્થળ in Gujarati if present, else "")
-- "admissionDate": string (પ્રવેશ તારીખ formatted as dd/mm/yyyy in English digits if present, else "")
-- "admissionStd": string (પ્રવેશ ધોરણ if present, else "")
-- "leavingDate": string (શાળા છોડ્યાની તારીખ formatted as dd/mm/yyyy in English digits if present, else "")
-- "leavingStd": string (છોડ્યા સમયનું ધોરણ if present, else "")
-- "uid": string (UID / Aadhaar / Child ID if present, else "")
-- "remark": string (નોંધ / રિમાર્ક or any unmapped column text in Gujarati so no data is lost, else "")
-- "extraFields": object mapping custom column titles to extracted Gujarati strings.${customColsPrompt}
-If any field is unclear or blank, keep it as "" so the user can edit it manually.`;
+      const promptText = `You are an expert Gujarati school General Register (વયપત્રક) OCR and table structure extractor.
+Inspect this scanned General Register page carefully:
+1. Detect ALL column headers visible across the top of this register page in exact left-to-right order (whether old register or new register, whatever columns exist). Keep header titles in clear Gujarati.
+2. Extract ALL student rows visible on this page (typically 8 to 10 students per page).
+3. Return ONLY a valid JSON object (no markdown fences, no commentary) with this exact schema:
+{
+  "columns": [
+    { "title": "Exact Gujarati Column Header", "stdKey": "grNo|surname|firstName|fatherName|motherName|caste|dob|birthPlace|admissionDate|admissionStd|leavingDate|leavingStd|uid|remark|null", "isNum": true_or_false }
+  ],
+  "rows": [
+    ["cell value for col 0", "cell value for col 1", "..."]
+  ]
+}
+Rules:
+- Convert Gujarati digits in GR numbers and dates (dd/mm/yyyy) to English digits, while keeping Gujarati names/places/remarks in Gujarati script.
+- Every row array in "rows" MUST have the exact same length as "columns". If a cell is blank, use "".`;
 
       try {
         const response = await fetch(
@@ -1522,130 +2186,153 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
           throw new Error(data.error?.message || "API Error");
         }
 
-        let rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+        let rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
         rawText = rawText.replace(/```json/gi, "").replace(/```/g, "").trim();
-        const extracted = JSON.parse(rawText);
+        const parsed = JSON.parse(rawText);
 
-        if (!Array.isArray(extracted) || !extracted.length) {
-          throw new Error("ફોટામાંથી સ્પષ્ટ રો મળી શકી નથી. કૃપા કરીને સ્પષ્ટ ફોટો લો અથવા મેન્યુઅલ રો ઉમેરો.");
+        if (!parsed || !Array.isArray(parsed.columns) || !parsed.columns.length || !Array.isArray(parsed.rows)) {
+          throw new Error("ફોટામાંથી કૉલમ અને રો સ્પષ્ટ ઓળખાઈ શકી નથી.");
         }
 
-        batchRows = extracted.map((item) => {
-          const extra = {};
-          customColumnTitles.forEach((col) => {
-            extra[col] = (item.extraFields && item.extraFields[col]) ? item.extraFields[col] : "";
-          });
+        scanColumns = parsed.columns.map((col, idx) => {
+          const title = String(col.title || `કૉલમ ${idx + 1}`).trim();
+          const validStdKeys = STANDARD_FIELD_DEFS.map((d) => d.key);
+          const detectedKey = validStdKeys.includes(col.stdKey) ? col.stdKey : guessStdKeyFromHeader(title);
           return {
-            grNo: item.grNo || "",
-            surname: item.surname || "",
-            firstName: item.firstName || "",
-            fatherName: item.fatherName || "",
-            motherName: item.motherName || "",
-            caste: item.caste || "",
-            dob: item.dob || "",
-            birthPlace: item.birthPlace || "",
-            admissionDate: item.admissionDate || "",
-            admissionStd: item.admissionStd || "",
-            leavingDate: item.leavingDate || "",
-            leavingStd: item.leavingStd || "",
-            uid: item.uid || "",
-            remark: item.remark || "",
-            extraFields: extra
+            id: "col_" + idx + "_" + Date.now(),
+            title: title,
+            stdKey: detectedKey,
+            isNum: Boolean(col.isNum)
           };
         });
 
-        renderBatchTableHeader();
-        renderBatchRows();
+        scanRows = parsed.rows.map((rowArr) => {
+          const rowObj = {};
+          scanColumns.forEach((col, cIdx) => {
+            rowObj[col.id] = Array.isArray(rowArr) && rowArr[cIdx] !== undefined && rowArr[cIdx] !== null
+              ? String(rowArr[cIdx])
+              : "";
+          });
+          return rowObj;
+        });
+
+        renderBatchTable();
+        document.getElementById("detectedColsInfo").textContent =
+          `✅ પાનામાંથી ઓટોમેટિક ${scanColumns.length} કૉલમ હેડર અને ${scanRows.length} વિદ્યાર્થીઓની માહિતી મળી ગઈ છે!`;
         document.getElementById("batchStatus").textContent =
-          `સફળતાપૂર્વક ${batchRows.length} વિદ્યાર્થીઓની માહિતી ભરાઈ ગઈ છે! નીચેના ટેબલમાં તપાસીને જરૂરી સુધારા કરી સાચવો.`;
+          `સફળતાપૂર્વક ${scanColumns.length} કૉલમ અને ${scanRows.length} રો ભરાઈ ગઈ છે.`;
       } catch (err) {
         document.getElementById("batchStatus").textContent = "ઓટો-રીડ ભૂલ: " + err.message;
         alert("ઓટો-રીડમાં સમસ્યા આવી: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "✨ ફોટામાંથી બધા વિદ્યાર્થીઓ ઓટો-ભરો (AI Scan)";
+        btn.textContent = "✨ 3. પાનાની બધી કૉલમ અને માહિતી ઓટો-ભરો (AI Scan)";
       }
+    }
+
+    function promptAddScanColumn() {
+      const title = prompt("નવી કૉલમનું હેડર ટાઇટલ લખો (દા.ત. જન્મતારીખ અક્ષરમાં, અગાઉની શાળા, છોડ્યાનું કારણ):");
+      if (!title || !title.trim()) return;
+      const cleanTitle = title.trim();
+      const newColId = "col_custom_" + Date.now();
+      const stdKey = guessStdKeyFromHeader(cleanTitle);
+
+      scanColumns.push({
+        id: newColId,
+        title: cleanTitle,
+        stdKey: stdKey,
+        isNum: false
+      });
+
+      if (!scanRows.length) {
+        addEmptyBatchRow();
+      } else {
+        scanRows.forEach((r) => { r[newColId] = ""; });
+        renderBatchTable();
+      }
+    }
+
+    function updateScanColumnTitle(colIndex, newTitle) {
+      if (scanColumns[colIndex]) {
+        scanColumns[colIndex].title = newTitle;
+        scanColumns[colIndex].stdKey = guessStdKeyFromHeader(newTitle);
+      }
+    }
+
+    function removeScanColumn(colIndex) {
+      const col = scanColumns[colIndex];
+      if (!col) return;
+      if (!confirm(`શું તમે "${col.title}" કૉલમ દૂર કરવા માંગો છો?`)) return;
+      scanColumns.splice(colIndex, 1);
+      scanRows.forEach((r) => { delete r[col.id]; });
+      renderBatchTable();
     }
 
     function addEmptyBatchRow() {
-      const extra = {};
-      customColumnTitles.forEach((col) => { extra[col] = ""; });
-      batchRows.push({
-        grNo: "",
-        surname: "",
-        firstName: "",
-        fatherName: "",
-        motherName: "",
-        caste: "",
-        dob: "",
-        birthPlace: "",
-        admissionDate: "",
-        admissionStd: "",
-        leavingDate: "",
-        leavingStd: "",
-        uid: "",
-        remark: "",
-        extraFields: extra
-      });
-      renderBatchTableHeader();
-      renderBatchRows();
+      const rowObj = {};
+      scanColumns.forEach((col) => { rowObj[col.id] = ""; });
+      scanRows.push(rowObj);
+      renderBatchTable();
     }
 
-    function updateBatchCell(index, field, value) {
-      if (batchRows[index]) {
-        batchRows[index][field] = value;
+    function updateBatchCell(rowIndex, colId, value) {
+      if (scanRows[rowIndex]) {
+        scanRows[rowIndex][colId] = value;
       }
     }
 
-    function updateBatchExtraCell(index, colTitle, value) {
-      if (batchRows[index]) {
-        if (!batchRows[index].extraFields) batchRows[index].extraFields = {};
-        batchRows[index].extraFields[colTitle] = value;
-      }
+    function removeBatchRow(rowIndex) {
+      scanRows.splice(rowIndex, 1);
+      renderBatchTable();
     }
 
-    function removeBatchRow(index) {
-      batchRows.splice(index, 1);
-      renderBatchRows();
-    }
-
-    function renderBatchRows() {
-      renderBatchTableHeader();
+    function renderBatchTable() {
+      const thead = document.getElementById("batchTableHead");
       const tbody = document.getElementById("batchRowsBody");
-      const totalCols = 16 + customColumnTitles.length;
-      if (!batchRows.length) {
-        tbody.innerHTML = `<tr><td colspan="${totalCols}" style="text-align:center; padding:16px; color:var(--text-muted);">કોઈ રો નથી. "+ ખાલી રો ઉમેરો" અથવા AI Scan વાપરો.</td></tr>`;
+      if (!thead || !tbody) return;
+
+      const headerCells = scanColumns
+        .map((col, cIdx) => `
+          <th class="dynamic-col-th">
+            <div class="th-header-edit">
+              <input type="text" value="${escapeAttr(col.title)}" title="કૉલમ હેડર બદલવા અહીં લખો" oninput="updateScanColumnTitle(${cIdx}, this.value)" />
+              <button type="button" class="th-del-btn" title="કૉલમ દૂર કરો" onclick="removeScanColumn(${cIdx})">✕</button>
+            </div>
+          </th>
+        `)
+        .join("");
+
+      thead.innerHTML = `
+        <tr>
+          <th>#</th>
+          ${headerCells}
+          <th>રો દૂર કરો</th>
+        </tr>
+      `;
+
+      const totalCols = scanColumns.length + 2;
+      if (!scanRows.length) {
+        tbody.innerHTML = `<tr><td colspan="${totalCols}" style="text-align:center; padding:18px; color:var(--text-muted);">
+          હજુ કોઈ રો નથી. ઉપરથી પાનું સ્કેન કરીને AI Scan કરો અથવા '+ નવી રો (વિદ્યાર્થી) ઉમેરો' પર ક્લિક કરો.
+        </td></tr>`;
         return;
       }
 
-      tbody.innerHTML = batchRows
-        .map((row, idx) => {
-          const extraCells = customColumnTitles
+      tbody.innerHTML = scanRows
+        .map((row, rIdx) => {
+          const cells = scanColumns
             .map((col) => {
-              const val = (row.extraFields && row.extraFields[col]) ? row.extraFields[col] : "";
-              return `<td><input value="${escapeAttr(val)}" oninput="updateBatchExtraCell(${idx}, '${escapeAttr(col)}', this.value)" placeholder="${escapeAttr(col)}" /></td>`;
+              const val = row[col.id] || "";
+              const cls = col.isNum ? "num-inp" : "";
+              return `<td><input class="${cls}" value="${escapeAttr(val)}" placeholder="${escapeAttr(col.title)}" oninput="updateBatchCell(${rIdx}, '${col.id}', this.value)" /></td>`;
             })
             .join("");
 
           return `
             <tr>
-              <td class="num"><strong>${idx + 1}</strong></td>
-              <td><input class="num-inp" value="${escapeAttr(row.grNo)}" oninput="updateBatchCell(${idx}, 'grNo', this.value)" placeholder="GR" /></td>
-              <td><input value="${escapeAttr(row.surname)}" oninput="updateBatchCell(${idx}, 'surname', this.value)" placeholder="અટક" /></td>
-              <td><input value="${escapeAttr(row.firstName)}" oninput="updateBatchCell(${idx}, 'firstName', this.value)" placeholder="નામ" /></td>
-              <td><input value="${escapeAttr(row.fatherName)}" oninput="updateBatchCell(${idx}, 'fatherName', this.value)" placeholder="પિતાનું નામ" /></td>
-              <td><input value="${escapeAttr(row.motherName)}" oninput="updateBatchCell(${idx}, 'motherName', this.value)" placeholder="માતાનું નામ" /></td>
-              <td><input value="${escapeAttr(row.caste)}" oninput="updateBatchCell(${idx}, 'caste', this.value)" placeholder="જાતિ" /></td>
-              <td><input class="num-inp" value="${escapeAttr(row.dob)}" oninput="updateBatchCell(${idx}, 'dob', this.value)" placeholder="dd/mm/yyyy" /></td>
-              <td><input value="${escapeAttr(row.birthPlace)}" oninput="updateBatchCell(${idx}, 'birthPlace', this.value)" placeholder="જન્મ સ્થળ" /></td>
-              <td><input class="num-inp" value="${escapeAttr(row.admissionDate)}" oninput="updateBatchCell(${idx}, 'admissionDate', this.value)" placeholder="dd/mm/yyyy" /></td>
-              <td><input value="${escapeAttr(row.admissionStd)}" oninput="updateBatchCell(${idx}, 'admissionStd', this.value)" placeholder="ધોરણ" /></td>
-              <td><input class="num-inp" value="${escapeAttr(row.leavingDate)}" oninput="updateBatchCell(${idx}, 'leavingDate', this.value)" placeholder="dd/mm/yyyy" /></td>
-              <td><input value="${escapeAttr(row.leavingStd)}" oninput="updateBatchCell(${idx}, 'leavingStd', this.value)" placeholder="ધોરણ" /></td>
-              <td><input class="num-inp" value="${escapeAttr(row.uid)}" oninput="updateBatchCell(${idx}, 'uid', this.value)" placeholder="UID/આધાર" /></td>
-              <td><input value="${escapeAttr(row.remark)}" oninput="updateBatchCell(${idx}, 'remark', this.value)" placeholder="નોંધ" /></td>
-              ${extraCells}
-              <td><button type="button" class="btn btn-danger" onclick="removeBatchRow(${idx})">✕</button></td>
+              <td class="num"><strong>${rIdx + 1}</strong></td>
+              ${cells}
+              <td><button type="button" class="btn btn-danger" onclick="removeBatchRow(${rIdx})">✕</button></td>
             </tr>
           `;
         })
@@ -1653,70 +2340,74 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
     }
 
     async function saveAllBatchRows() {
-      const validRows = batchRows.filter((r) => r.grNo.trim() || r.firstName.trim() || r.surname.trim());
-      if (!validRows.length) {
+      const nonEmptyRows = scanRows.filter((row) =>
+        scanColumns.some((col) => String(row[col.id] || "").trim() !== "")
+      );
+
+      if (!nonEmptyRows.length) {
         alert("સાચવવા માટે ઓછામાં ઓછા એક વિદ્યાર્થીની વિગત ભરો.");
         return;
       }
 
       const sectionVal = document.getElementById("batchSection").value;
-      const formatVal = document.getElementById("registerFormat").value === "old" ? "જૂનું વયપત્રક" : "નવું વયપત્રક";
+      const payloads = nonEmptyRows.map((row) => {
+        const recordObj = {
+          grNo: "",
+          surname: "",
+          firstName: "",
+          fatherName: "",
+          motherName: "",
+          caste: "",
+          dob: "",
+          birthPlace: "",
+          admissionDate: "",
+          admissionStd: "",
+          leavingDate: "",
+          leavingStd: "",
+          uid: "",
+          remark: "",
+          extraFields: {},
+          section: sectionVal,
+          photoData: batchPagePhotoBase64 || "",
+          updatedAt: Date.now()
+        };
+
+        scanColumns.forEach((col) => {
+          const val = String(row[col.id] || "").trim();
+          if (!val) return;
+          const mappedKey = col.stdKey || guessStdKeyFromHeader(col.title);
+          if (mappedKey && Object.prototype.hasOwnProperty.call(recordObj, mappedKey) && !recordObj[mappedKey]) {
+            recordObj[mappedKey] = val;
+          } else {
+            const headerName = col.title.trim() || "વધારાની વિગત";
+            recordObj.extraFields[headerName] = val;
+          }
+        });
+
+        return recordObj;
+      });
 
       if (db) {
         const updates = {};
-        validRows.forEach((r) => {
-          const newKey = db.ref("vaypatrakRecords").push().key;
-          const cleanExtra = {};
-          if (r.extraFields) {
-            Object.entries(r.extraFields).forEach(([k, v]) => {
-              if (k && String(v).trim()) cleanExtra[k] = String(v).trim();
-            });
-          }
-          updates["vaypatrakRecords/" + newKey] = {
-            grNo: r.grNo.trim(),
-            surname: r.surname.trim(),
-            firstName: r.firstName.trim(),
-            fatherName: r.fatherName.trim(),
-            motherName: r.motherName.trim(),
-            caste: r.caste.trim(),
-            dob: r.dob.trim(),
-            birthPlace: r.birthPlace.trim(),
-            admissionDate: r.admissionDate.trim(),
-            admissionStd: r.admissionStd.trim(),
-            leavingDate: r.leavingDate.trim(),
-            leavingStd: r.leavingStd.trim(),
-            uid: r.uid.trim(),
-            remark: r.remark.trim(),
-            extraFields: cleanExtra,
-            section: sectionVal,
-            registerType: formatVal,
-            photoData: batchPagePhotoBase64 || "",
-            updatedAt: Date.now()
-          };
+        payloads.forEach((item) => {
+          const newKey = db.ref(`vaypatrakPortals/${currentSession.schoolId}/records`).push().key;
+          updates[`vaypatrakPortals/${currentSession.schoolId}/records/${newKey}`] = item;
         });
         await db.ref().update(updates);
       } else {
-        validRows.forEach((r, i) => {
-          records.push({
-            id: "loc_" + Date.now() + "_" + i,
-            ...r,
-            section: sectionVal,
-            registerType: formatVal,
-            photoData: batchPagePhotoBase64 || "",
-            updatedAt: Date.now()
-          });
+        payloads.forEach((item, i) => {
+          records.push({ id: "loc_" + Date.now() + "_" + i, ...item });
         });
         saveToLocalFallback();
         renderTable();
       }
 
-      alert(`${validRows.length} વિદ્યાર્થીઓના રેકોર્ડ આ પાનાના ફોટા સાથે સફળતાપૂર્વક Firebase માં સાચવવામાં આવ્યા છે!`);
-      batchRows = [];
-      renderBatchRows();
+      alert(`${payloads.length} વિદ્યાર્થીઓના રેકોર્ડ "${currentSession.schoolName}" ના ડેટાબેઝમાં સાચવવામાં આવ્યા છે!`);
+      scanRows = [];
+      renderBatchTable();
       switchTab("Search");
     }
 
-    // --- TAB 3: SINGLE RECORD & FLEXIBLE CUSTOM COLUMNS ---
     async function handleSinglePhotoUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1726,7 +2417,7 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
       document.getElementById("singlePhotoPreviewBox").style.display = "block";
       document.getElementById("btnCropSingle").style.display = "inline-flex";
       document.getElementById("uploadPreviewNote").textContent =
-        "ફોટો તૈયાર છે (" + res.width + "x" + res.height + "). જરૂર મુજબ '✂️ ક્રોપ' કરી શકો છો.";
+        "ફોટો તૈયાર છે (" + res.width + "x" + res.height + ").";
     }
 
     function addCustomFieldRow(key = "", val = "") {
@@ -1780,9 +2471,9 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
 
       if (db) {
         if (editId) {
-          await db.ref("vaypatrakRecords/" + editId).update(payload);
+          await db.ref(`vaypatrakPortals/${currentSession.schoolId}/records/${editId}`).update(payload);
         } else {
-          await db.ref("vaypatrakRecords").push(payload);
+          await db.ref(`vaypatrakPortals/${currentSession.schoolId}/records`).push(payload);
         }
       } else {
         if (editId && existing) {
@@ -1837,7 +2528,9 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
       }
 
       document.getElementById("customFieldsContainer").innerHTML = "";
-      syncSingleFormCustomColumns(rec.extraFields || {});
+      if (rec.extraFields && typeof rec.extraFields === "object") {
+        Object.entries(rec.extraFields).forEach(([k, v]) => addCustomFieldRow(k, v));
+      }
 
       document.getElementById("formTitle").textContent = "રેકોર્ડ સુધારો — GR No: " + rec.grNo;
       document.getElementById("saveBtn").textContent = "સુધારો અપડેટ કરો";
@@ -1847,7 +2540,7 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
     async function deleteRecord(id) {
       if (!confirm("શું તમે ખરેખર આ વયપત્રક રેકોર્ડ ડિલીટ કરવા માંગો છો?")) return;
       if (db) {
-        await db.ref("vaypatrakRecords/" + id).remove();
+        await db.ref(`vaypatrakPortals/${currentSession.schoolId}/records/${id}`).remove();
       } else {
         records = records.filter((r) => r.id !== id);
         saveToLocalFallback();
@@ -1863,7 +2556,6 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
       document.getElementById("vaypatrakForm").reset();
       document.getElementById("editId").value = "";
       document.getElementById("customFieldsContainer").innerHTML = "";
-      syncSingleFormCustomColumns({});
       pendingSinglePhotoBase64 = "";
       document.getElementById("singlePhotoPreviewBox").style.display = "none";
       document.getElementById("btnCropSingle").style.display = "none";
@@ -1872,7 +2564,6 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
       document.getElementById("saveBtn").textContent = "Firebase માં સાચવો";
     }
 
-    // --- SEARCH & VIEWER ---
     function clearSearch() {
       document.getElementById("searchGr").value = "";
       document.getElementById("searchDob").value = "";
@@ -1979,7 +2670,7 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
       document.getElementById("vLeave").textContent = selectedRecord.leavingDate || "-";
       document.getElementById("vLeaveStd").textContent = selectedRecord.leavingStd || "-";
       document.getElementById("vUid").textContent = selectedRecord.uid || "-";
-      document.getElementById("vSec").textContent = selectedRecord.registerType || selectedRecord.section || "-";
+      document.getElementById("vSec").textContent = selectedRecord.section || "-";
       document.getElementById("vRemark").textContent = selectedRecord.remark || "-";
 
       if (selectedRecord.extraFields && Object.keys(selectedRecord.extraFields).length) {
@@ -2033,7 +2724,7 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
         .join(" ");
       const docType = document.getElementById("docTypeSelect").value;
       const text =
-        `*ઝાણું પ્રાથમિક શાળા — ${docType}*
+        `*${currentSession.schoolName} — ${docType}*
 ` +
         `GR No: ${selectedRecord.grNo}
 ` +
@@ -2051,7 +2742,7 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `vaypatrak_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `vaypatrak_backup_${currentSession.schoolId}_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -2071,10 +2762,10 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
         parsed.forEach((item) => {
           const key = item.id && !String(item.id).startsWith("loc_")
             ? item.id
-            : db.ref("vaypatrakRecords").push().key;
+            : db.ref(`vaypatrakPortals/${currentSession.schoolId}/records`).push().key;
           const cleanItem = { ...item };
           delete cleanItem.id;
-          updates["vaypatrakRecords/" + key] = cleanItem;
+          updates[`vaypatrakPortals/${currentSession.schoolId}/records/${key}`] = cleanItem;
         });
         await db.ref().update(updates);
       } else {
