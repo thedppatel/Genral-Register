@@ -157,6 +157,24 @@
       border-color: #b91c1c;
     }
 
+    .btn-icon-sq {
+      min-width: 42px;
+      padding: 0 11px;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .select-with-add {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .select-with-add select {
+      flex: 1;
+      min-width: 0;
+    }
+
     .container {
       max-width: 1220px;
       margin: 14px auto;
@@ -219,7 +237,7 @@
 
     .grid-form {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 10px;
     }
 
@@ -400,6 +418,36 @@
       margin-bottom: 8px;
     }
 
+    /* Section Manager Chips */
+    .section-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .sec-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eef2f7;
+      border: 1px solid var(--border-thick);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+
+    .sec-chip button {
+      min-height: 20px;
+      padding: 0 5px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      border: 1px solid #991b1b;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
     @media print {
       header, .no-print, .nav-tabs {
         display: none !important;
@@ -476,15 +524,10 @@
           </div>
           <div class="field">
             <label for="searchSection">રજિસ્ટર / સેક્શન:</label>
-            <select id="searchSection" onchange="renderTable()">
-              <option value="">બધા સેક્શન</option>
-              <option value="Reg. No. 1 (જૂનું વયપત્રક)">Reg. No. 1 (જૂનું વયપત્રક)</option>
-              <option value="Reg. No. 2">Reg. No. 2</option>
-              <option value="Reg. No. 3">Reg. No. 3</option>
-              <option value="Reg. No. 4">Reg. No. 4</option>
-              <option value="Reg. No. 5 (નવું વયપત્રક)">Reg. No. 5 (નવું વયપત્રક)</option>
-              <option value="બાલવાટિકા - ધોરણ 8">બાલવાટિકા - ધોરણ 8</option>
-            </select>
+            <div class="select-with-add">
+              <select id="searchSection" class="section-dropdown" onchange="renderTable()"></select>
+              <button type="button" class="btn btn-primary btn-icon-sq" title="નવું રજિસ્ટર સેક્શન ઉમેરો" onclick="promptAddSection('searchSection')">+</button>
+            </div>
           </div>
           <div class="field" style="display:flex; align-items:flex-end; gap:8px;">
             <button type="button" class="btn btn-primary" style="width:100%;" onclick="renderTable()">શોધો</button>
@@ -501,7 +544,7 @@
             <thead>
               <tr>
                 <th>GR No</th>
-                <th>રજિસ્ટર / ફોર્મેટ</th>
+                <th>રજિસ્ટર / સેક્શન</th>
                 <th>વિદ્યાર્થીનું પૂરું નામ</th>
                 <th>જન્મતારીખ</th>
                 <th>પ્રવેશ / છોડ્યા તારીખ</th>
@@ -592,20 +635,25 @@
             </select>
           </div>
           <div class="field">
-            <label for="batchSection">રજિસ્ટર / સેક્શન:</label>
-            <select id="batchSection">
-              <option value="Reg. No. 1 (જૂનું વયપત્રક)">Reg. No. 1 (જૂનું વયપત્રક)</option>
-              <option value="Reg. No. 2">Reg. No. 2</option>
-              <option value="Reg. No. 3">Reg. No. 3</option>
-              <option value="Reg. No. 4">Reg. No. 4</option>
-              <option value="Reg. No. 5 (નવું વયપત્રક)">Reg. No. 5 (નવું વયપત્રક)</option>
-              <option value="બાલવાટિકા - ધોરણ 8">બાલવાટિકા - ધોરણ 8</option>
-            </select>
+            <label for="batchSection">રજિસ્ટર / સેક્શન (+ થી નવું ઉમેરો):</label>
+            <div class="select-with-add">
+              <select id="batchSection" class="section-dropdown"></select>
+              <button type="button" class="btn btn-primary btn-icon-sq" title="નવું રજિસ્ટર સેક્શન ઉમેરો" onclick="promptAddSection('batchSection')">+</button>
+            </div>
           </div>
           <div class="field">
-            <label for="geminiApiKey">Gemini API Key (ફોટામાંથી ઓટો-રીડ માટે):</label>
-            <input type="password" id="geminiApiKey" class="mono" placeholder="AIzaSy... (એકવાર સેવ કરો)" onchange="saveApiKeyLocal()" />
+            <label for="geminiApiKey">Gemini API Key (કોડમાં સેટ / ઓટો-સિંક):</label>
+            <div class="select-with-add">
+              <input type="password" id="geminiApiKey" class="mono" placeholder="AIzaSy... પેસ્ટ કરો" onchange="saveApiKeyEverywhere()" />
+              <button type="button" class="btn btn-accent" title="API Key બધા ડિવાઇસ માટે સેવ કરો" onclick="saveApiKeyEverywhere()">સેવ</button>
+            </div>
           </div>
+        </div>
+
+        <!-- Custom Sections Chip List -->
+        <div id="customSectionManagerBox" style="margin-top:10px; display:none;">
+          <span style="font-size:0.84rem; font-weight:600; color:var(--text-muted);">તમારા ઉમેરેલા કસ્ટમ રજિસ્ટર સેક્શન (બધા ડિવાઇસમાં સિંક):</span>
+          <div class="section-chips" id="sectionChipsContainer"></div>
         </div>
 
         <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
@@ -691,15 +739,11 @@
               <input type="text" id="fGr" class="num" required placeholder="દા.ત. 505" />
             </div>
             <div class="field">
-              <label for="fSec">રજિસ્ટર / સેક્શન</label>
-              <select id="fSec">
-                <option value="Reg. No. 1 (જૂનું વયપત્રક)">Reg. No. 1 (જૂનું વયપત્રક)</option>
-                <option value="Reg. No. 2">Reg. No. 2</option>
-                <option value="Reg. No. 3">Reg. No. 3</option>
-                <option value="Reg. No. 4">Reg. No. 4</option>
-                <option value="Reg. No. 5 (નવું વયપત્રક)">Reg. No. 5 (નવું વયપત્રક)</option>
-                <option value="બાલવાટિકા - ધોરણ 8">બાલવાટિકા - ધોરણ 8</option>
-              </select>
+              <label for="fSec">રજિસ્ટર / સેક્શન (+ થી નવું ઉમેરો)</label>
+              <div class="select-with-add">
+                <select id="fSec" class="section-dropdown"></select>
+                <button type="button" class="btn btn-primary btn-icon-sq" title="નવું રજિસ્ટર સેક્શન ઉમેરો" onclick="promptAddSection('fSec')">+</button>
+              </div>
             </div>
             <div class="field">
               <label for="fSurname">અટક (Surname) *</label>
@@ -777,6 +821,13 @@
   </div>
 
   <script>
+    // =========================================================================
+    // 1. DEFAULT GEMINI API KEY (જો તમારે કોડમાં જ કાયમી સેટ કરવી હોય તો અહીં મૂકો,
+    //    અથવા એપમાં એકવાર પેસ્ટ કરી 'સેવ' દબાવશો તો પણ Firebase દ્વારા બધા ડિવાઇસમાં આવી જશે)
+    // =========================================================================
+    const HARDCODED_GEMINI_API_KEY = "";
+
+    // PWA Install Prompt & Service Worker Registration
     let deferredInstallPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -799,6 +850,7 @@
       });
     }
 
+    // Firebase Realtime Database Configuration (general-register-18056)
     const firebaseConfig = {
       apiKey: "AIzaSyA7jGtpfxXAgd_MLnYwhqrYBW-d1bxMG7A",
       authDomain: "general-register-18056.firebaseapp.com",
@@ -809,8 +861,18 @@
       appId: "1:660553735154:web:2a4231475b1c9d57bf296b"
     };
 
+    const DEFAULT_SECTIONS = [
+      "Reg. No. 1 (જૂનું વયપત્રક)",
+      "Reg. No. 2",
+      "Reg. No. 3",
+      "Reg. No. 4",
+      "Reg. No. 5 (નવું વયપત્રક)",
+      "બાલવાટિકા - ધોરણ 8"
+    ];
+
     let db = null;
     let records = [];
+    let customSections = [];
     let selectedRecord = null;
     let pendingSinglePhotoBase64 = "";
     let batchPagePhotoBase64 = "";
@@ -820,15 +882,106 @@
     let batchHighContrast = false;
 
     window.addEventListener("DOMContentLoaded", () => {
-      const savedKey = localStorage.getItem("gemini_api_key_vaypatrak");
+      // Load sections from local cache first
+      const cachedSecs = localStorage.getItem("vaypatrak_custom_sections");
+      if (cachedSecs) {
+        try { customSections = JSON.parse(cachedSecs); } catch (_) {}
+      }
+      refreshSectionDropdowns();
+
+      // Load Gemini API Key (Hardcoded -> LocalStorage -> Firebase sync)
+      const savedKey = HARDCODED_GEMINI_API_KEY || localStorage.getItem("gemini_api_key_vaypatrak") || "";
       if (savedKey) {
         document.getElementById("geminiApiKey").value = savedKey;
       }
     });
 
-    function saveApiKeyLocal() {
+    function getAllSections() {
+      const merged = [...DEFAULT_SECTIONS];
+      customSections.forEach((s) => {
+        if (s && !merged.includes(s)) merged.push(s);
+      });
+      records.forEach((r) => {
+        if (r.section && !merged.includes(r.section)) merged.push(r.section);
+      });
+      return merged;
+    }
+
+    function refreshSectionDropdowns(selectValueToSet = null, targetId = null) {
+      const allSecs = getAllSections();
+      document.querySelectorAll("select.section-dropdown").forEach((sel) => {
+        const prevVal = (targetId && sel.id === targetId && selectValueToSet) ? selectValueToSet : sel.value;
+        const isSearch = sel.id === "searchSection";
+        let html = isSearch ? '<option value="">બધા સેક્શન</option>' : "";
+        allSecs.forEach((sec) => {
+          html += `<option value="${escapeAttr(sec)}">${escapeHtml(sec)}</option>`;
+        });
+        sel.innerHTML = html;
+        if (prevVal && allSecs.includes(prevVal)) {
+          sel.value = prevVal;
+        }
+      });
+
+      // Render custom section chips in Scan tab
+      const box = document.getElementById("customSectionManagerBox");
+      const chipsDiv = document.getElementById("sectionChipsContainer");
+      if (customSections.length) {
+        box.style.display = "block";
+        chipsDiv.innerHTML = customSections
+          .map((sec, i) => `
+            <span class="sec-chip">
+              <span>${escapeHtml(sec)}</span>
+              <button type="button" title="દૂર કરો" onclick="removeCustomSection(${i})">✕</button>
+            </span>
+          `)
+          .join("");
+      } else {
+        box.style.display = "none";
+        chipsDiv.innerHTML = "";
+      }
+    }
+
+    async function promptAddSection(targetSelectId) {
+      const name = prompt("નવું રજિસ્ટર / સેક્શનનું નામ લખો (દા.ત. Reg. No. 6, કન્યા વયપત્રક, જૂનું રજિસ્ટર 1955):");
+      if (!name || !name.trim()) return;
+      const cleanName = name.trim();
+
+      if (!getAllSections().includes(cleanName)) {
+        customSections.push(cleanName);
+        localStorage.setItem("vaypatrak_custom_sections", JSON.stringify(customSections));
+        if (db) {
+          await db.ref("vaypatrakSettings/customSections").set(customSections);
+        }
+      }
+
+      refreshSectionDropdowns(cleanName, targetSelectId);
+      if (targetSelectId === "searchSection") {
+        renderTable();
+      }
+    }
+
+    async function removeCustomSection(index) {
+      const secName = customSections[index];
+      if (!confirm(`શું તમે "${secName}" સેક્શન લિસ્ટમાંથી દૂર કરવા માંગો છો? (પહેલેથી સેવ થયેલા રેકોર્ડ સુરક્ષિત રહેશે)`)) return;
+      customSections.splice(index, 1);
+      localStorage.setItem("vaypatrak_custom_sections", JSON.stringify(customSections));
+      if (db) {
+        await db.ref("vaypatrakSettings/customSections").set(customSections);
+      }
+      refreshSectionDropdowns();
+    }
+
+    async function saveApiKeyEverywhere() {
       const val = document.getElementById("geminiApiKey").value.trim();
       localStorage.setItem("gemini_api_key_vaypatrak", val);
+      if (db) {
+        try {
+          await db.ref("vaypatrakSettings/geminiApiKey").set(val);
+          document.getElementById("batchStatus").textContent = "Gemini API Key Firebase માં સેવ થઈ ગઈ છે — હવે બધા મોબાઈલ/લેપટોપમાં ઓટોમેટિક આવી જશે.";
+        } catch (err) {
+          document.getElementById("batchStatus").textContent = "API Key આ ડિવાઇસમાં સેવ થઈ છે (" + err.message + ")";
+        }
+      }
     }
 
     function switchTab(tabName) {
@@ -844,9 +997,29 @@
       }
       db = firebase.database();
       listenToRecords();
+      listenToSettings();
     } catch (err) {
       document.getElementById("dbStatus").textContent = "Firebase init error: " + err.message;
       loadFromLocalFallback();
+    }
+
+    function listenToSettings() {
+      db.ref("vaypatrakSettings").on("value", (snapshot) => {
+        const settings = snapshot.val() || {};
+        if (Array.isArray(settings.customSections)) {
+          customSections = settings.customSections;
+          localStorage.setItem("vaypatrak_custom_sections", JSON.stringify(customSections));
+          refreshSectionDropdowns();
+        }
+        const remoteKey = settings.geminiApiKey || HARDCODED_GEMINI_API_KEY;
+        if (remoteKey) {
+          localStorage.setItem("gemini_api_key_vaypatrak", remoteKey);
+          const inp = document.getElementById("geminiApiKey");
+          if (inp && !inp.value) {
+            inp.value = remoteKey;
+          }
+        }
+      });
     }
 
     function listenToRecords() {
@@ -857,6 +1030,7 @@
         localStorage.setItem("vaypatrak_cache_v2", JSON.stringify(records));
         document.getElementById("dbStatus").textContent =
           "Firebase લાઈવ સિંક સક્રિય (" + new Date().toLocaleTimeString("en-GB") + ")";
+        refreshSectionDropdowns();
         renderTable();
       }, (error) => {
         document.getElementById("dbStatus").textContent = "Firebase વાંચવામાં ભૂલ: " + error.message;
@@ -867,6 +1041,7 @@
     function loadFromLocalFallback() {
       const saved = localStorage.getItem("vaypatrak_cache_v2");
       records = saved ? JSON.parse(saved) : [];
+      refreshSectionDropdowns();
       renderTable();
     }
 
@@ -938,9 +1113,9 @@
         return;
       }
 
-      const apiKey = document.getElementById("geminiApiKey").value.trim();
+      const apiKey = document.getElementById("geminiApiKey").value.trim() || HARDCODED_GEMINI_API_KEY;
       if (!apiKey) {
-        alert("ઓટો-સ્કેન માટે Gemini API Key જરૂરી છે. ઉપરના બોક્સમાં API Key મૂકો (અથવા નીચે '+ ખાલી રો ઉમેરો' વાપરો).");
+        alert("ઓટો-સ્કેન માટે Gemini API Key જરૂરી છે. ઉપરના બોક્સમાં API Key પેસ્ટ કરીને 'સેવ' દબાવો (એકવાર સેવ કર્યા પછી બધા ડિવાઇસમાં આપમેળે આવી જશે).");
         return;
       }
 
@@ -1244,9 +1419,14 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
       if (!rec) return;
 
       switchTab("Single");
+      if (rec.section && !getAllSections().includes(rec.section)) {
+        customSections.push(rec.section);
+      }
+      refreshSectionDropdowns(rec.section || DEFAULT_SECTIONS[0], "fSec");
+
       document.getElementById("editId").value = rec.id;
       document.getElementById("fGr").value = rec.grNo || "";
-      document.getElementById("fSec").value = rec.section || "Reg. No. 1 (જૂનું વયપત્રક)";
+      document.getElementById("fSec").value = rec.section || DEFAULT_SECTIONS[0];
       document.getElementById("fSurname").value = rec.surname || "";
       document.getElementById("fFirstName").value = rec.firstName || "";
       document.getElementById("fFatherName").value = rec.fatherName || "";
@@ -1458,14 +1638,10 @@ If any field is unclear or blank, keep it as "" so the user can edit it manually
         .join(" ");
       const docType = document.getElementById("docTypeSelect").value;
       const text =
-        `*ઝાણું પ્રાથમિક શાળા — ${docType}*
-` +
-        `GR No: ${selectedRecord.grNo}
-` +
-        `નામ: ${fullName}
-` +
-        `જન્મતારીખ: ${selectedRecord.dob}
-` +
+        `*ઝાણું પ્રાથમિક શાળા — ${docType}*\n` +
+        `GR No: ${selectedRecord.grNo}\n` +
+        `નામ: ${fullName}\n` +
+        `જન્મતારીખ: ${selectedRecord.dob}\n` +
         `રજિસ્ટર: ${selectedRecord.section || ""}`;
       window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
     }
