@@ -1447,8 +1447,16 @@
       "બાલવાટિકા - ધોરણ 8"
     ];
 
+    const PREFERRED_GEMINI_MODELS = [
+      "gemini-3.5-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-3-flash-preview",
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite"
+    ];
+
     let deferredInstallPrompt = null;
-    window.addEventListener("beforeinstallprompt", (e) => {
+    window.addEventListener("beforeinstallprompt", function (e) {
       e.preventDefault();
       deferredInstallPrompt = e;
       const btn = document.getElementById("installPwaBtn");
@@ -1464,8 +1472,8 @@
     }
 
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
       });
     }
 
@@ -1477,13 +1485,6 @@
     let records = [];
     let customSections = [];
     let selectedRecord = null;
-    const PREFERRED_GEMINI_MODELS = [
-      "gemini-3.5-flash",
-      "gemini-3.5-flash-lite",
-      "gemini-3-flash-preview",
-      "gemini-2.5-flash",
-      "gemini-2.5-flash-lite"
-    ];
     let activeGeminiModel = "gemini-3.5-flash";
     let pendingSinglePhotoBase64 = "";
     let batchPagePhotoBase64 = "";
@@ -1501,34 +1502,20 @@
     let recordsRefRef = null;
     let settingsRefRef = null;
 
-    try {
-      if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-      }
-      db = firebase.database();
-      db.ref("vaypatrakMasterSchools").on("value", (snapshot) => {
-        const val = snapshot.val() || {};
-        const list = Object.entries(val).map(([id, item]) => ({ id, ...item }));
-        const hasZanu = list.some(
-          (s) => s.id === ZANU_SEED_SCHOOL.id || String(s.email || "").trim().toLowerCase() === "ahm06zanu@gmail.com"
-        );
-        if (!hasZanu) {
-          list.unshift({ ...ZANU_SEED_SCHOOL });
-        }
-        registeredSchools = list;
-        localStorage.setItem("vaypatrak_master_schools", JSON.stringify(registeredSchools));
-        renderSchoolsRegistry();
-      });
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-      db.ref("vaypatrakSuperAdmin/secretPin").on("value", (snapshot) => {
-        const remotePin = snapshot.val();
-        if (remotePin) {
-          superAdminPin = String(remotePin);
-          localStorage.setItem("vaypatrak_super_admin_pin", superAdminPin);
-        }
-      });
-    } catch (err) {
-      console.error("Firebase init error:", err);
+    function escapeAttr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
     }
 
     function makeSchoolId(diseCode, email) {
@@ -1538,7 +1525,44 @@
       return "school_" + cleanEmail;
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
+    function initFirebase() {
+      try {
+        if (typeof firebase !== "undefined") {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+          }
+          db = firebase.database();
+
+          db.ref("vaypatrakMasterSchools").on("value", function (snapshot) {
+            const val = snapshot.val() || {};
+            const list = Object.entries(val).map(function (entry) {
+              return Object.assign({ id: entry[0] }, entry[1] || {});
+            });
+            const hasZanu = list.some(function (s) {
+              return s.id === ZANU_SEED_SCHOOL.id || String(s.email || "").trim().toLowerCase() === "ahm06zanu@gmail.com";
+            });
+            if (!hasZanu) {
+              list.unshift(Object.assign({}, ZANU_SEED_SCHOOL));
+            }
+            registeredSchools = list;
+            localStorage.setItem("vaypatrak_master_schools", JSON.stringify(registeredSchools));
+            renderSchoolsRegistry();
+          });
+
+          db.ref("vaypatrakSuperAdmin/secretPin").on("value", function (snapshot) {
+            const remotePin = snapshot.val();
+            if (remotePin) {
+              superAdminPin = String(remotePin);
+              localStorage.setItem("vaypatrak_super_admin_pin", superAdminPin);
+            }
+          });
+        }
+      } catch (err) {
+        console.error("Firebase init error:", err);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", function () {
       const cachedPin = localStorage.getItem("vaypatrak_super_admin_pin");
       if (cachedPin) superAdminPin = cachedPin;
 
@@ -1548,12 +1572,18 @@
           registeredSchools = JSON.parse(cachedSchools);
         } catch (_) {}
       }
-      if (!registeredSchools.some((s) => s.id === ZANU_SEED_SCHOOL.id)) {
-        registeredSchools.unshift({ ...ZANU_SEED_SCHOOL });
+      if (!Array.isArray(registeredSchools) || !registeredSchools.length) {
+        registeredSchools = [Object.assign({}, ZANU_SEED_SCHOOL)];
+      } else if (!registeredSchools.some(function (s) {
+        return s.id === ZANU_SEED_SCHOOL.id || String(s.email || "").trim().toLowerCase() === "ahm06zanu@gmail.com";
+      })) {
+        registeredSchools.unshift(Object.assign({}, ZANU_SEED_SCHOOL));
       }
 
       initDefaultScanColumns();
       renderBatchTable();
+      renderSchoolsRegistry();
+      initFirebase();
 
       const storedSession = localStorage.getItem("vaypatrak_logged_in_session");
       if (storedSession) {
@@ -1606,8 +1636,8 @@
     }
 
     async function submitPortalLogin() {
-      const email = document.getElementById("gateEmail").value.trim().toLowerCase();
-      const pin = document.getElementById("gatePin").value.trim();
+      const email = (document.getElementById("gateEmail").value || "").trim().toLowerCase();
+      const pin = (document.getElementById("gatePin").value || "").trim();
       document.getElementById("loginErrorMsg").style.display = "none";
 
       if (!email || !pin) {
@@ -1625,7 +1655,7 @@
           return;
         }
 
-        const zanu = registeredSchools.find((s) => s.id === ZANU_SEED_SCHOOL.id) || ZANU_SEED_SCHOOL;
+        const zanu = registeredSchools.find(function (s) { return s.id === ZANU_SEED_SCHOOL.id; }) || ZANU_SEED_SCHOOL;
         currentSession = {
           isSuperAdmin: true,
           schoolId: zanu.id,
@@ -1639,12 +1669,12 @@
         return;
       }
 
-      let matched = registeredSchools.find(
-        (s) => String(s.email || "").trim().toLowerCase() === email
-      );
+      let matched = registeredSchools.find(function (s) {
+        return String(s.email || "").trim().toLowerCase() === email;
+      });
 
       if (!matched && email === "ahm06zanu@gmail.com") {
-        matched = { ...ZANU_SEED_SCHOOL };
+        matched = Object.assign({}, ZANU_SEED_SCHOOL);
       }
 
       if (!matched) {
@@ -1728,7 +1758,7 @@
       alert("સુપર એડમિન સિક્રેટ PIN સફળતાપૂર્વક બદલાઈ ગયો છે.");
     }
 
-    function openOnboardingModal(schoolObj = null) {
+    function openOnboardingModal(schoolObj) {
       if (!currentSession || !currentSession.isSuperAdmin) {
         alert("ફક્ત સુપર એડમિન જ નવી શાળા ઉમેરી કે સુધારી શકે છે.");
         return;
@@ -1802,18 +1832,18 @@
       const isEditing = Boolean(document.getElementById("onbEditKey").value.trim());
       const schoolId = makeSchoolId(diseCode, email);
       const editKey = document.getElementById("onbEditKey").value.trim() || schoolId;
-      const existingItem = registeredSchools.find((s) => s.id === editKey);
+      const existingItem = registeredSchools.find(function (s) { return s.id === editKey; });
 
       const schoolPayload = {
-        diseCode,
-        pin,
-        schoolName,
-        crc,
-        taluka,
-        district,
-        email,
-        mobile,
-        expiryDate,
+        diseCode: diseCode,
+        pin: pin,
+        schoolName: schoolName,
+        crc: crc,
+        taluka: taluka,
+        district: district,
+        email: email,
+        mobile: mobile,
+        expiryDate: expiryDate,
         registers: existingItem && Array.isArray(existingItem.registers)
           ? existingItem.registers
           : ["વયપત્રક રજિસ્ટર"],
@@ -1821,12 +1851,11 @@
         updatedAt: Date.now()
       };
 
-      // Update local state immediately so mobile number & changes appear instantly
-      const localIdx = registeredSchools.findIndex((s) => s.id === editKey);
+      const localIdx = registeredSchools.findIndex(function (s) { return s.id === editKey; });
       if (localIdx >= 0) {
-        registeredSchools[localIdx] = { id: editKey, ...schoolPayload };
+        registeredSchools[localIdx] = Object.assign({ id: editKey }, schoolPayload);
       } else {
-        registeredSchools.push({ id: editKey, ...schoolPayload });
+        registeredSchools.push(Object.assign({ id: editKey }, schoolPayload));
       }
       localStorage.setItem("vaypatrak_master_schools", JSON.stringify(registeredSchools));
       renderSchoolsRegistry();
@@ -1845,8 +1874,8 @@
         currentSession = {
           isSuperAdmin: true,
           schoolId: editKey,
-          diseCode,
-          schoolName,
+          diseCode: diseCode,
+          schoolName: schoolName,
           schoolHeading: schoolName + (taluka ? ", તા. " + taluka : "") + (district ? ", જિ. " + district : "") + " (DISE: " + diseCode + ")",
           email: (currentSession && currentSession.email) || SUPER_ADMIN_EMAIL
         };
@@ -1865,12 +1894,12 @@
     }
 
     function editSchoolById(id) {
-      const found = registeredSchools.find((s) => s.id === id);
+      const found = registeredSchools.find(function (s) { return s.id === id; });
       if (found) openOnboardingModal(found);
     }
 
     async function toggleSchoolStatus(id) {
-      const found = registeredSchools.find((s) => s.id === id);
+      const found = registeredSchools.find(function (s) { return s.id === id; });
       if (!found) return;
       const nextStatus = found.status === "Active" ? "Paused" : "Active";
       if (db) {
@@ -1883,33 +1912,33 @@
     }
 
     async function deleteSchoolById(id) {
-      const found = registeredSchools.find((s) => s.id === id);
+      const found = registeredSchools.find(function (s) { return s.id === id; });
       if (!found) return;
       if (!confirm("શું તમે " + found.schoolName + " (" + found.diseCode + ") ને રજિસ્ટરમાંથી દૂર કરવા માંગો છો?")) return;
       if (db) {
         await db.ref("vaypatrakMasterSchools/" + id).remove();
       } else {
-        registeredSchools = registeredSchools.filter((s) => s.id !== id);
+        registeredSchools = registeredSchools.filter(function (s) { return s.id !== id; });
         localStorage.setItem("vaypatrak_master_schools", JSON.stringify(registeredSchools));
         renderSchoolsRegistry();
       }
     }
 
     function copySchoolDetails(id) {
-      const s = registeredSchools.find((x) => x.id === id);
+      const s = registeredSchools.find(function (x) { return x.id === id; });
       if (!s) return;
       const info = "શાળા: " + s.schoolName + " | DISE: " + s.diseCode + " | Email: " + s.email + " | PIN: " + s.pin + " | Expiry: " + s.expiryDate;
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(info).then(() => {
+        navigator.clipboard.writeText(info).then(function () {
           alert("શાળાની વિગતો કોપી થઈ ગઈ છે:\n" + info);
-        }).catch(() => alert(info));
+        }).catch(function () { alert(info); });
       } else {
         alert(info);
       }
     }
 
     function shareSchoolWhatsApp(id) {
-      const s = registeredSchools.find((x) => x.id === id);
+      const s = registeredSchools.find(function (x) { return x.id === id; });
       if (!s) return;
       const text =
         "*વયપત્રક પોર્ટલ — શાળા લોગીન વિગત*\n" +
@@ -1934,12 +1963,12 @@
       if (!newDate) return;
       if (db) {
         const updates = {};
-        registeredSchools.forEach((s) => {
+        registeredSchools.forEach(function (s) {
           updates["vaypatrakMasterSchools/" + s.id + "/expiryDate"] = newDate;
         });
         await db.ref().update(updates);
       } else {
-        registeredSchools.forEach((s) => { s.expiryDate = newDate; });
+        registeredSchools.forEach(function (s) { s.expiryDate = newDate; });
         localStorage.setItem("vaypatrak_master_schools", JSON.stringify(registeredSchools));
         renderSchoolsRegistry();
       }
@@ -1949,24 +1978,28 @@
 
     function downloadSchoolsCSV() {
       const headers = ["ક્રમ", "DISE કોડ", "શાળાનું નામ", "મંજૂર રજિસ્ટર", "સિક્રેટ PIN", "ઈમેઈલ", "CRC", "તાલુકો", "જિલ્લો", "મોબાઈલ", "સ્થિતિ", "એક્સપાયરી"];
-      const rows = registeredSchools.map((s, idx) => [
-        idx + 1,
-        s.diseCode || "",
-        s.schoolName || "",
-        Array.isArray(s.registers) ? s.registers.join(" / ") : (s.registers || ""),
-        s.pin || "",
-        s.email || "",
-        s.crc || "",
-        s.taluka || "",
-        s.district || "",
-        s.mobile || "",
-        s.status || "Active",
-        s.expiryDate || ""
-      ]);
-      const csvContent = [headers, ...rows]
-        .map((r) => r.map((cell) => '"' + String(cell).replace(/"/g, '""') + '"').join(","))
-        .join("\n");
-      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+      const rows = registeredSchools.map(function (s, idx) {
+        return [
+          idx + 1,
+          s.diseCode || "",
+          s.schoolName || "",
+          Array.isArray(s.registers) ? s.registers.join(" / ") : (s.registers || ""),
+          s.pin || "",
+          s.email || "",
+          s.crc || "",
+          s.taluka || "",
+          s.district || "",
+          s.mobile || "",
+          s.status || "Active",
+          s.expiryDate || ""
+        ];
+      });
+      const csvLines = [headers].concat(rows).map(function (r) {
+        return r.map(function (cell) {
+          return '"' + String(cell).replace(/"/g, '""') + '"';
+        }).join(",");
+      });
+      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1980,8 +2013,8 @@
       const countEl = document.getElementById("schoolRegistryCount");
       if (!tbody) return;
 
-      const q = (document.getElementById("schoolSearchInput")?.value || "").trim().toLowerCase();
-      const filtered = registeredSchools.filter((s) => {
+      const q = ((document.getElementById("schoolSearchInput") && document.getElementById("schoolSearchInput").value) || "").trim().toLowerCase();
+      const filtered = registeredSchools.filter(function (s) {
         const regText = Array.isArray(s.registers) ? s.registers.join(" ") : (s.registers || "");
         const blob = (s.diseCode + " " + s.schoolName + " " + regText + " " + s.pin + " " + s.email + " " + s.crc + " " + s.taluka).toLowerCase();
         return !q || blob.includes(q);
@@ -1995,9 +2028,9 @@
       }
 
       tbody.innerHTML = filtered
-        .map((s, idx) => {
-          const regs = Array.isArray(s.registers) ? s.registers : String(s.registers || "").split(",").map((x) => x.trim()).filter(Boolean);
-          const regBadges = regs.map((r) => '<span class="register-badge">' + escapeHtml(r) + '</span>').join(" ");
+        .map(function (s, idx) {
+          const regs = Array.isArray(s.registers) ? s.registers : String(s.registers || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+          const regBadges = regs.map(function (r) { return '<span class="register-badge">' + escapeHtml(r) + '</span>'; }).join(" ");
           const isPaused = s.status === "Paused";
           const statusHtml = isPaused
             ? '<span class="status-pill-paused">Paused</span>'
@@ -2059,23 +2092,23 @@
     }
 
     function getAllSections() {
-      const merged = [...DEFAULT_SECTIONS];
-      customSections.forEach((s) => {
+      const merged = DEFAULT_SECTIONS.slice();
+      customSections.forEach(function (s) {
         if (s && !merged.includes(s)) merged.push(s);
       });
-      records.forEach((r) => {
+      records.forEach(function (r) {
         if (r.section && !merged.includes(r.section)) merged.push(r.section);
       });
       return merged;
     }
 
-    function refreshSectionDropdowns(selectValueToSet = null, targetId = null) {
+    function refreshSectionDropdowns(selectValueToSet, targetId) {
       const allSecs = getAllSections();
-      document.querySelectorAll("select.section-dropdown").forEach((sel) => {
+      document.querySelectorAll("select.section-dropdown").forEach(function (sel) {
         const prevVal = (targetId && sel.id === targetId && selectValueToSet) ? selectValueToSet : sel.value;
         const isSearch = sel.id === "searchSection";
         let html = isSearch ? '<option value="">બધા સેક્શન</option>' : "";
-        allSecs.forEach((sec) => {
+        allSecs.forEach(function (sec) {
           html += '<option value="' + escapeAttr(sec) + '">' + escapeHtml(sec) + '</option>';
         });
         sel.innerHTML = html;
@@ -2089,10 +2122,10 @@
       if (customSections.length) {
         box.style.display = "block";
         chipsDiv.innerHTML = customSections
-          .map((sec, i) =>
-            '<span class="sec-chip"><span>' + escapeHtml(sec) + '</span>' +
-            '<button type="button" title="દૂર કરો" onclick="removeCustomSection(' + i + ')">✕</button></span>'
-          )
+          .map(function (sec, i) {
+            return '<span class="sec-chip"><span>' + escapeHtml(sec) + '</span>' +
+              '<button type="button" title="દૂર કરો" onclick="removeCustomSection(' + i + ')">✕</button></span>';
+          })
           .join("");
       } else {
         box.style.display = "none";
@@ -2137,7 +2170,7 @@
         try {
           await db.ref("vaypatrakPortals/" + currentSession.schoolId + "/settings/geminiApiKey").set(val);
           document.getElementById("batchStatus").textContent =
-            '"' + currentSession.schoolName + '" ની Gemini API Key સેવ થઈ ગઈ છે — માત્ર આ જ શાળાના બધા ડિવાઇસમાં સિંક થશે.';
+            '"' + currentSession.schoolName + '" ની API Key સેવ થઈ ગઈ છે — માત્ર આ જ શાળાના બધા ડિવાઇસમાં સિંક થશે.';
         } catch (err) {
           document.getElementById("batchStatus").textContent = "API Key આ ડિવાઇસમાં સેવ થઈ છે (" + err.message + ")";
         }
@@ -2145,7 +2178,7 @@
     }
 
     function toggleOcrEngineFields() {
-      const eng = document.getElementById("ocrEngineSelect")?.value || "gemini";
+      const eng = (document.getElementById("ocrEngineSelect") && document.getElementById("ocrEngineSelect").value) || "gemini";
       const gemBox = document.getElementById("geminiKeyFieldBox");
       const bodhanBox = document.getElementById("bodhanBaseUrlBox");
       const bhashBox = document.getElementById("bhashiniConfigBox");
@@ -2160,16 +2193,16 @@
 
     async function saveOcrEngineConfigs() {
       const cfg = {
-        engine: document.getElementById("ocrEngineSelect")?.value || "gemini",
-        bodhanBaseUrl: (document.getElementById("bodhanBaseUrl")?.value || "https://api.bodhan.ai/v1/chat/completions").trim(),
-        bhashiniUserId: (document.getElementById("bhashiniUserId")?.value || "").trim(),
-        bhashiniApiKey: (document.getElementById("bhashiniApiKey")?.value || "").trim(),
-        bhashiniServiceId: (document.getElementById("bhashiniServiceId")?.value || "bhashini/iiith-ocr-sceneText-all").trim(),
-        bhashiniCallbackUrl: (document.getElementById("bhashiniCallbackUrl")?.value || "").trim(),
-        indicOcrEndpoint: (document.getElementById("indicOcrEndpoint")?.value || "").trim(),
-        indicOcrToken: (document.getElementById("indicOcrToken")?.value || "").trim()
+        engine: (document.getElementById("ocrEngineSelect") && document.getElementById("ocrEngineSelect").value) || "gemini",
+        bodhanBaseUrl: ((document.getElementById("bodhanBaseUrl") && document.getElementById("bodhanBaseUrl").value) || "https://api.bodhan.ai/v1/chat/completions").trim(),
+        bhashiniUserId: ((document.getElementById("bhashiniUserId") && document.getElementById("bhashiniUserId").value) || "").trim(),
+        bhashiniApiKey: ((document.getElementById("bhashiniApiKey") && document.getElementById("bhashiniApiKey").value) || "").trim(),
+        bhashiniServiceId: ((document.getElementById("bhashiniServiceId") && document.getElementById("bhashiniServiceId").value) || "bhashini/iiith-ocr-sceneText-all").trim(),
+        bhashiniCallbackUrl: ((document.getElementById("bhashiniCallbackUrl") && document.getElementById("bhashiniCallbackUrl").value) || "").trim(),
+        indicOcrEndpoint: ((document.getElementById("indicOcrEndpoint") && document.getElementById("indicOcrEndpoint").value) || "").trim(),
+        indicOcrToken: ((document.getElementById("indicOcrToken") && document.getElementById("indicOcrToken").value) || "").trim()
       };
-      const sid = currentSession?.schoolId || "default";
+      const sid = (currentSession && currentSession.schoolId) || "default";
       localStorage.setItem("vaypatrak_ocr_cfg_" + sid, JSON.stringify(cfg));
       if (db && currentSession) {
         try {
@@ -2180,7 +2213,7 @@
     }
 
     function switchTab(tabName) {
-      ["Search", "Scan", "Single", "Schools"].forEach((t) => {
+      ["Search", "Scan", "Single", "Schools"].forEach(function (t) {
         const btn = document.getElementById("tabBtn" + t);
         const panel = document.getElementById("panel" + t);
         if (btn) btn.classList.toggle("active", t === tabName);
@@ -2210,6 +2243,7 @@
       const engSel = document.getElementById("ocrEngineSelect");
       if (engSel) engSel.value = savedEng;
       toggleOcrEngineFields();
+
       try {
         const savedOcrCfg = JSON.parse(localStorage.getItem("vaypatrak_ocr_cfg_" + currentSession.schoolId) || "{}");
         if (savedOcrCfg.bhashiniUserId && document.getElementById("bhashiniUserId")) document.getElementById("bhashiniUserId").value = savedOcrCfg.bhashiniUserId;
@@ -2227,7 +2261,7 @@
       }
 
       settingsRefRef = db.ref("vaypatrakPortals/" + currentSession.schoolId + "/settings");
-      settingsRefRef.on("value", (snapshot) => {
+      settingsRefRef.on("value", function (snapshot) {
         const settings = snapshot.val() || {};
         if (Array.isArray(settings.customSections)) {
           customSections = settings.customSections;
@@ -2243,15 +2277,17 @@
 
       recordsRefRef = db.ref("vaypatrakPortals/" + currentSession.schoolId + "/records");
       document.getElementById("dbStatus").textContent = '"' + currentSession.schoolName + '" નો ડેટા લોડ થઈ રહ્યો છે...';
-      recordsRefRef.on("value", (snapshot) => {
+      recordsRefRef.on("value", function (snapshot) {
         const val = snapshot.val() || {};
-        records = Object.entries(val).map(([id, item]) => ({ id, ...item }));
+        records = Object.entries(val).map(function (entry) {
+          return Object.assign({ id: entry[0] }, entry[1] || {});
+        });
         localStorage.setItem(getSchoolCacheKey(), JSON.stringify(records));
         document.getElementById("dbStatus").textContent =
           "Firebase લાઈવ સિંક (" + currentSession.schoolName + ") — " + new Date().toLocaleTimeString("en-GB");
         refreshSectionDropdowns();
         renderTable();
-      }, (error) => {
+      }, function (error) {
         document.getElementById("dbStatus").textContent = "Firebase વાંચવામાં ભૂલ: " + error.message;
         loadFromLocalFallback();
       });
@@ -2268,8 +2304,10 @@
       localStorage.setItem(getSchoolCacheKey(), JSON.stringify(records));
     }
 
-    function compressImageFile(file, maxWidth = 2400, quality = 0.90) {
-      return new Promise((resolve, reject) => {
+    function compressImageFile(file, maxWidth, quality) {
+      maxWidth = maxWidth || 2400;
+      quality = quality || 0.90;
+      return new Promise(function (resolve, reject) {
         const reader = new FileReader();
         reader.onload = function (e) {
           const img = new Image();
@@ -2287,8 +2325,8 @@
             ctx.drawImage(img, 0, 0, width, height);
             resolve({
               dataUrl: canvas.toDataURL("image/jpeg", quality),
-              width,
-              height
+              width: width,
+              height: height
             });
           };
           img.onerror = reject;
@@ -2327,7 +2365,7 @@
       imgEl.onload = function () {
         cropperInstance = new Cropper(imgEl, {
           viewMode: 1,
-          dragMode: 'none',
+          dragMode: "none",
           autoCropArea: 0.92,
           restore: false,
           guides: true,
@@ -2416,7 +2454,7 @@
       const file = event.target.files[0];
       if (!file) return;
       document.getElementById("batchStatus").textContent = "ફોટો તૈયાર કરવામાં આવી રહ્યો છે...";
-      const res = await compressImageFile(file, 1600, 0.82);
+      const res = await compressImageFile(file, 2200, 0.88);
       batchPagePhotoBase64 = res.dataUrl;
       batchRotation = 0;
 
@@ -2458,59 +2496,40 @@
       return null;
     }
 
-    async function extractSidePageFromPhoto(side) {
-      const targetPhoto = side === "left" ? leftPagePhotoBase64 : rightPagePhotoBase64;
-      if (!targetPhoto) {
-        alert(side === "left"
-          ? "કૃપા કરીને પહેલા '📷 ડાબું પાનું સ્કેન કરો' પર ક્લિક કરીને ફોટો લો."
-          : "કૃપા કરીને પહેલા '📷 જમણું પાનું સ્કેન કરો' પર ક્લિક કરીને ફોટો લો.");
+    async function extractAllRowsFromPhoto() {
+      if (!batchPagePhotoBase64) {
+        alert("કૃપા કરીને પહેલા '📷 1. મોબાઈલથી પાનું સ્કેન કરો' પર ક્લિક કરીને ફોટો લો.");
         return;
       }
 
-      const selectedEngine = document.getElementById("ocrEngineSelect")?.value || "bhashini";
+      const selectedEngine = (document.getElementById("ocrEngineSelect") && document.getElementById("ocrEngineSelect").value) || "gemini";
       const apiKey = document.getElementById("geminiApiKey").value.trim() || localStorage.getItem(getSchoolApiKeyLocalStorageKey()) || "";
       if (selectedEngine === "gemini" && !apiKey) {
-        alert('"' + currentSession.schoolName + '" માટે Gemini API Key સેટ કરેલ નથી. કૃપા કરીને API Key પેસ્ટ કરીને \'સેવ\' દબાવો.');
+        alert('"' + currentSession.schoolName + '" માટે API Key સેટ કરેલ નથી. કૃપા કરીને API Key પેસ્ટ કરીને \'સેવ\' દબાવો.');
         return;
       }
 
-      const btn = document.getElementById(side === "left" ? "btnExtractLeft" : "btnExtractRight");
+      const btn = document.getElementById("btnAutoExtract");
       const origBtnText = btn.textContent;
       btn.disabled = true;
-      btn.textContent = "⏳ AI " + (side === "left" ? "ડાબું" : "જમણું") + " પાનું વાંચી રહ્યું છે...";
+      btn.textContent = "⏳ AI પાનાની કૉલમો અને માહિતી વાંચી રહ્યું છે...";
       document.getElementById("batchStatus").textContent =
-        (side === "left" ? "ડાબા" : "જમણા") + " પાનાની કૉલમ હેડર અને વિદ્યાર્થીઓની વિગતો ઓળખવામાં આવી રહી છે...";
+        "ફોટામાં રહેલા બધા કૉલમ હેડર અને વિદ્યાર્થીઓની વિગતો ઓળખવામાં આવી રહી છે...";
 
-      // Built-in Gujarati Kakko, Barakhadi & Digit Lookup Engine for Handwritten OCR Calibration
       const GUJARATI_KAKKO_BARAKHADI_ENGINE = {
-        vowels: "અ આ ઇ ઈ ઉ ઊ ઋ એ ઐ ઓ ઔ અં અઃ",
         consonants: "ક ખ ગ ઘ ઙ ચ છ જ ઝ ઞ ટ ઠ ડ ઢ ણ ત થ દ ધ ન પ ફ બ ભ મ ય ર લ વ શ ષ સ હ ળ ક્ષ જ્ઞ",
         matras: "ા (કા), િ (કિ), ી (કી), ુ (કુ), ૂ (કૂ), ૃ (કૃ), ે (કે), ૈ (કૈ), ો (કો), ૌ (કૌ), ં (કં), ઃ (કઃ), ્ (જોડાક્ષર)",
-        barakhadiSamples:
-          "ક કા કિ કી કુ કૂ કે કૈ કો કૌ કં કઃ | ખ ખા ખિ ખી ખુ ખૂ ખે ખૈ ખો ખૌ ખં ખઃ | ગ ગા ગિ ગી ગુ ગૂ ગે ગૈ ગો ગૌ ગં ગઃ | " +
-          "ચ ચા ચિ ચી ચુ ચૂ ચે ચૈ ચો ચૌ ચં ચઃ | જ જા જિ જી જુ જૂ જે જૈ જો જૌ જં જઃ | ટ ટા ટિ ટી ટુ ટૂ ટે ટૈ ટો ટૌ ટં ટઃ | " +
-          "ડ ડા ડિ ડી ડુ ડૂ ડે ડૈ ડો ડૌ ડં ડઃ | ણ ણા ણિ ણી ણુ ણૂ ણે ણૈ ણો ણૌ ણં ણઃ | ત તા તિ તી તુ તૂ તે તૈ તો તૌ તં તઃ | " +
-          "દ દા દિ દી દુ દૂ દે દૈ દો દૌ દં દઃ | ધ ધા ધિ ધી ધુ ધૂ ધે ધૈ ધો ધૌ ધં ધઃ | ન ના નિ ની નુ નૂ ને નૈ નો નૌ નં નઃ | " +
-          "પ પા પિ પી પુ પૂ પે પૈ પો પૌ પં પઃ | ભ ભા ભિ ભી ભુ ભૂ ભે ભૈ ભો ભૌ ભં ભઃ | મ મા મિ મી મુ મૂ મે મૈ મો મૌ મં મઃ | " +
-          "ય યા યિ યી યુ યૂ યે યૈ યો યૌ યં યઃ | ર રા રિ રી રુ રૂ રે રૈ રો રૌ રં રઃ | લ લા લિ લી લુ લૂ લે લૈ લો લૌ લં લઃ | " +
-          "વ વા વિ વી વુ વૂ વે વૈ વો વૌ વં વઃ | શ શા શિ શી શુ શૂ શે શૈ શો શૌ શં શઃ | સ સા સિ સી સુ સૂ સે સૈ સો સૌ સં સઃ | " +
-          "હ હા હિ હી હુ હૂ હે હૈ હો હૌ હં હઃ | ળ ળા ળિ ળી ળુ ળૂ ળે ળૈ ળો ળૌ ળં ળઃ",
-        digitsMap: { "૦": "0", "૧": "1", "૨": "2", "૩": "3", "૪": "4", "૫": "5", "૬": "6", "૭": "7", "૮": "8", "૯": "9" },
-        confusablePairs:
-          "Handwriting stroke disambiguation rules: " +
-          "Distinguish ભ vs મ (ભ has top loop/curve on left), ઘ vs ધ (ધ has top horizontal bar/loop), " +
-          "પ vs ય vs ષ, વ vs બ (બ has inner diagonal stroke), ર vs સ (સ has right vertical stem joined by bar), " +
-          "ટ vs ઢ vs ઠ, ડ vs ઇ vs હ, ણ vs ળ, ખ vs ર+વ. " +
-          "Pay special attention to matras (િ vs ી, ુ vs ૂ, ે vs ૈ, ો vs ૌ) and anusvara (ં) on names ending in -ભાઈ, -બેન, -સિંહ, -કુમાર, -લાલ, -દાસ."
+        digitsMap: { "૦": "0", "૧": "1", "૨": "2", "૩": "3", "૪": "4", "૫": "5", "૬": "6", "૭": "7", "૮": "8", "૯": "9" }
       };
 
       function normalizeGujaratiDigitsInText(str) {
-        return String(str || "").replace(/[૦-૯]/g, (d) => GUJARATI_KAKKO_BARAKHADI_ENGINE.digitsMap[d] || d);
+        return String(str || "").replace(/[૦-૯]/g, function (d) {
+          return GUJARATI_KAKKO_BARAKHADI_ENGINE.digitsMap[d] || d;
+        });
       }
 
-      // Image Enhancement Trick: Generate high-contrast ink-boosted grayscale version so faint pen strokes stand out clearly
       function createInkEnhancedBase64(dataUrl) {
-        return new Promise((resolve) => {
+        return new Promise(function (resolve) {
           const img = new Image();
           img.onload = function () {
             const canvas = document.createElement("canvas");
@@ -2520,7 +2539,6 @@
             ctx.drawImage(img, 0, 0);
             const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
             const d = imgData.data;
-            // Find luminance range for adaptive contrast stretch
             let minL = 255, maxL = 0;
             for (let i = 0; i < d.length; i += 16) {
               const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
@@ -2531,7 +2549,6 @@
             for (let i = 0; i < d.length; i += 4) {
               const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
               let norm = ((lum - minL) / span) * 255;
-              // Gamma/S-curve boost to darken pen ink and brighten paper background
               norm = norm < 145 ? norm * 0.68 : Math.min(255, norm * 1.12 + 12);
               const val = Math.max(0, Math.min(255, Math.round(norm)));
               d[i] = val;
@@ -2541,31 +2558,20 @@
             ctx.putImageData(imgData, 0, 0);
             resolve(canvas.toDataURL("image/jpeg", 0.92).split(",")[1]);
           };
-          img.onerror = () => resolve(dataUrl.split(",")[1]);
+          img.onerror = function () { resolve(dataUrl.split(",")[1]); };
           img.src = dataUrl;
         });
       }
 
-      const base64Original = targetPhoto.split(",")[1];
-      const base64Enhanced = await createInkEnhancedBase64(targetPhoto);
+      const base64Original = batchPagePhotoBase64.split(",")[1];
+      const base64Enhanced = await createInkEnhancedBase64(batchPagePhotoBase64);
 
       const promptText =
-        'You are a specialized Gujarati Handwritten School General Register (વયપત્રક / જનરલ રજિસ્ટર) OCR Engine.\n' +
-        'You are given TWO images of the EXACT SAME register page: Image 1 is the original photo, and Image 2 is an ink-enhanced high-contrast grayscale version to help you read faint handwriting accurately.\n' +
-        'Use the built-in Gujarati Kakko & Barakhadi character table below to decode every handwritten akshar stroke-by-stroke:\n' +
-        '- Vowels (સ્વર): ' + GUJARATI_KAKKO_BARAKHADI_ENGINE.vowels + '\n' +
-        '- Consonants (વ્યંજન / કક્કો): ' + GUJARATI_KAKKO_BARAKHADI_ENGINE.consonants + '\n' +
-        '- Matras (માત્રા): ' + GUJARATI_KAKKO_BARAKHADI_ENGINE.matras + '\n' +
-        '- Barakhadi (બારાક્ષરી): ' + GUJARATI_KAKKO_BARAKHADI_ENGINE.barakhadiSamples + '\n' +
-        '- ' + GUJARATI_KAKKO_BARAKHADI_ENGINE.confusablePairs + '\n\n' +
-        'CRITICAL ANTI-HALLUCINATION RULES:\n' +
-        '1. Read ONLY the actual handwritten words written in each cell of THIS photo. NEVER substitute common placeholder names or invent names that are not written on the paper.\n' +
-        '2. Notice how Gujarati registers often stack 2 or 3 lines inside a single cell (for example: Line 1 = Surname/અટક, Line 2 = Student Name/વિદ્યાર્થીનું નામ, Line 3 = Father Name/પિતાનું નામ, or vice versa). Read ALL stacked lines inside each cell carefully!\n' +
-        '3. Detect ALL column headers across the top of the register in exact left-to-right order in clear Gujarati.\n' +
-        '4. Extract EVERY student entry row visible in the photo (skip school statistical summary rows like "કુમાર / કન્યા / કુલ" totals).\n' +
-        '5. Convert Gujarati digits (૦૧૨૩૪૫૬૭૮૯) in GR numbers and dates (dd/mm/yyyy) into English digits (0123456789), while keeping all Gujarati names, castes, villages, and remarks in pure Gujarati script.\n' +
-        '6. Return ONLY a valid JSON object (no markdown, no explanation) with this exact schema:\n' +
-        '{"columns":[{"title":"Gujarati Column Header","stdKey":"grNo|surname|firstName|fatherName|motherName|caste|dob|birthPlace|admissionDate|admissionStd|leavingDate|leavingStd|uid|remark|null","isNum":false}],"rows":[["cell 0","cell 1"]]}';
+        "You are a specialized Gujarati Handwritten School General Register (વયપત્રક / જનરલ રજિસ્ટર) OCR Engine.\n" +
+        "Read ONLY the actual handwritten words/digits in this photo. Never invent names.\n" +
+        "Gujarati Kakko: " + GUJARATI_KAKKO_BARAKHADI_ENGINE.consonants + "\n" +
+        "Matras: " + GUJARATI_KAKKO_BARAKHADI_ENGINE.matras + "\n" +
+        'Return ONLY valid JSON: {"columns":[{"title":"Gujarati Header","stdKey":"grNo|surname|firstName|fatherName|motherName|caste|dob|birthPlace|admissionDate|admissionStd|leavingDate|leavingStd|uid|remark|null","isNum":false}],"rows":[["cell 0","cell 1"]]}';
 
       async function resolveActiveGeminiModel(key) {
         try {
@@ -2573,15 +2579,12 @@
           if (listRes.ok) {
             const listJson = await listRes.json();
             const available = (listJson.models || [])
-              .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
-              .map((m) => String(m.name || "").replace(/^models\//, ""));
-
-            for (const pref of PREFERRED_GEMINI_MODELS) {
-              if (available.includes(pref)) return pref;
+              .filter(function (m) { return Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"); })
+              .map(function (m) { return String(m.name || "").replace(/^models\//, ""); });
+            for (let i = 0; i < PREFERRED_GEMINI_MODELS.length; i++) {
+              if (available.includes(PREFERRED_GEMINI_MODELS[i])) return PREFERRED_GEMINI_MODELS[i];
             }
-            const nonLiteFlash = available.find((name) => name.includes("flash") && !name.includes("lite"));
-            if (nonLiteFlash) return nonLiteFlash;
-            const flashMatch = available.find((name) => name.includes("flash"));
+            const flashMatch = available.find(function (name) { return name.includes("flash"); });
             if (flashMatch) return flashMatch;
             if (available.length) return available[0];
           }
@@ -2590,14 +2593,15 @@
       }
 
       async function callBodhanGateway(key) {
-        let gatewayUrl = (document.getElementById("bodhanBaseUrl")?.value || "https://api.bodhan.ai/v1/chat/completions").trim();
+        let gatewayUrl = ((document.getElementById("bodhanBaseUrl") && document.getElementById("bodhanBaseUrl").value) || "https://api.bodhan.ai/v1/chat/completions").trim();
         if (gatewayUrl && !gatewayUrl.endsWith("/chat/completions") && !gatewayUrl.endsWith("/responses")) {
           gatewayUrl = gatewayUrl.replace(/\/+$/, "") + "/v1/chat/completions";
         }
         const candidates = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash", "gpt-4o-mini"];
         let lastErr = null;
 
-        for (const modelName of candidates) {
+        for (let i = 0; i < candidates.length; i++) {
+          const modelName = candidates[i];
           const res = await fetch(gatewayUrl, {
             method: "POST",
             headers: {
@@ -2622,12 +2626,10 @@
           const json = await res.json();
           if (res.ok) {
             activeGeminiModel = "Bodhan.AI (" + modelName + ")";
-            const contentText = json?.choices?.[0]?.message?.content || json?.output_text || "{}";
-            return {
-              candidates: [{ content: { parts: [{ text: contentText }] } }]
-            };
+            const contentText = (json && json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content) || json.output_text || "{}";
+            return { candidates: [{ content: { parts: [{ text: contentText }] } }] };
           }
-          lastErr = new Error(json.error?.message || json.message || "Bodhan.AI Gateway Error");
+          lastErr = new Error((json && json.error && json.error.message) || json.message || "Bodhan.AI Gateway Error");
         }
         throw lastErr || new Error("Bodhan.AI Gateway પરથી પ્રતિભાવ મળ્યો નથી.");
       }
@@ -2637,10 +2639,13 @@
           return await callBodhanGateway(String(key).trim());
         }
         activeGeminiModel = await resolveActiveGeminiModel(key);
-        const candidates = [activeGeminiModel, ...PREFERRED_GEMINI_MODELS].filter((v, i, a) => v && a.indexOf(v) === i);
+        const candidates = [activeGeminiModel].concat(PREFERRED_GEMINI_MODELS).filter(function (v, i, a) {
+          return v && a.indexOf(v) === i;
+        });
         let lastErr = null;
 
-        for (const modelName of candidates) {
+        for (let i = 0; i < candidates.length; i++) {
+          const modelName = candidates[i];
           const res = await fetch(
             "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent?key=" + encodeURIComponent(key),
             {
@@ -2663,15 +2668,14 @@
             activeGeminiModel = modelName;
             return json;
           }
-          lastErr = new Error(json.error?.message || "API Error");
-          const errMsg = String(json.error?.message || "");
+          lastErr = new Error((json && json.error && json.error.message) || "API Error");
+          const errMsg = String((json && json.error && json.error.message) || "");
           const msgLower = errMsg.toLowerCase();
           const suggestedMatch = errMsg.match(/models\/([a-zA-Z0-9._-]+)/);
           if (suggestedMatch && suggestedMatch[1] && !candidates.includes(suggestedMatch[1])) {
             candidates.push(suggestedMatch[1]);
           }
-          const isModelAvailabilityIssue = res.status === 404 || msgLower.includes("no longer available") || msgLower.includes("not found");
-          if (!isModelAvailabilityIssue) {
+          if (!(res.status === 404 || msgLower.includes("no longer available") || msgLower.includes("not found"))) {
             throw lastErr;
           }
         }
@@ -2679,106 +2683,59 @@
       }
 
       function parseRowsFromPlainOcrText(rawText) {
-        const lines = String(rawText || "")
-          .split(/
-?
-/)
-          .map((l) => l.trim())
-          .filter(Boolean);
-        const cols = [
-          { title: "પૂર્ણ વિગત / લાઈન", stdKey: "remark", isNum: false }
-        ];
-        const rows = lines.map((line) => [line]);
-        return { columns: cols, rows };
+        const lines = String(rawText || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        return {
+          columns: [{ title: "પૂર્ણ વિગત / લાઈન", stdKey: "remark", isNum: false }],
+          rows: lines.map(function (line) { return [line]; })
+        };
       }
 
       async function callBhashiniOcr(b64Img) {
-        const userId = (document.getElementById("bhashiniUserId")?.value || "").trim();
-        const ulcaKey = (document.getElementById("bhashiniApiKey")?.value || "").trim();
-        const serviceId = (document.getElementById("bhashiniServiceId")?.value || "bhashini/iiith-ocr-sceneText-all").trim();
-        const url = (document.getElementById("bhashiniCallbackUrl")?.value || "https://dhruva-api.bhashini.gov.in/services/inference/ocr").trim();
+        const userId = ((document.getElementById("bhashiniUserId") && document.getElementById("bhashiniUserId").value) || "").trim();
+        const ulcaKey = ((document.getElementById("bhashiniApiKey") && document.getElementById("bhashiniApiKey").value) || "").trim();
+        const serviceId = ((document.getElementById("bhashiniServiceId") && document.getElementById("bhashiniServiceId").value) || "bhashini/iiith-ocr-sceneText-all").trim();
+        const url = ((document.getElementById("bhashiniCallbackUrl") && document.getElementById("bhashiniCallbackUrl").value) || "https://dhruva-api.bhashini.gov.in/services/inference/ocr").trim();
+        if (!ulcaKey) throw new Error("Bhashini OCR માટે ULCA Inference API Key દાખલ કરો.");
 
-        if (!ulcaKey) {
-          throw new Error("Bhashini OCR માટે ULCA Inference API Key દાખલ કરો (અથવા OCR એન્જિનમાં Gemini Vision પસંદ કરો).");
-        }
-
-        const headers = {
-          "Content-Type": "application/json",
-          "Authorization": ulcaKey
-        };
+        const headers = { "Content-Type": "application/json", "Authorization": ulcaKey };
         if (userId) headers["userID"] = userId;
-
-        const payload = {
-          pipelineTasks: [
-            {
-              taskType: "ocr",
-              config: {
-                language: { sourceLanguage: "gu" },
-                serviceId: serviceId
-              }
-            }
-          ],
-          inputData: {
-            image: [{ imageContent: b64Img }]
-          }
-        };
 
         const res = await fetch(url, {
           method: "POST",
-          headers,
-          body: JSON.stringify(payload)
+          headers: headers,
+          body: JSON.stringify({
+            pipelineTasks: [{ taskType: "ocr", config: { language: { sourceLanguage: "gu" }, serviceId: serviceId } }],
+            inputData: { image: [{ imageContent: b64Img }] }
+          })
         });
         const json = await res.json();
-        if (!res.ok) {
-          throw new Error(json.message || json.error || "Bhashini OCR API Error");
-        }
-
-        const extractedText =
-          json?.pipelineResponse?.[0]?.output?.[0]?.source ||
-          json?.output?.[0]?.source ||
-          json?.text ||
-          "";
-        if (!extractedText) {
-          throw new Error("Bhashini OCR માંથી કોઈ ટેક્સ્ટ મળ્યો નથી.");
-        }
+        if (!res.ok) throw new Error(json.message || json.error || "Bhashini OCR API Error");
+        const extractedText = (json && json.pipelineResponse && json.pipelineResponse[0] && json.pipelineResponse[0].output && json.pipelineResponse[0].output[0] && json.pipelineResponse[0].output[0].source) || json.text || "";
         activeGeminiModel = "Bhashini (" + serviceId + ")";
         return parseRowsFromPlainOcrText(extractedText);
       }
 
       async function callIndicOcr(b64Img) {
-        const endpoint = (document.getElementById("indicOcrEndpoint")?.value || "").trim();
-        const token = (document.getElementById("indicOcrToken")?.value || "").trim();
-        if (!endpoint) {
-          throw new Error("IIT Madras AI4Bharat IndicOCR માટે Endpoint URL દાખલ કરો (અથવા Gemini Vision પસંદ કરો).");
-        }
+        const endpoint = ((document.getElementById("indicOcrEndpoint") && document.getElementById("indicOcrEndpoint").value) || "").trim();
+        const token = ((document.getElementById("indicOcrToken") && document.getElementById("indicOcrToken").value) || "").trim();
+        if (!endpoint) throw new Error("IIT Madras AI4Bharat IndicOCR માટે Endpoint URL દાખલ કરો.");
 
         const headers = { "Content-Type": "application/json" };
         if (token) headers["Authorization"] = "Bearer " + token;
 
         const res = await fetch(endpoint, {
           method: "POST",
-          headers,
-          body: JSON.stringify({
-            image_base64: b64Img,
-            language: "gu",
-            script: "Gujr"
-          })
+          headers: headers,
+          body: JSON.stringify({ image_base64: b64Img, language: "gu", script: "Gujr" })
         });
         const json = await res.json();
-        if (!res.ok) {
-          throw new Error(json.error || json.detail || "IndicOCR Endpoint Error");
-        }
-
+        if (!res.ok) throw new Error(json.error || json.detail || "IndicOCR Endpoint Error");
         if (Array.isArray(json.columns) && Array.isArray(json.rows)) {
           activeGeminiModel = "IIT Madras AI4Bharat IndicOCR";
           return json;
         }
-        const textOut = json.text || json.ocr_text || json.prediction || "";
-        if (!textOut) {
-          throw new Error("IndicOCR પ્રતિભાવમાંથી ટેક્સ્ટ મળી શક્યો નથી.");
-        }
         activeGeminiModel = "IIT Madras AI4Bharat IndicOCR";
-        return parseRowsFromPlainOcrText(textOut);
+        return parseRowsFromPlainOcrText(json.text || json.ocr_text || json.prediction || "");
       }
 
       try {
@@ -2789,7 +2746,7 @@
           parsed = await callIndicOcr(base64Enhanced);
         } else {
           const data = await callGeminiWithAutoModel(apiKey);
-          let rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+          let rawText = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "{}";
           rawText = rawText.replace(/```json/gi, "").replace(/```/g, "").trim();
           parsed = JSON.parse(rawText);
         }
@@ -2799,20 +2756,20 @@
         }
 
         const validStdKeys = ["grNo", "surname", "firstName", "fatherName", "motherName", "caste", "dob", "birthPlace", "admissionDate", "admissionStd", "leavingDate", "leavingStd", "uid", "remark"];
-        const newCols = parsed.columns.map((col, idx) => {
+        scanColumns = parsed.columns.map(function (col, idx) {
           const title = String(col.title || ("કૉલમ " + (idx + 1))).trim();
           const detectedKey = validStdKeys.includes(col.stdKey) ? col.stdKey : guessStdKeyFromHeader(title);
           return {
-            id: "col_" + side + "_" + idx + "_" + Date.now(),
+            id: "col_" + idx + "_" + Date.now(),
             title: title,
             stdKey: detectedKey,
             isNum: Boolean(col.isNum)
           };
         });
 
-        const parsedRowObjects = parsed.rows.map((rowArr) => {
+        scanRows = parsed.rows.map(function (rowArr) {
           const rowObj = {};
-          newCols.forEach((col, cIdx) => {
+          scanColumns.forEach(function (col, cIdx) {
             let cellVal = Array.isArray(rowArr) && rowArr[cIdx] !== undefined && rowArr[cIdx] !== null
               ? String(rowArr[cIdx]).trim()
               : "";
@@ -2824,35 +2781,11 @@
           return rowObj;
         });
 
-        if (side === "right" && scanRows.length > 0) {
-          // Append right-page columns to existing left-page columns and merge row-by-row line-to-line!
-          scanColumns = [...scanColumns, ...newCols];
-          const maxLen = Math.max(scanRows.length, parsedRowObjects.length);
-          for (let r = 0; r < maxLen; r++) {
-            if (!scanRows[r]) {
-              const blankRow = {};
-              scanColumns.forEach((c) => { blankRow[c.id] = ""; });
-              scanRows[r] = blankRow;
-            }
-            const rightData = parsedRowObjects[r] || {};
-            newCols.forEach((col) => {
-              scanRows[r][col.id] = rightData[col.id] || "";
-            });
-          }
-          document.getElementById("detectedColsInfo").textContent =
-            "✅ ડાબા અને જમણા બંને પાનાની કુલ " + scanColumns.length + " કૉલમ અને " + scanRows.length + " વિદ્યાર્થીઓની માહિતી તથા ફોટો સામ-સામે જોડાઈ ગયા છે!";
-          document.getElementById("batchStatus").textContent =
-            "✅ જમણું પાનું (" + activeGeminiModel + ") સફળતાપૂર્વક વિદ્યાર્થીઓની સામેની કૉલમમાં જોડાઈ ગયું છે!";
-        } else {
-          scanColumns = newCols;
-          scanRows = parsedRowObjects;
-          document.getElementById("detectedColsInfo").textContent =
-            "✅ ડાબા પાનામાંથી " + scanColumns.length + " કૉલમ હેડર અને " + scanRows.length + " વિદ્યાર્થીઓની માહિતી મળી ગઈ છે! હવે જમણું પાનું સ્કેન કરીને '✨ જમણું પાનું ઉમેરો (મર્જ)' દબાવો.";
-          document.getElementById("batchStatus").textContent =
-            "✅ ડાબું પાનું (" + activeGeminiModel + ") ભરાઈ ગયું છે. હવે ભાગ-2 માં જમણું પાનું સ્કેન કરીને ઉમેરો.";
-        }
-
         renderBatchTable();
+        document.getElementById("detectedColsInfo").textContent =
+          "✅ પાનામાંથી ઓટોમેટિક " + scanColumns.length + " કૉલમ હેડર અને " + scanRows.length + " વિદ્યાર્થીઓની માહિતી મળી ગઈ છે!";
+        document.getElementById("batchStatus").textContent =
+          "✅ મોડલ (" + activeGeminiModel + ") દ્વારા " + scanColumns.length + " કૉલમ અને " + scanRows.length + " રો સફળતાપૂર્વક ભરાઈ ગઈ છે.";
       } catch (err) {
         document.getElementById("batchStatus").textContent = "ઓટો-રીડ ભૂલ: " + err.message;
         alert("ઓટો-રીડમાં સમસ્યા આવી: " + err.message);
@@ -2863,23 +2796,14 @@
     }
 
     function promptAddScanColumn() {
-      const title = prompt("નવી કૉલમનું હેડર ટાઇટલ લખો (દા.ત. જન્મતારીખ અક્ષરમાં, અગાઉની શાળા, છોડ્યાનું કારણ):");
+      const title = prompt("નવી કૉલમનું હેડર ટાઇટલ લખો:");
       if (!title || !title.trim()) return;
       const cleanTitle = title.trim();
       const newColId = "col_custom_" + Date.now();
-      const stdKey = guessStdKeyFromHeader(cleanTitle);
-
-      scanColumns.push({
-        id: newColId,
-        title: cleanTitle,
-        stdKey: stdKey,
-        isNum: false
-      });
-
-      if (!scanRows.length) {
-        addEmptyBatchRow();
-      } else {
-        scanRows.forEach((r) => { r[newColId] = ""; });
+      scanColumns.push({ id: newColId, title: cleanTitle, stdKey: guessStdKeyFromHeader(cleanTitle), isNum: false });
+      if (!scanRows.length) addEmptyBatchRow();
+      else {
+        scanRows.forEach(function (r) { r[newColId] = ""; });
         renderBatchTable();
       }
     }
@@ -2896,21 +2820,19 @@
       if (!col) return;
       if (!confirm('શું તમે "' + col.title + '" કૉલમ દૂર કરવા માંગો છો?')) return;
       scanColumns.splice(colIndex, 1);
-      scanRows.forEach((r) => { delete r[col.id]; });
+      scanRows.forEach(function (r) { delete r[col.id]; });
       renderBatchTable();
     }
 
     function addEmptyBatchRow() {
       const rowObj = {};
-      scanColumns.forEach((col) => { rowObj[col.id] = ""; });
+      scanColumns.forEach(function (col) { rowObj[col.id] = ""; });
       scanRows.push(rowObj);
       renderBatchTable();
     }
 
     function updateBatchCell(rowIndex, colId, value) {
-      if (scanRows[rowIndex]) {
-        scanRows[rowIndex][colId] = value;
-      }
+      if (scanRows[rowIndex]) scanRows[rowIndex][colId] = value;
     }
 
     function removeBatchRow(rowIndex) {
@@ -2923,98 +2845,71 @@
       const tbody = document.getElementById("batchRowsBody");
       if (!thead || !tbody) return;
 
-      const headerCells = scanColumns
-        .map((col, cIdx) =>
-          '<th class="dynamic-col-th">' +
-            '<div class="th-header-edit">' +
-              '<input type="text" value="' + escapeAttr(col.title) + '" title="કૉલમ હેડર બદલવા અહીં લખો" oninput="updateScanColumnTitle(' + cIdx + ', this.value)" />' +
-              '<button type="button" class="th-del-btn" title="કૉલમ દૂર કરો" onclick="removeScanColumn(' + cIdx + ')">✕</button>' +
-            '</div>' +
-          '</th>'
-        )
-        .join("");
+      const headerCells = scanColumns.map(function (col, cIdx) {
+        return '<th class="dynamic-col-th"><div class="th-header-edit">' +
+          '<input type="text" value="' + escapeAttr(col.title) + '" oninput="updateScanColumnTitle(' + cIdx + ', this.value)" />' +
+          '<button type="button" class="th-del-btn" onclick="removeScanColumn(' + cIdx + ')">✕</button>' +
+          '</div></th>';
+      }).join("");
 
-      thead.innerHTML = '<tr><th>#</th>' + headerCells + '<th>રો દૂર કરો</th></tr>';
-
+      thead.innerHTML = "<tr><th>#</th>" + headerCells + "<th>રો દૂર કરો</th></tr>";
       const totalCols = scanColumns.length + 2;
+
       if (!scanRows.length) {
-        tbody.innerHTML = '<tr><td colspan="' + totalCols + '" style="text-align:center; padding:18px; color:var(--text-muted);">હજુ કોઈ રો નથી. ઉપરથી પાનું સ્કેન કરીને AI Scan કરો અથવા \'+ નવી રો (વિદ્યાર્થી) ઉમેરો\' પર ક્લિક કરો.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="' + totalCols + '" style="text-align:center; padding:18px; color:var(--text-muted);">ઉપરથી \'📷 1. મોબાઈલથી પાનું સ્કેન કરો\' પર ક્લિક કરીને ફોટો લો અને \'✨ 3. પાનાની બધી કૉલમ અને માહિતી ઓટો-ભરો\' દબાવો.</td></tr>';
         return;
       }
 
-      tbody.innerHTML = scanRows
-        .map((row, rIdx) => {
-          const cells = scanColumns
-            .map((col) => {
-              const val = row[col.id] || "";
-              const cls = col.isNum ? "num-inp" : "";
-              return '<td><input class="' + cls + '" value="' + escapeAttr(val) + '" placeholder="' + escapeAttr(col.title) + '" oninput="updateBatchCell(' + rIdx + ', \'' + col.id + '\', this.value)" /></td>';
-            })
-            .join("");
-
-          return '<tr><td class="num"><strong>' + (rIdx + 1) + '</strong></td>' + cells + '<td><button type="button" class="btn btn-danger" onclick="removeBatchRow(' + rIdx + ')">✕</button></td></tr>';
-        })
-        .join("");
+      tbody.innerHTML = scanRows.map(function (row, rIdx) {
+        const cells = scanColumns.map(function (col) {
+          const val = row[col.id] || "";
+          const cls = col.isNum ? "num-inp" : "";
+          return '<td><input class="' + cls + '" value="' + escapeAttr(val) + '" placeholder="' + escapeAttr(col.title) + '" oninput="updateBatchCell(' + rIdx + ', \'' + col.id + '\', this.value)" /></td>';
+        }).join("");
+        return '<tr><td class="num"><strong>' + (rIdx + 1) + '</strong></td>' + cells + '<td><button type="button" class="btn btn-danger" onclick="removeBatchRow(' + rIdx + ')">✕</button></td></tr>';
+      }).join("");
     }
 
     async function saveAllBatchRows() {
-      const nonEmptyRows = scanRows.filter((row) =>
-        scanColumns.some((col) => String(row[col.id] || "").trim() !== "")
-      );
-
+      const nonEmptyRows = scanRows.filter(function (row) {
+        return scanColumns.some(function (col) { return String(row[col.id] || "").trim() !== ""; });
+      });
       if (!nonEmptyRows.length) {
         alert("સાચવવા માટે ઓછામાં ઓછા એક વિદ્યાર્થીની વિગત ભરો.");
         return;
       }
 
       const sectionVal = document.getElementById("batchSection").value;
-      const payloads = nonEmptyRows.map((row) => {
+      const payloads = nonEmptyRows.map(function (row) {
         const recordObj = {
-          grNo: "",
-          surname: "",
-          firstName: "",
-          fatherName: "",
-          motherName: "",
-          caste: "",
-          dob: "",
-          birthPlace: "",
-          admissionDate: "",
-          admissionStd: "",
-          leavingDate: "",
-          leavingStd: "",
-          uid: "",
-          remark: "",
-          extraFields: {},
-          section: sectionVal,
-          photoData: batchPagePhotoBase64 || "",
-          updatedAt: Date.now()
+          grNo: "", surname: "", firstName: "", fatherName: "", motherName: "",
+          caste: "", dob: "", birthPlace: "", admissionDate: "", admissionStd: "",
+          leavingDate: "", leavingStd: "", uid: "", remark: "", extraFields: {},
+          section: sectionVal, photoData: batchPagePhotoBase64 || "", updatedAt: Date.now()
         };
-
-        scanColumns.forEach((col) => {
+        scanColumns.forEach(function (col) {
           const val = String(row[col.id] || "").trim();
           if (!val) return;
           const mappedKey = col.stdKey || guessStdKeyFromHeader(col.title);
           if (mappedKey && Object.prototype.hasOwnProperty.call(recordObj, mappedKey) && !recordObj[mappedKey]) {
             recordObj[mappedKey] = val;
           } else {
-            const headerName = col.title.trim() || "વધારાની વિગત";
-            recordObj.extraFields[headerName] = val;
+            recordObj.extraFields[col.title.trim() || "વધારાની વિગત"] = val;
           }
         });
-
         return recordObj;
       });
 
       if (db && currentSession) {
         const updates = {};
-        payloads.forEach((item) => {
+        payloads.forEach(function (item) {
           const newKey = db.ref("vaypatrakPortals/" + currentSession.schoolId + "/records").push().key;
           updates["vaypatrakPortals/" + currentSession.schoolId + "/records/" + newKey] = item;
         });
         await db.ref().update(updates);
       } else {
-        payloads.forEach((item, i) => {
-          records.push({ id: "loc_" + Date.now() + "_" + i, ...item });
+        payloads.forEach(function (item, i) {
+          records.push(Object.assign({ id: "loc_" + Date.now() + "_" + i }, item));
         });
         saveToLocalFallback();
         renderTable();
@@ -3029,22 +2924,23 @@
     async function handleSinglePhotoUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
-      const res = await compressImageFile(file, 1600, 0.82);
+      const res = await compressImageFile(file, 2400, 0.90);
       pendingSinglePhotoBase64 = res.dataUrl;
       document.getElementById("singlePhotoPreviewImg").src = pendingSinglePhotoBase64;
       document.getElementById("singlePhotoPreviewBox").style.display = "block";
       document.getElementById("btnCropSingle").style.display = "inline-flex";
-      document.getElementById("uploadPreviewNote").textContent =
-        "ફોટો તૈયાર છે (" + res.width + "x" + res.height + ").";
+      document.getElementById("uploadPreviewNote").textContent = "ફોટો તૈયાર છે (" + res.width + "x" + res.height + ").";
     }
 
-    function addCustomFieldRow(key = "", val = "") {
+    function addCustomFieldRow(key, val) {
+      key = key || "";
+      val = val || "";
       const container = document.getElementById("customFieldsContainer");
       const row = document.createElement("div");
       row.className = "custom-field-row";
       row.innerHTML =
-        '<input type="text" class="cf-key" value="' + escapeAttr(key) + '" placeholder="કૉલમનું ટાઇટલ (દા.ત. જન્મ અક્ષરમાં)" style="padding:8px; border:1px solid var(--border); border-radius:6px; font-weight:600;" />' +
-        '<input type="text" class="cf-val" value="' + escapeAttr(val) + '" placeholder="માહિતી / વિગત લખો" style="padding:8px; border:1px solid var(--border); border-radius:6px;" />' +
+        '<input type="text" class="cf-key" value="' + escapeAttr(key) + '" placeholder="કૉલમનું ટાઇટલ" style="padding:8px; border:1px solid var(--border); border-radius:6px; font-weight:600;" />' +
+        '<input type="text" class="cf-val" value="' + escapeAttr(val) + '" placeholder="માહિતી / વિગત" style="padding:8px; border:1px solid var(--border); border-radius:6px;" />' +
         '<button type="button" class="btn btn-danger" onclick="this.parentElement.remove()">✕</button>';
       container.appendChild(row);
     }
@@ -3052,7 +2948,7 @@
     function collectCustomFields() {
       const rows = document.querySelectorAll("#customFieldsContainer .custom-field-row");
       const extra = {};
-      rows.forEach((row) => {
+      rows.forEach(function (row) {
         const k = row.querySelector(".cf-key").value.trim();
         const v = row.querySelector(".cf-val").value.trim();
         if (k && v) extra[k] = v;
@@ -3063,7 +2959,7 @@
     async function saveSingleRecord(event) {
       event.preventDefault();
       const editId = document.getElementById("editId").value.trim();
-      const existing = records.find((r) => r.id === editId);
+      const existing = records.find(function (r) { return r.id === editId; });
 
       const payload = {
         grNo: document.getElementById("fGr").value.trim(),
@@ -3087,17 +2983,11 @@
       };
 
       if (db && currentSession) {
-        if (editId) {
-          await db.ref("vaypatrakPortals/" + currentSession.schoolId + "/records/" + editId).update(payload);
-        } else {
-          await db.ref("vaypatrakPortals/" + currentSession.schoolId + "/records").push(payload);
-        }
+        if (editId) await db.ref("vaypatrakPortals/" + currentSession.schoolId + "/records/" + editId).update(payload);
+        else await db.ref("vaypatrakPortals/" + currentSession.schoolId + "/records").push(payload);
       } else {
-        if (editId && existing) {
-          Object.assign(existing, payload);
-        } else {
-          records.push({ id: "loc_" + Date.now(), ...payload });
-        }
+        if (editId && existing) Object.assign(existing, payload);
+        else records.push(Object.assign({ id: "loc_" + Date.now() }, payload));
         saveToLocalFallback();
         renderTable();
       }
@@ -3108,13 +2998,10 @@
     }
 
     function editRecord(id) {
-      const rec = records.find((r) => r.id === id);
+      const rec = records.find(function (r) { return r.id === id; });
       if (!rec) return;
-
       switchTab("Single");
-      if (rec.section && !getAllSections().includes(rec.section)) {
-        customSections.push(rec.section);
-      }
+      if (rec.section && !getAllSections().includes(rec.section)) customSections.push(rec.section);
       refreshSectionDropdowns(rec.section || DEFAULT_SECTIONS[0], "fSec");
 
       document.getElementById("editId").value = rec.id;
@@ -3147,7 +3034,7 @@
       const container = document.getElementById("customFieldsContainer");
       container.innerHTML = "";
       if (rec.extraFields && typeof rec.extraFields === "object") {
-        Object.entries(rec.extraFields).forEach(([k, v]) => addCustomFieldRow(k, v));
+        Object.entries(rec.extraFields).forEach(function (entry) { addCustomFieldRow(entry[0], entry[1]); });
       }
 
       document.getElementById("formTitle").textContent = "રેકોર્ડ સુધારો — GR No: " + rec.grNo;
@@ -3157,10 +3044,9 @@
 
     async function deleteRecord(id) {
       if (!confirm("શું તમે ખરેખર આ વયપત્રક રેકોર્ડ ડિલીટ કરવા માંગો છો?")) return;
-      if (db && currentSession) {
-        await db.ref("vaypatrakPortals/" + currentSession.schoolId + "/records/" + id).remove();
-      } else {
-        records = records.filter((r) => r.id !== id);
+      if (db && currentSession) await db.ref("vaypatrakPortals/" + currentSession.schoolId + "/records/" + id).remove();
+      else {
+        records = records.filter(function (r) { return r.id !== id; });
         saveToLocalFallback();
         renderTable();
       }
@@ -3198,7 +3084,7 @@
       const qName = document.getElementById("searchName").value.trim().toLowerCase();
       const qSec = document.getElementById("searchSection").value.trim();
 
-      const filtered = records.filter((r) => {
+      const filtered = records.filter(function (r) {
         const fullNameText = ((r.firstName || "") + " " + (r.fatherName || "") + " " + (r.surname || "")).toLowerCase();
         return (
           (!qGr || String(r.grNo || "").toLowerCase().includes(qGr)) &&
@@ -3217,30 +3103,25 @@
         return;
       }
 
-      tbody.innerHTML = filtered
-        .map((r) => {
-          const fullName = [r.surname, r.firstName, r.fatherName].filter(Boolean).join(" ");
-          const datesInfo = [r.admissionDate, r.leavingDate].filter(Boolean).join(" → ") || "-";
-          return (
-            '<tr>' +
-              '<td class="num"><strong>' + escapeHtml(r.grNo || "") + '</strong></td>' +
-              '<td>' + escapeHtml(r.section || r.regNo || "-") + '</td>' +
-              '<td>' + escapeHtml(fullName) + '</td>' +
-              '<td class="num">' + escapeHtml(r.dob || "") + '</td>' +
-              '<td class="num">' + escapeHtml(datesInfo) + '</td>' +
-              '<td style="white-space:nowrap;">' +
-                '<button type="button" class="btn btn-primary" onclick="selectRecord(\'' + r.id + '\')">VIEW GR</button> ' +
-                '<button type="button" class="btn btn-warn" onclick="editRecord(\'' + r.id + '\')">સુધારો</button> ' +
-                '<button type="button" class="btn btn-danger" onclick="deleteRecord(\'' + r.id + '\')">Delete</button>' +
-              '</td>' +
-            '</tr>'
-          );
-        })
-        .join("");
+      tbody.innerHTML = filtered.map(function (r) {
+        const fullName = [r.surname, r.firstName, r.fatherName].filter(Boolean).join(" ");
+        const datesInfo = [r.admissionDate, r.leavingDate].filter(Boolean).join(" → ") || "-";
+        return '<tr>' +
+          '<td class="num"><strong>' + escapeHtml(r.grNo || "") + '</strong></td>' +
+          '<td>' + escapeHtml(r.section || r.regNo || "-") + '</td>' +
+          '<td>' + escapeHtml(fullName) + '</td>' +
+          '<td class="num">' + escapeHtml(r.dob || "") + '</td>' +
+          '<td class="num">' + escapeHtml(datesInfo) + '</td>' +
+          '<td style="white-space:nowrap;">' +
+            '<button type="button" class="btn btn-primary" onclick="selectRecord(\'' + r.id + '\')">VIEW GR</button> ' +
+            '<button type="button" class="btn btn-warn" onclick="editRecord(\'' + r.id + '\')">સુધારો</button> ' +
+            '<button type="button" class="btn btn-danger" onclick="deleteRecord(\'' + r.id + '\')">Delete</button>' +
+          '</td></tr>';
+      }).join("");
     }
 
     function selectRecord(id) {
-      const rec = records.find((r) => r.id === id);
+      const rec = records.find(function (r) { return r.id === id; });
       if (!rec) return;
       selectedRecord = rec;
       photoRotation = 0;
@@ -3249,8 +3130,7 @@
     }
 
     function updateDocTypeLabel() {
-      const val = document.getElementById("docTypeSelect").value;
-      document.getElementById("docTypeSubtitle").textContent = val;
+      document.getElementById("docTypeSubtitle").textContent = document.getElementById("docTypeSelect").value;
     }
 
     function renderViewer() {
@@ -3262,20 +3142,15 @@
         document.getElementById("activeRecordHeader").textContent = "વયપત્રક ફોટો અને ઉતારો પ્રિવ્યુ";
         imgEl.style.display = "none";
         noPhotoEl.style.display = "inline";
-        ["vGr", "vReg", "vName", "vMother", "vCaste", "vBirthPlace", "vDob", "vAdm", "vAdmStd", "vLeave", "vLeaveStd", "vUid", "vSec", "vRemark"].forEach((id) => {
+        ["vGr", "vReg", "vName", "vMother", "vCaste", "vBirthPlace", "vDob", "vAdm", "vAdmStd", "vLeave", "vLeaveStd", "vUid", "vSec", "vRemark"].forEach(function (id) {
           document.getElementById(id).textContent = "-";
         });
         extraBox.innerHTML = "";
         return;
       }
 
-      const fullName = [selectedRecord.surname, selectedRecord.firstName, selectedRecord.fatherName]
-        .filter(Boolean)
-        .join(" ");
-
-      document.getElementById("activeRecordHeader").textContent =
-        "[GRNO: " + selectedRecord.grNo + "] " + fullName + " (" + (selectedRecord.dob || "") + ")";
-
+      const fullName = [selectedRecord.surname, selectedRecord.firstName, selectedRecord.fatherName].filter(Boolean).join(" ");
+      document.getElementById("activeRecordHeader").textContent = "[GRNO: " + selectedRecord.grNo + "] " + fullName + " (" + (selectedRecord.dob || "") + ")";
       document.getElementById("vGr").textContent = selectedRecord.grNo || "-";
       document.getElementById("vReg").textContent = selectedRecord.section || selectedRecord.regNo || "-";
       document.getElementById("vName").textContent = fullName || "-";
@@ -3292,9 +3167,9 @@
       document.getElementById("vRemark").textContent = selectedRecord.remark || "-";
 
       if (selectedRecord.extraFields && Object.keys(selectedRecord.extraFields).length) {
-        extraBox.innerHTML = Object.entries(selectedRecord.extraFields)
-          .map(([k, v]) => "<div><strong>" + escapeHtml(k) + ":</strong> " + escapeHtml(v) + "</div>")
-          .join("");
+        extraBox.innerHTML = Object.entries(selectedRecord.extraFields).map(function (entry) {
+          return "<div><strong>" + escapeHtml(entry[0]) + ":</strong> " + escapeHtml(entry[1]) + "</div>";
+        }).join("");
       } else {
         extraBox.innerHTML = "";
       }
@@ -3337,15 +3212,13 @@
         alert("કૃપા કરીને પહેલા એક રેકોર્ડ પસંદ કરો.");
         return;
       }
-      const fullName = [selectedRecord.surname, selectedRecord.firstName, selectedRecord.fatherName]
-        .filter(Boolean)
-        .join(" ");
+      const fullName = [selectedRecord.surname, selectedRecord.firstName, selectedRecord.fatherName].filter(Boolean).join(" ");
       const docType = document.getElementById("docTypeSelect").value;
       const text =
-        "*" + currentSession.schoolName + " — " + docType + "*\n" +
-        "GR No: " + selectedRecord.grNo + "\n" +
-        "નામ: " + fullName + "\n" +
-        "જન્મતારીખ: " + selectedRecord.dob + "\n" +
+        "*" + currentSession.schoolName + " — " + docType + "*\\n" +
+        "GR No: " + selectedRecord.grNo + "\\n" +
+        "નામ: " + fullName + "\\n" +
+        "જન્મતારીખ: " + selectedRecord.dob + "\\n" +
         "રજિસ્ટર: " + (selectedRecord.section || "");
       window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
     }
@@ -3370,14 +3243,11 @@
         alert("માન્ય JSON બેકઅપ ફાઈલ નથી.");
         return;
       }
-
       if (db && currentSession) {
         const updates = {};
-        parsed.forEach((item) => {
-          const key = item.id && !String(item.id).startsWith("loc_")
-            ? item.id
-            : db.ref("vaypatrakPortals/" + currentSession.schoolId + "/records").push().key;
-          const cleanItem = { ...item };
+        parsed.forEach(function (item) {
+          const key = item.id && !String(item.id).startsWith("loc_") ? item.id : db.ref("vaypatrakPortals/" + currentSession.schoolId + "/records").push().key;
+          const cleanItem = Object.assign({}, item);
           delete cleanItem.id;
           updates["vaypatrakPortals/" + currentSession.schoolId + "/records/" + key] = cleanItem;
         });
@@ -3390,22 +3260,6 @@
       alert("JSON ડેટા સફળતાપૂર્વક રીસ્ટોર થયો છે.");
       event.target.value = "";
     }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function escapeAttr(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-    }
-  </script>
+</script>
 </body>
 </html>
