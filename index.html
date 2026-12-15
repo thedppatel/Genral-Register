@@ -1042,10 +1042,67 @@
               </div>
             </div>
             <div class="field">
-              <label for="geminiApiKey">આ શાળાની Gemini API Key (માત્ર આ શાળાના ડિવાઇસમાં સિંક):</label>
+              <label for="ocrEngineSelect">OCR એન્જિન પસંદ કરો:</label>
+              <select id="ocrEngineSelect" onchange="toggleOcrEngineFields()">
+                <option value="gemini">Gemini / Bodhan.AI Vision (ઓટો-સિલેક્ટ)</option>
+                <option value="bhashini">Bhashini OCR (ભારત સરકાર / ULCA)</option>
+                <option value="indicocr">IIT Madras AI4Bharat IndicOCR (Endpoint)</option>
+              </select>
+            </div>
+            <div class="field" id="geminiKeyFieldBox">
+              <label for="geminiApiKey">આ શાળાની API Key (Gemini AIza... અથવા Bodhan.AI sk-...):</label>
               <div class="select-with-add">
-                <input type="password" id="geminiApiKey" class="mono" placeholder="AIzaSy... પેસ્ટ કરો" onchange="saveSchoolApiKey()" />
+                <input type="password" id="geminiApiKey" class="mono" placeholder="AIzaSy... અથવા sk-... પેસ્ટ કરો" onchange="saveSchoolApiKey()" />
                 <button type="button" class="btn btn-accent" onclick="saveSchoolApiKey()">સેવ</button>
+              </div>
+            </div>
+            <div class="field" id="bodhanBaseUrlBox">
+              <label for="bodhanBaseUrl">Bodhan.AI Gateway URL (sk-... કી માટે):</label>
+              <input type="text" id="bodhanBaseUrl" class="mono" value="https://api.bodhan.ai/v1/chat/completions" placeholder="https://api.bodhan.ai/v1/chat/completions" onchange="saveOcrEngineConfigs()" />
+            </div>
+          </div>
+
+          <!-- BHASHINI OCR CONFIG BOX -->
+          <div id="bhashiniConfigBox" style="margin-top:10px; padding:10px; border:1.5px solid var(--border); border-radius:8px; background:#f8fafc;">
+            <div style="font-size:0.88rem; font-weight:700; color:var(--primary-dark); margin-bottom:8px;">
+              🇮🇳 Bhashini OCR સેટિંગ્સ (bhashini.gov.in / ULCA Inference API)
+            </div>
+            <div class="grid-form">
+              <div class="field">
+                <label for="bhashiniUserId">Bhashini User ID:</label>
+                <input type="text" id="bhashiniUserId" class="mono" placeholder="Bhashini Portal User ID" onchange="saveOcrEngineConfigs()" />
+              </div>
+              <div class="field">
+                <label for="bhashiniApiKey">ULCA Inference API Key / Authorization:</label>
+                <input type="password" id="bhashiniApiKey" class="mono" placeholder="Bhashini Inference Key" onchange="saveOcrEngineConfigs()" />
+              </div>
+              <div class="field">
+                <label for="bhashiniServiceId">OCR Service ID:</label>
+                <input type="text" id="bhashiniServiceId" class="mono" value="bhashini/iiith-ocr-sceneText-all" placeholder="bhashini/iiith-ocr-sceneText-all" onchange="saveOcrEngineConfigs()" />
+              </div>
+              <div class="field">
+                <label for="bhashiniCallbackUrl">Callback / Inference URL:</label>
+                <div class="select-with-add">
+                  <input type="text" id="bhashiniCallbackUrl" class="mono" value="https://dhruva-api.bhashini.gov.in/services/inference/ocr" placeholder="https://.../services/inference/ocr" onchange="saveOcrEngineConfigs()" />
+                  <button type="button" class="btn btn-accent" onclick="saveOcrEngineConfigs()">સેવ</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- IIT MADRAS AI4BHARAT INDICOCR CONFIG BOX -->
+          <div id="indicOcrConfigBox" style="display:none; margin-top:10px; padding:10px; border:1.5px solid var(--border); border-radius:8px; background:#f8fafc;">
+            <div style="font-size:0.88rem; font-weight:700; color:var(--primary-dark); margin-bottom:8px;">
+              🎓 IIT Madras AI4Bharat IndicOCR સેટિંગ્સ
+            </div>
+            <div class="grid-form">
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="indicOcrEndpoint">IndicOCR / Inference API Endpoint URL (JSON { "image_base64": "...", "language": "gu" }):</label>
+                <div class="select-with-add">
+                  <input type="text" id="indicOcrEndpoint" class="mono" placeholder="https://your-indicocr-endpoint/ocr" onchange="saveOcrEngineConfigs()" />
+                  <input type="password" id="indicOcrToken" class="mono" placeholder="Bearer Token / API Key (વૈકલ્પિક)" onchange="saveOcrEngineConfigs()" />
+                  <button type="button" class="btn btn-accent" onclick="saveOcrEngineConfigs()">સેવ</button>
+                </div>
               </div>
             </div>
           </div>
@@ -2087,6 +2144,41 @@
       }
     }
 
+    function toggleOcrEngineFields() {
+      const eng = document.getElementById("ocrEngineSelect")?.value || "gemini";
+      const gemBox = document.getElementById("geminiKeyFieldBox");
+      const bodhanBox = document.getElementById("bodhanBaseUrlBox");
+      const bhashBox = document.getElementById("bhashiniConfigBox");
+      const indicBox = document.getElementById("indicOcrConfigBox");
+
+      if (gemBox) gemBox.style.display = eng === "gemini" ? "block" : "none";
+      if (bodhanBox) bodhanBox.style.display = eng === "gemini" ? "block" : "none";
+      if (bhashBox) bhashBox.style.display = eng === "bhashini" ? "block" : "none";
+      if (indicBox) indicBox.style.display = eng === "indicocr" ? "block" : "none";
+      localStorage.setItem("vaypatrak_ocr_engine", eng);
+    }
+
+    async function saveOcrEngineConfigs() {
+      const cfg = {
+        engine: document.getElementById("ocrEngineSelect")?.value || "gemini",
+        bodhanBaseUrl: (document.getElementById("bodhanBaseUrl")?.value || "https://api.bodhan.ai/v1/chat/completions").trim(),
+        bhashiniUserId: (document.getElementById("bhashiniUserId")?.value || "").trim(),
+        bhashiniApiKey: (document.getElementById("bhashiniApiKey")?.value || "").trim(),
+        bhashiniServiceId: (document.getElementById("bhashiniServiceId")?.value || "bhashini/iiith-ocr-sceneText-all").trim(),
+        bhashiniCallbackUrl: (document.getElementById("bhashiniCallbackUrl")?.value || "").trim(),
+        indicOcrEndpoint: (document.getElementById("indicOcrEndpoint")?.value || "").trim(),
+        indicOcrToken: (document.getElementById("indicOcrToken")?.value || "").trim()
+      };
+      const sid = currentSession?.schoolId || "default";
+      localStorage.setItem("vaypatrak_ocr_cfg_" + sid, JSON.stringify(cfg));
+      if (db && currentSession) {
+        try {
+          await db.ref("vaypatrakPortals/" + currentSession.schoolId + "/settings/ocrConfig").set(cfg);
+          document.getElementById("batchStatus").textContent = "OCR સેટિંગ્સ સેવ થઈ ગયા છે.";
+        } catch (_) {}
+      }
+    }
+
     function switchTab(tabName) {
       ["Search", "Scan", "Single", "Schools"].forEach((t) => {
         const btn = document.getElementById("tabBtn" + t);
@@ -2114,6 +2206,20 @@
 
       const localApiKey = localStorage.getItem(getSchoolApiKeyLocalStorageKey()) || "";
       document.getElementById("geminiApiKey").value = localApiKey;
+      const savedEng = localStorage.getItem("vaypatrak_ocr_engine") || "gemini";
+      const engSel = document.getElementById("ocrEngineSelect");
+      if (engSel) engSel.value = savedEng;
+      toggleOcrEngineFields();
+      try {
+        const savedOcrCfg = JSON.parse(localStorage.getItem("vaypatrak_ocr_cfg_" + currentSession.schoolId) || "{}");
+        if (savedOcrCfg.bhashiniUserId && document.getElementById("bhashiniUserId")) document.getElementById("bhashiniUserId").value = savedOcrCfg.bhashiniUserId;
+        if (savedOcrCfg.bhashiniApiKey && document.getElementById("bhashiniApiKey")) document.getElementById("bhashiniApiKey").value = savedOcrCfg.bhashiniApiKey;
+        if (savedOcrCfg.bhashiniServiceId && document.getElementById("bhashiniServiceId")) document.getElementById("bhashiniServiceId").value = savedOcrCfg.bhashiniServiceId;
+        if (savedOcrCfg.bhashiniCallbackUrl && document.getElementById("bhashiniCallbackUrl")) document.getElementById("bhashiniCallbackUrl").value = savedOcrCfg.bhashiniCallbackUrl;
+        if (savedOcrCfg.bodhanBaseUrl && document.getElementById("bodhanBaseUrl")) document.getElementById("bodhanBaseUrl").value = savedOcrCfg.bodhanBaseUrl;
+        if (savedOcrCfg.indicOcrEndpoint && document.getElementById("indicOcrEndpoint")) document.getElementById("indicOcrEndpoint").value = savedOcrCfg.indicOcrEndpoint;
+        if (savedOcrCfg.indicOcrToken && document.getElementById("indicOcrToken")) document.getElementById("indicOcrToken").value = savedOcrCfg.indicOcrToken;
+      } catch (_) {}
 
       if (!db) {
         loadFromLocalFallback();
@@ -2361,8 +2467,9 @@
         return;
       }
 
+      const selectedEngine = document.getElementById("ocrEngineSelect")?.value || "bhashini";
       const apiKey = document.getElementById("geminiApiKey").value.trim() || localStorage.getItem(getSchoolApiKeyLocalStorageKey()) || "";
-      if (!apiKey) {
+      if (selectedEngine === "gemini" && !apiKey) {
         alert('"' + currentSession.schoolName + '" માટે Gemini API Key સેટ કરેલ નથી. કૃપા કરીને API Key પેસ્ટ કરીને \'સેવ\' દબાવો.');
         return;
       }
@@ -2482,7 +2589,53 @@
         return "gemini-3.5-flash";
       }
 
+      async function callBodhanGateway(key) {
+        let gatewayUrl = (document.getElementById("bodhanBaseUrl")?.value || "https://api.bodhan.ai/v1/chat/completions").trim();
+        if (gatewayUrl && !gatewayUrl.endsWith("/chat/completions") && !gatewayUrl.endsWith("/responses")) {
+          gatewayUrl = gatewayUrl.replace(/\/+$/, "") + "/v1/chat/completions";
+        }
+        const candidates = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash", "gpt-4o-mini"];
+        let lastErr = null;
+
+        for (const modelName of candidates) {
+          const res = await fetch(gatewayUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + key
+            },
+            body: JSON.stringify({
+              model: modelName,
+              temperature: 0.05,
+              messages: [
+                {
+                  role: "user",
+                  content: [
+                    { type: "text", text: promptText },
+                    { type: "image_url", image_url: { url: "data:image/jpeg;base64," + base64Original } },
+                    { type: "image_url", image_url: { url: "data:image/jpeg;base64," + base64Enhanced } }
+                  ]
+                }
+              ]
+            })
+          });
+          const json = await res.json();
+          if (res.ok) {
+            activeGeminiModel = "Bodhan.AI (" + modelName + ")";
+            const contentText = json?.choices?.[0]?.message?.content || json?.output_text || "{}";
+            return {
+              candidates: [{ content: { parts: [{ text: contentText }] } }]
+            };
+          }
+          lastErr = new Error(json.error?.message || json.message || "Bodhan.AI Gateway Error");
+        }
+        throw lastErr || new Error("Bodhan.AI Gateway પરથી પ્રતિભાવ મળ્યો નથી.");
+      }
+
       async function callGeminiWithAutoModel(key) {
+        if (String(key || "").trim().startsWith("sk-")) {
+          return await callBodhanGateway(String(key).trim());
+        }
         activeGeminiModel = await resolveActiveGeminiModel(key);
         const candidates = [activeGeminiModel, ...PREFERRED_GEMINI_MODELS].filter((v, i, a) => v && a.indexOf(v) === i);
         let lastErr = null;
@@ -2525,12 +2678,121 @@
         throw lastErr || new Error("કોઈ સક્રિય Gemini મોડલ ઉપલબ્ધ નથી.");
       }
 
-      try {
-        const data = await callGeminiWithAutoModel(apiKey);
+      function parseRowsFromPlainOcrText(rawText) {
+        const lines = String(rawText || "")
+          .split(/
+?
+/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        const cols = [
+          { title: "પૂર્ણ વિગત / લાઈન", stdKey: "remark", isNum: false }
+        ];
+        const rows = lines.map((line) => [line]);
+        return { columns: cols, rows };
+      }
 
-        let rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-        rawText = rawText.replace(/```json/gi, "").replace(/```/g, "").trim();
-        const parsed = JSON.parse(rawText);
+      async function callBhashiniOcr(b64Img) {
+        const userId = (document.getElementById("bhashiniUserId")?.value || "").trim();
+        const ulcaKey = (document.getElementById("bhashiniApiKey")?.value || "").trim();
+        const serviceId = (document.getElementById("bhashiniServiceId")?.value || "bhashini/iiith-ocr-sceneText-all").trim();
+        const url = (document.getElementById("bhashiniCallbackUrl")?.value || "https://dhruva-api.bhashini.gov.in/services/inference/ocr").trim();
+
+        if (!ulcaKey) {
+          throw new Error("Bhashini OCR માટે ULCA Inference API Key દાખલ કરો (અથવા OCR એન્જિનમાં Gemini Vision પસંદ કરો).");
+        }
+
+        const headers = {
+          "Content-Type": "application/json",
+          "Authorization": ulcaKey
+        };
+        if (userId) headers["userID"] = userId;
+
+        const payload = {
+          pipelineTasks: [
+            {
+              taskType: "ocr",
+              config: {
+                language: { sourceLanguage: "gu" },
+                serviceId: serviceId
+              }
+            }
+          ],
+          inputData: {
+            image: [{ imageContent: b64Img }]
+          }
+        };
+
+        const res = await fetch(url, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error(json.message || json.error || "Bhashini OCR API Error");
+        }
+
+        const extractedText =
+          json?.pipelineResponse?.[0]?.output?.[0]?.source ||
+          json?.output?.[0]?.source ||
+          json?.text ||
+          "";
+        if (!extractedText) {
+          throw new Error("Bhashini OCR માંથી કોઈ ટેક્સ્ટ મળ્યો નથી.");
+        }
+        activeGeminiModel = "Bhashini (" + serviceId + ")";
+        return parseRowsFromPlainOcrText(extractedText);
+      }
+
+      async function callIndicOcr(b64Img) {
+        const endpoint = (document.getElementById("indicOcrEndpoint")?.value || "").trim();
+        const token = (document.getElementById("indicOcrToken")?.value || "").trim();
+        if (!endpoint) {
+          throw new Error("IIT Madras AI4Bharat IndicOCR માટે Endpoint URL દાખલ કરો (અથવા Gemini Vision પસંદ કરો).");
+        }
+
+        const headers = { "Content-Type": "application/json" };
+        if (token) headers["Authorization"] = "Bearer " + token;
+
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            image_base64: b64Img,
+            language: "gu",
+            script: "Gujr"
+          })
+        });
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error(json.error || json.detail || "IndicOCR Endpoint Error");
+        }
+
+        if (Array.isArray(json.columns) && Array.isArray(json.rows)) {
+          activeGeminiModel = "IIT Madras AI4Bharat IndicOCR";
+          return json;
+        }
+        const textOut = json.text || json.ocr_text || json.prediction || "";
+        if (!textOut) {
+          throw new Error("IndicOCR પ્રતિભાવમાંથી ટેક્સ્ટ મળી શક્યો નથી.");
+        }
+        activeGeminiModel = "IIT Madras AI4Bharat IndicOCR";
+        return parseRowsFromPlainOcrText(textOut);
+      }
+
+      try {
+        let parsed = null;
+        if (selectedEngine === "bhashini") {
+          parsed = await callBhashiniOcr(base64Enhanced);
+        } else if (selectedEngine === "indicocr") {
+          parsed = await callIndicOcr(base64Enhanced);
+        } else {
+          const data = await callGeminiWithAutoModel(apiKey);
+          let rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+          rawText = rawText.replace(/```json/gi, "").replace(/```/g, "").trim();
+          parsed = JSON.parse(rawText);
+        }
 
         if (!parsed || !Array.isArray(parsed.columns) || !parsed.columns.length || !Array.isArray(parsed.rows)) {
           throw new Error("ફોટામાંથી કૉલમ અને રો સ્પષ્ટ ઓળખાઈ શકી નથી.");
