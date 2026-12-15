@@ -739,13 +739,27 @@
 
     .crop-canvas-wrap {
       flex: 1;
-      min-height: 280px;
+      min-height: 300px;
       max-height: 62vh;
       background: #1e293b;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .crop-canvas-wrap .cropper-point {
+      width: 14px !important;
+      height: 14px !important;
+      opacity: 0.95 !important;
+    }
+
+    .crop-canvas-wrap .cropper-line {
+      background-color: #38bdf8 !important;
+      opacity: 0.65 !important;
     }
 
     .crop-canvas-wrap img {
@@ -1322,7 +1336,9 @@
         <img id="cropTargetImage" src="" alt="Crop Image" />
       </div>
       <div class="crop-modal-footer">
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn" onclick="cropperExpandBox(24)">⤢ વિસ્તારો (+)</button>
+          <button type="button" class="btn" onclick="cropperExpandBox(-24)">⤡ નાનો કરો (-)</button>
           <button type="button" class="btn" onclick="cropperRotate(-90)">↺ 90° ડાબે</button>
           <button type="button" class="btn" onclick="cropperRotate(90)">↻ 90° જમણે</button>
           <button type="button" class="btn" onclick="cropperReset()">Reset</button>
@@ -1404,6 +1420,13 @@
     let records = [];
     let customSections = [];
     let selectedRecord = null;
+    const PREFERRED_GEMINI_MODELS = [
+      "gemini-3.5-flash-lite",
+      "gemini-3.5-flash",
+      "gemini-3-flash-preview",
+      "gemini-2.5-flash-lite"
+    ];
+    let activeGeminiModel = "gemini-3.5-flash-lite";
     let pendingSinglePhotoBase64 = "";
     let batchPagePhotoBase64 = "";
 
@@ -2197,14 +2220,34 @@
       imgEl.onload = function () {
         cropperInstance = new Cropper(imgEl, {
           viewMode: 1,
+          dragMode: 'none',
           autoCropArea: 0.92,
+          restore: false,
+          guides: true,
+          center: true,
+          highlight: false,
+          cropBoxMovable: true,
+          cropBoxResizable: true,
+          toggleDragModeOnDblclick: false,
           responsive: true,
-          movable: true,
+          movable: false,
           zoomable: true,
           rotatable: true,
           scalable: false
         });
       };
+    }
+
+    function cropperExpandBox(deltaPx) {
+      if (!cropperInstance) return;
+      const box = cropperInstance.getCropBoxData();
+      if (!box) return;
+      cropperInstance.setCropBoxData({
+        left: box.left - deltaPx,
+        top: box.top - deltaPx,
+        width: box.width + deltaPx * 2,
+        height: box.height + deltaPx * 2
+      });
     }
 
     function cropperRotate(deg) {
@@ -2336,28 +2379,70 @@
         '{"columns":[{"title":"Exact Gujarati Column Header","stdKey":"grNo|surname|firstName|fatherName|motherName|caste|dob|birthPlace|admissionDate|admissionStd|leavingDate|leavingStd|uid|remark|null","isNum":false}],"rows":[["cell 0","cell 1"]]}\n' +
         'Convert Gujarati digits in GR numbers and dates (dd/mm/yyyy) to English digits, while keeping Gujarati text in Gujarati script.';
 
-      try {
-        const response = await fetch(
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey),
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: promptText },
-                  { inline_data: { mime_type: "image/jpeg", data: base64Data } }
-                ]
-              }],
-              generationConfig: { temperature: 0.1 }
-            })
-          }
-        );
+      async function resolveActiveGeminiModel(key) {
+        try {
+          const listRes = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(key));
+          if (listRes.ok) {
+            const listJson = await listRes.json();
+            const available = (listJson.models || [])
+              .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+              .map((m) => String(m.name || "").replace(/^models\//, ""));
 
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error?.message || "API Error");
+            for (const pref of PREFERRED_GEMINI_MODELS) {
+              if (available.includes(pref)) return pref;
+            }
+            const flashMatch = available.find((name) => name.includes("flash"));
+            if (flashMatch) return flashMatch;
+            if (available.length) return available[0];
+          }
+        } catch (_) {}
+        return "gemini-3.5-flash-lite";
+      }
+
+      async function callGeminiWithAutoModel(key) {
+        activeGeminiModel = await resolveActiveGeminiModel(key);
+        const candidates = [activeGeminiModel, ...PREFERRED_GEMINI_MODELS].filter((v, i, a) => v && a.indexOf(v) === i);
+        let lastErr = null;
+
+        for (const modelName of candidates) {
+          const res = await fetch(
+            "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent?key=" + encodeURIComponent(key),
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: promptText },
+                    { inline_data: { mime_type: "image/jpeg", data: base64Data } }
+                  ]
+                }],
+                generationConfig: { temperature: 0.1 }
+              })
+            }
+          );
+          const json = await res.json();
+          if (res.ok) {
+            activeGeminiModel = modelName;
+            return json;
+          }
+          lastErr = new Error(json.error?.message || "API Error");
+          const errMsg = String(json.error?.message || "");
+          const msgLower = errMsg.toLowerCase();
+          const suggestedMatch = errMsg.match(/models\/([a-zA-Z0-9._-]+)/);
+          if (suggestedMatch && suggestedMatch[1] && !candidates.includes(suggestedMatch[1])) {
+            candidates.push(suggestedMatch[1]);
+          }
+          const isModelAvailabilityIssue = res.status === 404 || msgLower.includes("no longer available") || msgLower.includes("not found");
+          if (!isModelAvailabilityIssue) {
+            throw lastErr;
+          }
         }
+        throw lastErr || new Error("કોઈ સક્રિય Gemini મોડલ ઉપલબ્ધ નથી.");
+      }
+
+      try {
+        const data = await callGeminiWithAutoModel(apiKey);
 
         let rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
         rawText = rawText.replace(/```json/gi, "").replace(/```/g, "").trim();
@@ -2393,7 +2478,7 @@
         document.getElementById("detectedColsInfo").textContent =
           "✅ પાનામાંથી ઓટોમેટિક " + scanColumns.length + " કૉલમ હેડર અને " + scanRows.length + " વિદ્યાર્થીઓની માહિતી મળી ગઈ છે!";
         document.getElementById("batchStatus").textContent =
-          "સફળતાપૂર્વક " + scanColumns.length + " કૉલમ અને " + scanRows.length + " રો ભરાઈ ગઈ છે.";
+          "✅ મોડલ (" + activeGeminiModel + ") દ્વારા " + scanColumns.length + " કૉલમ અને " + scanRows.length + " રો સફળતાપૂર્વક ભરાઈ ગઈ છે.";
       } catch (err) {
         document.getElementById("batchStatus").textContent = "ઓટો-રીડ ભૂલ: " + err.message;
         alert("ઓટો-રીડમાં સમસ્યા આવી: " + err.message);
