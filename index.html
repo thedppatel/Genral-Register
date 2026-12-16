@@ -1008,8 +1008,12 @@
           <div class="scan-hero-box">
             <div class="scan-hero-actions">
               <label class="btn btn-primary btn-scan-big" style="margin:0;">
-                📷 1. મોબાઈલથી પાનું સ્કેન કરો (કેમેરા / ગેલેરી)
+                📷 1. કેમેરાથી ફોટો લો
                 <input type="file" id="batchPagePhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="handleBatchPhoto(event)" />
+              </label>
+              <label class="btn btn-accent btn-scan-big" style="margin:0;">
+                🖼 ગેલેરીમાંથી ફોટો પસંદ કરો
+                <input type="file" id="batchGalleryPhotoInput" accept="image/*" style="display:none;" onchange="handleBatchPhoto(event)" />
               </label>
               <button type="button" class="btn btn-warn btn-scan-big" id="btnCropBatch" style="display:none;" onclick="openCropModal('batch')">✂️ 2. પાનું ક્રોપ કરો</button>
               <button type="button" class="btn btn-accent btn-scan-big" id="btnAutoExtract" onclick="extractAllRowsFromPhoto()">✨ 3. પાનાની બધી કૉલમ અને માહિતી ઓટો-ભરો (AI Scan)</button>
@@ -1044,6 +1048,7 @@
             <div class="field">
               <label for="ocrEngineSelect">OCR એન્જિન પસંદ કરો:</label>
               <select id="ocrEngineSelect" onchange="toggleOcrEngineFields()">
+                <option value="gcv">Google Cloud Vision API (હસ્તાક્ષર OCR)</option>
                 <option value="gemini">Gemini / Bodhan.AI Vision (ઓટો-સિલેક્ટ)</option>
                 <option value="bhashini">Bhashini OCR (ભારત સરકાર / ULCA)</option>
                 <option value="indicocr">IIT Madras AI4Bharat IndicOCR (Endpoint)</option>
@@ -1059,6 +1064,22 @@
             <div class="field" id="bodhanBaseUrlBox">
               <label for="bodhanBaseUrl">Bodhan.AI Gateway URL (sk-... કી માટે):</label>
               <input type="text" id="bodhanBaseUrl" class="mono" value="https://api.bodhan.ai/v1/chat/completions" placeholder="https://api.bodhan.ai/v1/chat/completions" onchange="saveOcrEngineConfigs()" />
+            </div>
+          </div>
+
+          <!-- GOOGLE CLOUD VISION API CONFIG BOX -->
+          <div id="gcvConfigBox" style="margin-top:10px; padding:10px; border:1.5px solid var(--border); border-radius:8px; background:#f8fafc;">
+            <div style="font-size:0.88rem; font-weight:700; color:var(--primary-dark); margin-bottom:8px;">
+              ☁ Google Cloud Vision API સેટિંગ્સ (DOCUMENT_TEXT_DETECTION)
+            </div>
+            <div class="grid-form">
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="gcvApiKey">Google Cloud Vision API Key (AIzaSy... — માત્ર આ શાળામાં સિંક):</label>
+                <div class="select-with-add">
+                  <input type="password" id="gcvApiKey" class="mono" placeholder="Google Cloud Vision API Key પેસ્ટ કરો" onchange="saveOcrEngineConfigs()" />
+                  <button type="button" class="btn btn-accent" onclick="saveOcrEngineConfigs()">સેવ</button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1219,7 +1240,7 @@
               <div class="field">
                 <label for="fPhoto">વયપત્રકનો ફોટો (કેમેરા / ગેલેરી)</label>
                 <div style="display:flex; gap:6px; align-items:center;">
-                  <input type="file" id="fPhoto" accept="image/*" capture="environment" onchange="handleSinglePhotoUpload(event)" />
+                  <input type="file" id="fPhoto" accept="image/*" onchange="handleSinglePhotoUpload(event)" />
                   <button type="button" class="btn btn-warn" id="btnCropSingle" style="display:none; white-space:nowrap;" onclick="openCropModal('single')">✂️ ક્રોપ</button>
                 </div>
               </div>
@@ -2178,12 +2199,14 @@
     }
 
     function toggleOcrEngineFields() {
-      const eng = (document.getElementById("ocrEngineSelect") && document.getElementById("ocrEngineSelect").value) || "gemini";
+      const eng = (document.getElementById("ocrEngineSelect") && document.getElementById("ocrEngineSelect").value) || "gcv";
+      const gcvBox = document.getElementById("gcvConfigBox");
       const gemBox = document.getElementById("geminiKeyFieldBox");
       const bodhanBox = document.getElementById("bodhanBaseUrlBox");
       const bhashBox = document.getElementById("bhashiniConfigBox");
       const indicBox = document.getElementById("indicOcrConfigBox");
 
+      if (gcvBox) gcvBox.style.display = eng === "gcv" ? "block" : "none";
       if (gemBox) gemBox.style.display = eng === "gemini" ? "block" : "none";
       if (bodhanBox) bodhanBox.style.display = eng === "gemini" ? "block" : "none";
       if (bhashBox) bhashBox.style.display = eng === "bhashini" ? "block" : "none";
@@ -2239,7 +2262,7 @@
 
       const localApiKey = localStorage.getItem(getSchoolApiKeyLocalStorageKey()) || "";
       document.getElementById("geminiApiKey").value = localApiKey;
-      const savedEng = localStorage.getItem("vaypatrak_ocr_engine") || "gemini";
+      const savedEng = localStorage.getItem("vaypatrak_ocr_engine") || "gcv";
       const engSel = document.getElementById("ocrEngineSelect");
       if (engSel) engSel.value = savedEng;
       toggleOcrEngineFields();
@@ -2250,6 +2273,7 @@
         if (savedOcrCfg.bhashiniApiKey && document.getElementById("bhashiniApiKey")) document.getElementById("bhashiniApiKey").value = savedOcrCfg.bhashiniApiKey;
         if (savedOcrCfg.bhashiniServiceId && document.getElementById("bhashiniServiceId")) document.getElementById("bhashiniServiceId").value = savedOcrCfg.bhashiniServiceId;
         if (savedOcrCfg.bhashiniCallbackUrl && document.getElementById("bhashiniCallbackUrl")) document.getElementById("bhashiniCallbackUrl").value = savedOcrCfg.bhashiniCallbackUrl;
+        if (savedOcrCfg.gcvApiKey && document.getElementById("gcvApiKey")) document.getElementById("gcvApiKey").value = savedOcrCfg.gcvApiKey;
         if (savedOcrCfg.bodhanBaseUrl && document.getElementById("bodhanBaseUrl")) document.getElementById("bodhanBaseUrl").value = savedOcrCfg.bodhanBaseUrl;
         if (savedOcrCfg.indicOcrEndpoint && document.getElementById("indicOcrEndpoint")) document.getElementById("indicOcrEndpoint").value = savedOcrCfg.indicOcrEndpoint;
         if (savedOcrCfg.indicOcrToken && document.getElementById("indicOcrToken")) document.getElementById("indicOcrToken").value = savedOcrCfg.indicOcrToken;
@@ -2502,8 +2526,14 @@
         return;
       }
 
-      const selectedEngine = (document.getElementById("ocrEngineSelect") && document.getElementById("ocrEngineSelect").value) || "gemini";
+      const selectedEngine = (document.getElementById("ocrEngineSelect") && document.getElementById("ocrEngineSelect").value) || "gcv";
+      const gcvKey = ((document.getElementById("gcvApiKey") && document.getElementById("gcvApiKey").value) || "").trim();
       const apiKey = document.getElementById("geminiApiKey").value.trim() || localStorage.getItem(getSchoolApiKeyLocalStorageKey()) || "";
+
+      if (selectedEngine === "gcv" && !gcvKey) {
+        alert('Google Cloud Vision API Key દાખલ કરીને \'સેવ\' દબાવો.');
+        return;
+      }
       if (selectedEngine === "gemini" && !apiKey) {
         alert('"' + currentSession.schoolName + '" માટે API Key સેટ કરેલ નથી. કૃપા કરીને API Key પેસ્ટ કરીને \'સેવ\' દબાવો.');
         return;
@@ -2715,6 +2745,42 @@
         return parseRowsFromPlainOcrText(extractedText);
       }
 
+      async function callGoogleCloudVisionOcr(b64Img) {
+        const res = await fetch(
+          "https://vision.googleapis.com/v1/images:annotate?key=" + encodeURIComponent(gcvKey),
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              requests: [
+                {
+                  image: { content: b64Img },
+                  features: [{ type: "DOCUMENT_TEXT_DETECTION" }],
+                  imageContext: { languageHints: ["gu", "en"] }
+                }
+              ]
+            })
+          }
+        );
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error((json && json.error && json.error.message) || "Google Cloud Vision API Error");
+        }
+        const resp0 = (json && json.responses && json.responses[0]) || {};
+        if (resp0.error && resp0.error.message) {
+          throw new Error(resp0.error.message);
+        }
+        const fullText =
+          (resp0.fullTextAnnotation && resp0.fullTextAnnotation.text) ||
+          (resp0.textAnnotations && resp0.textAnnotations[0] && resp0.textAnnotations[0].description) ||
+          "";
+        if (!fullText.trim()) {
+          throw new Error("Google Cloud Vision OCR માંથી કોઈ ટેક્સ્ટ મળ્યો નથી.");
+        }
+        activeGeminiModel = "Google Cloud Vision (DOCUMENT_TEXT_DETECTION)";
+        return parseRowsFromPlainOcrText(fullText);
+      }
+
       async function callIndicOcr(b64Img) {
         const endpoint = ((document.getElementById("indicOcrEndpoint") && document.getElementById("indicOcrEndpoint").value) || "").trim();
         const token = ((document.getElementById("indicOcrToken") && document.getElementById("indicOcrToken").value) || "").trim();
@@ -2740,7 +2806,9 @@
 
       try {
         let parsed = null;
-        if (selectedEngine === "bhashini") {
+        if (selectedEngine === "gcv") {
+          parsed = await callGoogleCloudVisionOcr(base64Enhanced);
+        } else if (selectedEngine === "bhashini") {
           parsed = await callBhashiniOcr(base64Enhanced);
         } else if (selectedEngine === "indicocr") {
           parsed = await callIndicOcr(base64Enhanced);
