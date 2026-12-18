@@ -966,6 +966,7 @@
                 <button type="button" class="btn-warn" onclick="openCropModal('viewer')">✂️ ફોટો ક્રોપ</button>
               </div>
               <div class="photo-stage" id="photoCaptureArea">
+                <img id="stripPhoto" src="" alt="વિદ્યાર્થીની લીટી" style="display:none; width:100%; border:2px solid var(--primary); margin-bottom:8px;" />
                 <img id="activePhoto" src="" alt="વયપત્રક ફોટો" style="display:none;" />
                 <span id="noPhotoText" style="color:var(--text-muted);">કોઈ રેકોર્ડ પસંદ કરેલ નથી અથવા ફોટો ઉપલબ્ધ નથી.</span>
               </div>
@@ -1046,10 +1047,26 @@
               </div>
             </div>
             <div class="field">
+              <label for="registerTypeSelect">વયપત્રકનો પ્રકાર:</label>
+              <select id="registerTypeSelect">
+                <option value="new" selected>નવું વયપત્રક (માતાનું કોલમ છે)</option>
+                <option value="old">જૂનું વયપત્રક (માતાનું કોલમ નથી)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="photoModeSelect">ફોટાનો પ્રકાર:</label>
+              <select id="photoModeSelect">
+                <option value="spread" selected>ડાબું + જમણું પાનું, એક સળંગ ફોટો</option>
+                <option value="single">ફક્ત એક પાનું</option>
+              </select>
+              <label style="margin-top:6px;">વચ્ચેની કરોડનું સ્થાન: <span id="spineVal" class="num">50%</span></label>
+              <input type="range" id="spineRange" min="42" max="58" value="50" oninput="document.getElementById('spineVal').textContent=this.value+'%'" />
+            </div>
+            <div class="field">
               <label for="ocrEngineSelect">OCR એન્જિન પસંદ કરો:</label>
               <select id="ocrEngineSelect" onchange="toggleOcrEngineFields()">
-                <option value="gcv">Google Cloud Vision API (હસ્તાક્ષર OCR)</option>
-                <option value="gemini">Gemini / Bodhan.AI Vision (ઓટો-સિલેક્ટ)</option>
+                <option value="gemini" selected>Gemini Vision (ભલામણ કરેલ, હાથલખાણ માટે શ્રેષ્ઠ)</option>
+                <option value="gcv">Google Cloud Vision API (ફક્ત છાપેલા માટે)</option>
                 <option value="bhashini">Bhashini OCR (ભારત સરકાર / ULCA)</option>
                 <option value="indicocr">IIT Madras AI4Bharat IndicOCR (Endpoint)</option>
               </select>
@@ -2478,7 +2495,7 @@
       const file = event.target.files[0];
       if (!file) return;
       document.getElementById("batchStatus").textContent = "ફોટો તૈયાર કરવામાં આવી રહ્યો છે...";
-      const res = await compressImageFile(file, 2200, 0.88);
+      const res = await compressImageFile(file, 3400, 0.92);
       batchPagePhotoBase64 = res.dataUrl;
       batchRotation = 0;
 
@@ -2595,13 +2612,71 @@
 
       const base64Original = batchPagePhotoBase64.split(",")[1];
       const base64Enhanced = await createInkEnhancedBase64(batchPagePhotoBase64);
+      const registerType = (document.getElementById("registerTypeSelect") || {}).value || "new";
+      const photoMode = (document.getElementById("photoModeSelect") || {}).value || "spread";
+      const spinePct = Number((document.getElementById("spineRange") || {}).value || 50) / 100;
 
+      function cropRegionBase64(dataUrl, x0, x1, targetW) {
+        return new Promise(function (resolve) {
+          const img = new Image();
+          img.onload = function () {
+            const sx = Math.max(0, Math.floor(img.width * x0));
+            const sw = Math.min(img.width - sx, Math.ceil(img.width * (x1 - x0)));
+            const scale = Math.min(2, targetW / sw);
+            const c = document.createElement("canvas");
+            c.width = Math.round(sw * scale); c.height = Math.round(img.height * scale);
+            const ctx = c.getContext("2d");
+            ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(img, sx, 0, sw, img.height, 0, 0, c.width, c.height);
+            resolve(c.toDataURL("image/jpeg", 0.92).split(",")[1]);
+          };
+          img.onerror = function () { resolve(dataUrl.split(",")[1]); };
+          img.src = dataUrl;
+        });
+      }
+      function imageSize(dataUrl) {
+        return new Promise(function (resolve) {
+          const img = new Image();
+          img.onload = function () { resolve({ w: img.width, h: img.height }); };
+          img.onerror = function () { resolve({ w: 0, h: 0 }); };
+          img.src = dataUrl;
+        });
+      }
+      const imgDim = await imageSize(batchPagePhotoBase64);
+      let ocrImages = [base64Original, base64Enhanced];
+      let spreadUsed = false;
+      if (photoMode === "spread" && imgDim.w > imgDim.h * 1.05) {
+        const overlap = 0.035;
+        const left = await cropRegionBase64(batchPagePhotoBase64, 0, spinePct + overlap, 2400);
+        const right = await cropRegionBase64(batchPagePhotoBase64, spinePct - overlap, 1, 2400);
+        ocrImages = [left, right];
+        spreadUsed = true;
+      } else if (photoMode === "spread") {
+        document.getElementById("batchStatus").textContent = "⚠ ફોટો આડો (landscape) નથી, એટલે એક પાનું ગણીને વાંચું છું. સળંગ ફોટો આડો પાડો.";
+      }
+
+      const motherCol = registerType === "old" ? "" : '{"title":"માતાનું નામ","stdKey":"motherName","isNum":false},';
       const promptText =
-        "You are a specialized Gujarati Handwritten School General Register (વયપત્રક / જનરલ રજિસ્ટર) OCR Engine.\n" +
-        "Read ONLY the actual handwritten words/digits in this photo. Never invent names.\n" +
-        "Gujarati Kakko: " + GUJARATI_KAKKO_BARAKHADI_ENGINE.consonants + "\n" +
-        "Matras: " + GUJARATI_KAKKO_BARAKHADI_ENGINE.matras + "\n" +
-        'Return ONLY valid JSON: {"columns":[{"title":"Gujarati Header","stdKey":"grNo|surname|firstName|fatherName|motherName|caste|dob|birthPlace|admissionDate|admissionStd|leavingDate|leavingStd|uid|remark|null","isNum":false}],"rows":[["cell 0","cell 1"]]}';
+        "You are reading a Gujarati handwritten school General Register (વયપત્રક). Transcribe EXACTLY what is written. Never invent, never correct a name to a more common spelling. If a cell is unreadable, leave it empty and name that field in the last column.\n" +
+        (spreadUsed
+          ? "IMAGE 1 is the LEFT page and IMAGE 2 is the RIGHT page of the SAME open register. The same students appear in the same top-to-bottom order on both pages. Merge them into ONE row per student, aligned by order. If counts differ, still merge by order and note the mismatch in the last column.\n"
+          : "The images show ONE page (original and contrast-enhanced copy of the same page).\n") +
+        "CRITICAL LAYOUT RULES:\n" +
+        "1. ONE student occupies THREE ruled lines. In the name column line1=surname (અટક), line2=student first name, line3=father name. Never make 3 rows for one student.\n" +
+        "2. A cross mark X or tick below the GR number means the student left the school. IGNORE it completely; it is not a digit and not data.\n" +
+        "3. Birth date is written twice: in digits and below it in Gujarati words. Put the digit date in dob as DD/MM/YYYY and the words version in the column જન્મ તારીખ શબ્દોમાં. If they disagree, keep both as written and note it in the last column.\n" +
+        "4. Caste column often has religion on line1 and sub-caste on line2; combine with a space. Birth place may span 2-3 lines; combine.\n" +
+        "5. Gujarati digits ૦-૯ must be converted to 0-9. Old registers write dates like 2-6-62 meaning 02/06/1962; expand 2-digit years: 30-99 to 19xx, 00-29 to 20xx.\n" +
+        "6. Admission std / leaving std are written like ધો-૫ or ધો. 5; output only the number.\n" +
+        "7. Empty cells stay empty. Do not copy a value from the row above or the neighbouring column.\n" +
+        (registerType === "old"
+          ? "8. This is an OLD register: there is NO mother name column. Do not shift columns; the column after the name is caste/religion.\n"
+          : "8. This is a NEW register: columns after name are mother name, then religion/caste.\n") +
+        "9. Previous school / admission source text goes in remark together with leaving reason, study and conduct if present, separated by ' | '.\n" +
+        "Gujarati letters: " + GUJARATI_KAKKO_BARAKHADI_ENGINE.consonants + " Matras: " + GUJARATI_KAKKO_BARAKHADI_ENGINE.matras + "\n" +
+        "Return ONLY valid JSON, no markdown, with EXACTLY these columns in this order and one array per student:\n" +
+        '{"columns":[{"title":"GR No","stdKey":"grNo","isNum":true},{"title":"અટક","stdKey":"surname","isNum":false},{"title":"નામ","stdKey":"firstName","isNum":false},{"title":"પિતાનું નામ","stdKey":"fatherName","isNum":false},' + motherCol +
+        '{"title":"જાતિ","stdKey":"caste","isNum":false},{"title":"જન્મ સ્થળ","stdKey":"birthPlace","isNum":false},{"title":"જન્મ તારીખ","stdKey":"dob","isNum":true},{"title":"જન્મ તારીખ શબ્દોમાં","stdKey":null,"isNum":false},{"title":"દાખલ તારીખ","stdKey":"admissionDate","isNum":true},{"title":"દાખલ ધોરણ","stdKey":"admissionStd","isNum":true},{"title":"છોડ્યા તારીખ","stdKey":"leavingDate","isNum":true},{"title":"છોડ્યા ધોરણ","stdKey":"leavingStd","isNum":true},{"title":"નોંધ","stdKey":"remark","isNum":false},{"title":"શંકાસ્પદ ખાના","stdKey":null,"isNum":false}],"rows":[["..."]]}';
 
       async function resolveActiveGeminiModel(key) {
         try {
@@ -2645,10 +2720,8 @@
                 {
                   role: "user",
                   content: [
-                    { type: "text", text: promptText },
-                    { type: "image_url", image_url: { url: "data:image/jpeg;base64," + base64Original } },
-                    { type: "image_url", image_url: { url: "data:image/jpeg;base64," + base64Enhanced } }
-                  ]
+                    { type: "text", text: promptText }
+                  ].concat(ocrImages.map(function (b) { return { type: "image_url", image_url: { url: "data:image/jpeg;base64," + b } }; }))
                 }
               ]
             })
@@ -2684,12 +2757,10 @@
               body: JSON.stringify({
                 contents: [{
                   parts: [
-                    { text: promptText },
-                    { inline_data: { mime_type: "image/jpeg", data: base64Original } },
-                    { inline_data: { mime_type: "image/jpeg", data: base64Enhanced } }
-                  ]
+                    { text: promptText }
+                  ].concat(ocrImages.map(function (b) { return { inline_data: { mime_type: "image/jpeg", data: b } }; }))
                 }],
-                generationConfig: { temperature: 0.05 }
+                generationConfig: { temperature: 0, responseMimeType: "application/json" }
               })
             }
           );
@@ -2849,9 +2920,30 @@
           return rowObj;
         });
 
+        // --- ચકાસણીના નિયમો ---
+        function parseD(v) { const m = String(v || "").match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/); if (!m) return null; let y = +m[3]; if (y < 100) y += y >= 30 ? 1900 : 2000; const d = new Date(y, +m[2] - 1, +m[1]); return (d.getDate() === +m[1] && d.getMonth() === +m[2] - 1) ? d : "bad"; }
+        const byKey = {}; scanColumns.forEach(function (c) { if (c.stdKey) byKey[c.stdKey] = c.id; });
+        const uncertainCol = scanColumns.find(function (c) { return c.title.includes("શંકાસ્પદ"); });
+        let prevGr = null, warnCount = 0;
+        scanRows.forEach(function (row) {
+          const warns = [];
+          const gr = parseInt(String(row[byKey.grNo] || "").replace(/\D/g, ""), 10);
+          if (!gr) warns.push("GR No નથી");
+          else { if (prevGr !== null && gr !== prevGr + 1) warns.push("GR ક્રમ તૂટે છે (" + prevGr + " પછી " + gr + ")"); prevGr = gr; }
+          if (!String(row[byKey.surname] || "").trim() || !String(row[byKey.firstName] || "").trim()) warns.push("નામ અધૂરું");
+          const dob = parseD(row[byKey.dob]), adm = parseD(row[byKey.admissionDate]), lv = parseD(row[byKey.leavingDate]);
+          if (dob === "bad" || !dob) warns.push("જન્મતારીખ ચકાસો");
+          if (adm === "bad") warns.push("દાખલ તારીખ ચકાસો");
+          if (lv === "bad") warns.push("છોડ્યા તારીખ ચકાસો");
+          if (dob && dob !== "bad" && adm && adm !== "bad" && adm <= dob) warns.push("દાખલ તારીખ જન્મ પહેલા છે");
+          if (adm && adm !== "bad" && lv && lv !== "bad" && lv < adm) warns.push("છોડ્યા તારીખ દાખલ પહેલા છે");
+          if (uncertainCol && String(row[uncertainCol.id] || "").trim()) warns.push("AI ને શંકા: " + row[uncertainCol.id]);
+          row.__warn = warns.join("; ");
+          if (warns.length) warnCount++;
+        });
         renderBatchTable();
         document.getElementById("detectedColsInfo").textContent =
-          "✅ પાનામાંથી ઓટોમેટિક " + scanColumns.length + " કૉલમ હેડર અને " + scanRows.length + " વિદ્યાર્થીઓની માહિતી મળી ગઈ છે!";
+          "✅ " + scanRows.length + " વિદ્યાર્થી મળ્યા. " + (warnCount ? "⚠ " + warnCount + " રો પીળી છે, એ જ ચકાસો. બાકીની બરાબર છે." : "બધી ચકાસણી પાસ થઈ.");
         document.getElementById("batchStatus").textContent =
           "✅ મોડલ (" + activeGeminiModel + ") દ્વારા " + scanColumns.length + " કૉલમ અને " + scanRows.length + " રો સફળતાપૂર્વક ભરાઈ ગઈ છે.";
       } catch (err) {
@@ -2934,7 +3026,7 @@
           const cls = col.isNum ? "num-inp" : "";
           return '<td><input class="' + cls + '" value="' + escapeAttr(val) + '" placeholder="' + escapeAttr(col.title) + '" oninput="updateBatchCell(' + rIdx + ', \'' + col.id + '\', this.value)" /></td>';
         }).join("");
-        return '<tr><td class="num"><strong>' + (rIdx + 1) + '</strong></td>' + cells + '<td><button type="button" class="btn btn-danger" onclick="removeBatchRow(' + rIdx + ')">✕</button></td></tr>';
+        return '<tr' + (row.__warn ? ' style="background:#fff3cd;" title="' + escapeAttr(row.__warn) + '"' : '') + '><td class="num"><strong>' + (rIdx + 1) + '</strong>' + (row.__warn ? '<div style="font-size:0.72rem;color:#92400e;max-width:130px;">⚠ ' + escapeHtml(row.__warn) + '</div>' : '') + '</td>' + cells + '<td><button type="button" class="btn btn-danger" onclick="removeBatchRow(' + rIdx + ')">✕</button></td></tr>';
       }).join("");
     }
 
@@ -2947,17 +3039,41 @@
         return;
       }
 
+      const warned = nonEmptyRows.filter(function (r) { return r.__warn; }).length;
+      if (warned && !confirm(warned + " રોમાં ચેતવણી છે. ચકાસ્યા વગર સેવ કરવું છે?")) return;
       const sectionVal = document.getElementById("batchSection").value;
-      const payloads = nonEmptyRows.map(function (row) {
+      // દરેક વિદ્યાર્થીની લીટીની પટ્ટી કાપવી (અંદાજિત)
+      let stripUrls = [];
+      if (batchPagePhotoBase64 && nonEmptyRows.length) {
+        stripUrls = await new Promise(function (resolve) {
+          const img = new Image();
+          img.onload = function () {
+            const top = img.height * 0.16, bottom = img.height * 0.94;
+            const bandH = (bottom - top) / Math.max(nonEmptyRows.length, 1);
+            const out = [];
+            for (let i = 0; i < nonEmptyRows.length; i++) {
+              const c = document.createElement("canvas");
+              const scale = Math.min(1, 1600 / img.width);
+              c.width = Math.round(img.width * scale); c.height = Math.max(30, Math.round(bandH * scale));
+              c.getContext("2d").drawImage(img, 0, top + i * bandH, img.width, bandH, 0, 0, c.width, c.height);
+              out.push(c.toDataURL("image/jpeg", 0.85));
+            }
+            resolve(out);
+          };
+          img.onerror = function () { resolve([]); };
+          img.src = batchPagePhotoBase64;
+        });
+      }
+      const payloads = nonEmptyRows.map(function (row, rowIdx) {
         const recordObj = {
           grNo: "", surname: "", firstName: "", fatherName: "", motherName: "",
           caste: "", dob: "", birthPlace: "", admissionDate: "", admissionStd: "",
           leavingDate: "", leavingStd: "", uid: "", remark: "", extraFields: {},
-          section: sectionVal, photoData: batchPagePhotoBase64 || "", updatedAt: Date.now()
+          section: sectionVal, photoData: batchPagePhotoBase64 || "", stripPhotoData: stripUrls[rowIdx] || "", updatedAt: Date.now()
         };
         scanColumns.forEach(function (col) {
           const val = String(row[col.id] || "").trim();
-          if (!val) return;
+          if (!val || col.title.includes("શંકાસ્પદ")) return;
           const mappedKey = col.stdKey || guessStdKeyFromHeader(col.title);
           if (mappedKey && Object.prototype.hasOwnProperty.call(recordObj, mappedKey) && !recordObj[mappedKey]) {
             recordObj[mappedKey] = val;
@@ -3242,6 +3358,9 @@
         extraBox.innerHTML = "";
       }
 
+      const stripEl = document.getElementById("stripPhoto");
+      if (selectedRecord.stripPhotoData) { stripEl.src = selectedRecord.stripPhotoData; stripEl.style.display = "block"; }
+      else { stripEl.style.display = "none"; }
       if (selectedRecord.photoData) {
         imgEl.src = selectedRecord.photoData;
         imgEl.style.display = "block";
